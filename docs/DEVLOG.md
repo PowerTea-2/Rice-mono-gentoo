@@ -1,5 +1,14 @@
 # Development log
 
+## 2026-11-30: Phase 3 live result #1
+
+- Sensor discovery on the real machine found all 11 keys: `nvmeTemp, cpuTemp, gpu_edge, gpu_junction, gpu_mem, gpuPower, gpuPowerCap, gpuFan, gpuFanMax, gpuSclk, gpuMclk`.
+- Bug: the Network section rows were empty (`Unable to assign [undefined]`). The `Network` service shared its name with Quickshell.Networking's compiled `Network` type, which wins at runtime. Renamed it to `NetworkStatus`.
+- Prevention: `tools/preview/reserved-names.txt` lists every type exported by Quickshell v0.3.2 (generated from source) and by QtQuick/QtQml. `check.sh` now fails if any shell file name reuses one. It flags both historical clashes (`State`, `Network`).
+- The offscreen mocks couldn't reproduce this clash: a composite mock type doesn't override a shell type the way a compiled type does. That's why a static check was needed.
+- `qt.qpa.wayland.textinput` warnings are QtWayland text-input-v3 bookkeeping when focus moves between surfaces. They're harmless and not from shell code.
+
+
 ## 2026-11-30: Phase 3 (first slice): unified dashboard
 
 **Services (new)**

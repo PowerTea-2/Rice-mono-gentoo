@@ -7,6 +7,14 @@ OUT="${TMPDIR:-/tmp}/mono-slate-check"
 mkdir -p "$OUT"
 fail=0
 
+# Name clashes with framework types (see reserved-names.txt).
+for f in $(find ../../quickshell -name '*.qml'); do
+    n="$(basename "$f" .qml)"
+    if grep -qx -- "$n" reserved-names.txt; then
+        echo "CLASH   $n ($f) shadows a Quickshell/Qt type"; fail=1
+    fi
+done
+
 for f in $(find ../../quickshell -name '*.qml'); do
     if pyside6-qmllint "$f" 2>&1 | grep -q '\[syntax\]'; then
         echo "SYNTAX  $f"; fail=1

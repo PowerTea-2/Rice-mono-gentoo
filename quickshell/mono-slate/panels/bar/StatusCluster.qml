@@ -30,18 +30,18 @@ Row {
         onClicked: ShellState.showDashboard("network")
 
         Glyph {
-            text: Network.wifi ? "\uf1eb"        // fa-wifi
-                : Network.wired ? "\uf0e8"       // fa-sitemap (wired)
+            text: NetworkStatus.wifi ? "\uf1eb"        // fa-wifi
+                : NetworkStatus.wired ? "\uf0e8"       // fa-sitemap (wired)
                 : "\uf127"                       // fa-chain-broken
-            color: !Network.connected ? Theme.color.accent
-                 : Network.limited ? Theme.color.warning
+            color: !NetworkStatus.connected ? Theme.color.accent
+                 : NetworkStatus.limited ? Theme.color.warning
                  : Theme.color.textSecondary
         }
 
         Txt {
-            text: Network.wifi ? Math.round(Network.strength * 100) + "%"
-                : Network.connected ? "ETH" : "OFF"
-            color: Network.connected ? Theme.color.textSecondary : Theme.color.accent
+            text: NetworkStatus.wifi ? Math.round(NetworkStatus.strength * 100) + "%"
+                : NetworkStatus.connected ? "ETH" : "OFF"
+            color: NetworkStatus.connected ? Theme.color.textSecondary : Theme.color.accent
             font.pixelSize: Theme.size.small
         }
     }

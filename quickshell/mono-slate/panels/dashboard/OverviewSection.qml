@@ -103,7 +103,7 @@ Column {
     Card {
         width: parent.width
         title: "NETWORK"
-        trailing: Network.label.toUpperCase()
+        trailing: NetworkStatus.label.toUpperCase()
 
         Row {
             spacing: Theme.space.xl

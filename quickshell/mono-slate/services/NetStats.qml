@@ -11,7 +11,7 @@ import qs.core
 Singleton {
     id: root
 
-    readonly property string iface: Network.primary ? Network.primary.name : ""
+    readonly property string iface: NetworkStatus.primary ? NetworkStatus.primary.name : ""
     property real rxRate: 0            // bytes/s
     property real txRate: 0
     property var rxHistory: []

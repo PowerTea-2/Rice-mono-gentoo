@@ -46,7 +46,7 @@ Scope {
                 `gpu device        ${SystemStats.gpuDevice || "none"}`,
                 `gpu sample age    ${age(SystemStats.lastGpuSample)}`,
                 `audio             ${Audio.ready ? Audio.nodeName(Audio.sink) : "unavailable"}`,
-                `network           ${Network.label}`,
+                `network           ${NetworkStatus.label}`,
                 `caffeine          ${Caffeine.available ? (Caffeine.active ? "on" : "off") : "script unavailable"}`,
                 `animations        ${Motion.enabled ? "on x" + Motion.speed : "off"}`,
                 `launcher apps     ${Apps.count}`,

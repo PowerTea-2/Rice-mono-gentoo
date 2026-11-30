@@ -10,7 +10,7 @@ Column {
 
     spacing: Theme.space.m
 
-    readonly property var dev: Network.primary
+    readonly property var dev: NetworkStatus.primary
     readonly property var wifiDevice: {
         for (const d of Networking.devices.values) if (d.type === DeviceType.Wifi) return d;
         return null;
@@ -19,20 +19,20 @@ Column {
     Card {
         width: parent.width
         title: "CONNECTION"
-        trailing: !Network.connected ? "OFFLINE" : Network.limited ? "LIMITED" : "ONLINE"
+        trailing: !NetworkStatus.connected ? "OFFLINE" : NetworkStatus.limited ? "LIMITED" : "ONLINE"
 
-        KeyValue { label: "NETWORK"; value: Network.label }
-        KeyValue { label: "TYPE"; value: Network.wired ? "Ethernet" : Network.wifi ? "Wi-Fi" : "—" }
+        KeyValue { label: "NETWORK"; value: NetworkStatus.label }
+        KeyValue { label: "TYPE"; value: NetworkStatus.wired ? "Ethernet" : NetworkStatus.wifi ? "Wi-Fi" : "—" }
         KeyValue { label: "INTERFACE"; value: root.dev ? root.dev.name : "—" }
         KeyValue {
             label: "LINK"
-            visible: Network.wired && root.dev.linkSpeed > 0
-            value: Network.wired ? root.dev.linkSpeed + " Mb/s" : ""
+            visible: NetworkStatus.wired && root.dev.linkSpeed > 0
+            value: NetworkStatus.wired ? root.dev.linkSpeed + " Mb/s" : ""
         }
         KeyValue {
             label: "SIGNAL"
-            visible: Network.wifi
-            value: Math.round(Network.strength * 100) + "%"
+            visible: NetworkStatus.wifi
+            value: Math.round(NetworkStatus.strength * 100) + "%"
         }
         KeyValue { label: "HARDWARE"; visible: value !== ""; value: root.dev ? root.dev.address : "" }
     }
