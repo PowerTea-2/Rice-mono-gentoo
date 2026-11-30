@@ -32,8 +32,10 @@ Singleton {
     function checkConflict() { if (!swayncCheck.running) swayncCheck.running = true; }
     readonly property bool dnd: Config.notifications.dnd
 
-    // Newest first.
-    property list<QtObject> entries: []
+    // Newest first. A `var` array on purpose: the JS garbage collector traces
+    // it (it does not trace list<QtObject>), which keeps parentless entries
+    // alive exactly as long as they're listed or displayed.
+    property var entries: []
     // `_rev` bumps whenever any entry's popup flag changes, since a binding
     // over `entries` alone wouldn't notice changes inside the entries.
     property int _rev: 0
@@ -81,11 +83,13 @@ Singleton {
         release(entry);
     }
 
-    // Delegates still reference a removed entry during their exit animation
-    // (and until the views process the model change), so destroy it later.
+    // Entries are never destroyed explicitly. A destroyed QObject turns every
+    // var that points at it into null *without* a change signal, so any card
+    // still holding it (exit animation, view not yet updated) breaks. Entries
+    // are created without a parent (JavaScript ownership) instead: the garbage
+    // collector frees one only after the last reference to it is gone.
     function release(entry) {
         entry.popup = false;
-        entry.destroy(Motion.dismiss + 1000);
     }
 
     // Popup timeout in ms: the sender's request, else the configured default.
@@ -100,7 +104,7 @@ Singleton {
 
     function add(n) {
         n.tracked = true;
-        const entry = entryComponent.createObject(root, { notification: n });
+        const entry = entryComponent.createObject(null, { notification: n });
         entry.popupChanged.connect(() => root._rev++);
         entry.replaced.connect(() => {
             entry.popup = !root.dnd || entry.critical;
