@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# MONO SLATE — notification keybind entry point.
+#
+#   mono-slate-notify toggle   notification center   (Super + N)
+#   mono-slate-notify dnd      Do Not Disturb        (Super + Shift + N)
+#
+# Uses the shell when it owns notifications, SwayNC otherwise, so the binds
+# work before, during and after migration.
+set -u
+
+action="${1:-toggle}"
+
+if command -v qs >/dev/null 2>&1 &&
+   [[ "$(qs -c mono-slate ipc call notifications active 2>/dev/null)" == "true" ]]; then
+    exec qs -c mono-slate ipc call notifications "$action"
+fi
+
+case "$action" in
+    toggle) exec swaync-client -t ;;
+    dnd) exec swaync-client -d ;;
+    *) echo "usage: $0 {toggle|dnd}" >&2; exit 2 ;;
+esac

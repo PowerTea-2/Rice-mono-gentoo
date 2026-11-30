@@ -75,13 +75,31 @@ Row {
         }
     }
 
-    // ── Notifications (SwayNC until Phase 4) ───────────────────────────────
+    // ── Notifications ──────────────────────────────────────────────────────
+    // Native center when the shell owns notifications, SwayNC otherwise.
     Chip {
-        onClicked: Quickshell.execDetached(Config.bar.notificationsCommand)
+        highlighted: ShellState.notificationsOpen
+        onClicked: {
+            if (Notifications.serverActive) ShellState.toggleOverlay("notifications");
+            else Quickshell.execDetached(Config.bar.notificationsCommand);
+        }
+        onRightClicked: {
+            if (Notifications.serverActive) Notifications.toggleDnd();
+            else Quickshell.execDetached(["swaync-client", "-d"]);
+        }
 
         Glyph {
-            text: "\uf0f3"   // fa-bell
-            color: Theme.color.textSecondary
+            text: Notifications.dnd ? "\uf1f6" : "\uf0f3"   // fa-bell-slash / fa-bell
+            color: Notifications.dnd ? Theme.color.textMuted
+                 : Notifications.unread > 0 ? Theme.color.text : Theme.color.textSecondary
+        }
+
+        // Unread count: a small dot-matrix style badge, accent only for critical.
+        Txt {
+            visible: Notifications.unread > 0 && !Notifications.dnd
+            text: Notifications.unread > 99 ? "99+" : Notifications.unread
+            color: Notifications.entries.some(e => e.critical) ? Theme.color.accent : Theme.color.text
+            font.pixelSize: Theme.size.small
         }
     }
 }

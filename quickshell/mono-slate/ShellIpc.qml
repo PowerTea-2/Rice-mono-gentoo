@@ -27,6 +27,20 @@ Scope {
     }
 
     IpcHandler {
+        target: "notifications"
+
+        // True when the shell owns org.freedesktop.Notifications.
+        function active(): bool { return Notifications.serverActive; }
+        // Persisted; takes the D-Bus name on enable (SwayNC must be stopped).
+        function server(enabled: bool): void { Config.notifications.server = enabled; }
+        function toggle(): void { ShellState.toggleOverlay("notifications"); }
+        function dnd(): void { Notifications.toggleDnd(); }
+        function clear(): void { Notifications.clearAll(); }
+        // Re-check whether SwayNC still holds the name (after stopping it).
+        function refresh(): void { Notifications.checkConflict(); }
+    }
+
+    IpcHandler {
         target: "shell"
 
         function reload(): void { Quickshell.reload(false); }
@@ -50,6 +64,7 @@ Scope {
                 `caffeine          ${Caffeine.available ? (Caffeine.active ? "on" : "off") : "script unavailable"}`,
                 `animations        ${Motion.enabled ? "on x" + Motion.speed : "off"}`,
                 `launcher apps     ${Apps.count}`,
+                `notifications     ${Notifications.serverActive ? "server" : "swaync"}, ${Notifications.count} in history${Notifications.dnd ? ", DND" : ""}`,
             ].join("\n");
         }
     }

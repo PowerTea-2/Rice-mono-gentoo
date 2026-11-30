@@ -12,6 +12,10 @@
 #   mono-slate-shell use-quickshell   stop Waybar, start the shell
 #   mono-slate-shell use-waybar       stop the shell, start Waybar   (rollback)
 #
+# Notification daemon (SwayNC vs. the shell):
+#   mono-slate-shell use-notifications   shell takes org.freedesktop.Notifications
+#   mono-slate-shell use-swaync          give it back to SwayNC          (rollback)
+#
 # Only touches processes owned by the current user. Never modifies config.
 set -Eeuo pipefail
 
@@ -52,6 +56,8 @@ stop() {
 }
 
 waybar_running() { pgrep -u "$(id -u)" -x waybar >/dev/null 2>&1; }
+swaync_running() { pgrep -u "$(id -u)" -x swaync >/dev/null 2>&1; }
+ipc() { qs -c "$CONFIG" ipc call "$@"; }
 
 case "${1:-status}" in
     start) start ;;
@@ -73,7 +79,29 @@ case "${1:-status}" in
             setsid -f waybar >>"$STATE/waybar.log" 2>&1 </dev/null
             echo "waybar started"
         fi ;;
+    use-notifications)
+        start
+        # Enable first: the server then claims the name the moment SwayNC exits.
+        ipc notifications server true
+        if swaync_running; then
+            pkill -u "$(id -u)" -x swaync || true
+            for _ in {1..30}; do swaync_running || break; sleep 0.1; done
+            echo "swaync stopped"
+        fi
+        ipc notifications refresh
+        sleep 0.5
+        notify-send --app-name="MONO SLATE" "Notifications" "MONO SLATE now handles notifications." || true
+        echo "notifications: shell" ;;
+    use-swaync)
+        # The shell keeps the name until it exits, so restart it disabled.
+        if running; then ipc notifications server false || true; fi
+        stop; start
+        if ! swaync_running; then
+            setsid -f swaync >>"$STATE/swaync.log" 2>&1 </dev/null
+            echo "swaync started"
+        fi
+        echo "notifications: swaync" ;;
     *)
-        sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
+        sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
         exit 2 ;;
 esac

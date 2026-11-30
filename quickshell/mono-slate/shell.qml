@@ -10,6 +10,8 @@ import qs.core
 import qs.panels.bar
 import qs.panels.launcher
 import qs.panels.dashboard
+import qs.panels.notifications
+import qs.panels.osd
 
 ShellRoot {
     // One bar per connected screen; follows hotplug automatically.
@@ -21,6 +23,9 @@ ShellRoot {
     // Single overlay surface, placed on the focused monitor when opened.
     Launcher {}
     Dashboard {}
+    NotificationCenter {}
+    NotificationPopups {}
+    Osd {}
 
     ShellIpc {}
 }

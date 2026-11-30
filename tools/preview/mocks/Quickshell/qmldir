@@ -3,3 +3,5 @@ singleton Quickshell QuickshellGlobal.qml
 Singleton 1.0 Singleton.qml
 SystemClock 1.0 SystemClock.qml
 singleton DesktopEntries DesktopEntries.qml
+LazyLoader 1.0 LazyLoader.qml
+ScriptModel 1.0 ScriptModel.qml

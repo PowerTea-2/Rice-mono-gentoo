@@ -37,6 +37,8 @@ run bar bar.qml
 run launcher launcher.qml
 run launcher-search launcher.qml te
 run launcher-calc launcher.qml '2^10*3'
+run notifications notifications.qml
+run osd osd.qml
 for s in overview audio network media power display system; do run "dashboard-$s" dashboard.qml "$s"; done
 
 echo "screenshots: $OUT"

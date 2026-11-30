@@ -16,6 +16,7 @@ Singleton {
     property string dashboardSection: "overview"
 
     readonly property bool dashboardOpen: overlay === "dashboard"
+    readonly property bool notificationsOpen: overlay === "notifications"
 
     function toggleOverlay(name: string) {
         overlay = overlay === name ? "" : name;

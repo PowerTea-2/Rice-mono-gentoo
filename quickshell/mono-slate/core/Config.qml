@@ -29,6 +29,8 @@ Singleton {
     property alias launcher: adapter.launcher
     property alias dashboard: adapter.dashboard
     property alias display: adapter.display
+    property alias notifications: adapter.notifications
+    property alias osd: adapter.osd
     property alias behavior: adapter.behavior
 
     FileView {
@@ -114,6 +116,24 @@ Singleton {
                 // Night light via hyprsunset; state persists across restarts.
                 property bool nightLight: false
                 property int nightLightTemperature: 4500
+            }
+
+            property JsonObject notifications: JsonObject {
+                // Own org.freedesktop.Notifications. Off until switched from
+                // SwayNC (mono-slate-shell use-notifications).
+                property bool server: false
+                property bool dnd: false
+                // Popup timeout (ms) when the sender doesn't specify one.
+                property int timeout: 5000
+                property int historyLimit: 50
+                property int maxPopups: 4
+                property int width: 380
+            }
+
+            property JsonObject osd: JsonObject {
+                property bool enabled: true
+                property int timeout: 1500
+                property int bottomMargin: 120
             }
 
             property JsonObject telemetry: JsonObject {

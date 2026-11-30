@@ -1,5 +1,33 @@
 # Development log
 
+## 2026-11-30: Phase 4: notifications and OSD
+
+**Notifications** (`services/Notifications.qml`, `NotificationEntry.qml`, `panels/notifications/`)
+- Quickshell `NotificationServer` behind a `LazyLoader` keyed on `notifications.server`, so SwayNC keeps the D-Bus name until the switch. Every notification is `tracked` (otherwise Quickshell drops it).
+- Source findings that shaped the design:
+  - The server is a process-wide singleton that keeps `org.freedesktop.Notifications` until the shell exits, so switching back needs a shell restart (`use-swaync` does it).
+  - It auto-registers when the current owner quits (`use-notifications` enables, then stops SwayNC).
+  - It doesn't expose whether registration succeeded, so "owner" is inferred as enabled and no SwayNC running (pgrep at startup +4 s, on center open, and after switching).
+  - `replaces_id` updates the existing object in place without a new signal. Entries bind to the live object, move to the top and re-pop on summary/body change, and freeze a snapshot on close.
+- History: newest first, capped (default 50; oldest non-critical evicted and dismissed). Grouped by app in the center. Withdrawn (`CloseRequested`) notifications leave history. `transient` ones are dropped when their popup hides.
+- Popups: one shared expiry ticker. Timeout is the sender's value, else the configured default; `0` means never; critical never expires. Hover holds. Max 4. Slide in, collapse out. Hidden while the center is open.
+- DND (persisted): no popups except critical; everything still goes to history.
+- Actions: buttons for non-default actions; body click runs the default action. `resident` notifications survive invocation.
+- Bar bell: unread count (accent only if something critical is present), DND glyph, right-click toggles DND.
+- `bin/mono-slate-notify`: routes Super+N / Super+Shift+N to whichever daemon owns notifications.
+
+**OSD** (`panels/osd/`)
+- Volume, mic mute and track change. Driven by PipeWire/MPRIS state with a 1.5 s startup arm. Suppressed while any shell overlay is open. Empty input mask, so it never takes clicks.
+- `bin/mono-slate-media`: `wpctl` (volume capped at 100 %) and `playerctl`. Replaces the `swayosd-client` binds, which were broken because swayosd isn't installed.
+- `tools/hypr/phase4-keybinds.sh`: opt-in rewrite of the 9 exec targets with a backup, `--check` and `--revert`. Verified against the audit's keybinds.lua (idempotent, revert restores).
+
+**Verified here**: `check.sh` 14/14, including notifications and OSD renders.
+- Caught: a bare `for` statement as a handler (syntax error).
+- Mock-only findings: `transient` is a reserved QML identifier (fine on the C++ object via JS member access), and the IconImage mock lacked `status`.
+
+**Needs a live check**: `use-notifications` / `use-swaync` round trip; `notify-send` with actions (`notify-send -A yes=Yes -A no=No hi`); critical (`-u critical`); replacement; DND; OSD from the keys after the keybind migration.
+
+
 ## 2026-11-30: Phase 3 live result #2
 
 - Night light, Power and Display all work live.

@@ -5,7 +5,7 @@
 A Quickshell desktop shell for Gentoo + Hyprland: layered charcoal surfaces, dot-matrix
 details, restrained red accent.
 
-**Status:** Phase 3 in progress (top bar, launcher, dashboard). Waybar, Wofi, SwayNC, SwayOSD and Wlogout
+**Status:** Phase 4 (top bar, launcher, dashboard, notifications, OSD). Waybar, Wofi, SwayNC, SwayOSD and Wlogout
 remain in place. See [`docs/PHASE0.md`](docs/PHASE0.md) for the audit, plan and roadmap, and
 [`docs/DEVLOG.md`](docs/DEVLOG.md) for what was built and tested.
 
@@ -106,7 +106,7 @@ This follows the Quickshell log.
 | Tray icon | Left: activate. Right: menu. Middle: secondary. Scroll: forwarded to the app. |
 | Coffee | Caffeine toggle (existing elogind script) |
 | Volume | Click: Dashboard (Audio). Middle-click: pavucontrol. Right-click: mute. Scroll: ±5 %. |
-| Bell | SwayNC panel (until Phase 4) |
+| Bell | Notification center (SwayNC until switched). Right-click: Do Not Disturb. Shows unread count. |
 
 Keyboard: all existing Hyprland binds are unchanged unless you apply the
 Super + E change below.
@@ -143,6 +143,54 @@ sensors your hardware doesn't expose are hidden.
 
 IPC: `qs -c mono-slate ipc call dashboard toggle`, or `… dashboard show <section>`
 (`show` closes the panel if that section is already showing).
+
+## Notifications
+
+A full freedesktop notification server: popups (top right, newest first, hover holds them),
+action buttons, critical urgency (no timeout, accent bar), history grouped by app, Do Not Disturb
+(critical still shows), clear per app or all. Apps that withdraw a notification remove it.
+
+SwayNC keeps handling notifications until you switch. Only one daemon can own them:
+
+```bash
+~/.local/bin/mono-slate-shell use-notifications
+```
+
+To switch back (restarts the shell, starts SwayNC):
+
+```bash
+~/.local/bin/mono-slate-shell use-swaync
+```
+
+SwayNC still starts from Hyprland autostart at login until Phase 6. After a login, run
+`use-notifications` again (the bar shows "SWAYNC STILL RUNNING" in the center when that's needed).
+
+Center keys: Esc closes, D toggles DND, Delete clears all.
+
+## OSD and media keys
+
+Volume, microphone mute and track changes show a small OSD above the bottom edge. It reacts to the
+actual PipeWire/MPRIS state, so it also appears for changes made elsewhere. It stays hidden while a
+shell panel is open.
+
+Your current volume/media keys call `swayosd-client`, which isn't installed, so they do nothing.
+`bin/mono-slate-media` replaces them using `wpctl`/`playerctl`; it works with or without the shell.
+The notification keys move to `mono-slate-notify`, which uses the shell or SwayNC, whichever owns
+notifications. The keys themselves don't change. To apply (with a backup):
+
+```bash
+~/src/rice-mono-gentoo/tools/hypr/phase4-keybinds.sh --check
+```
+
+```bash
+~/src/rice-mono-gentoo/tools/hypr/phase4-keybinds.sh
+```
+
+To revert:
+
+```bash
+~/src/rice-mono-gentoo/tools/hypr/phase4-keybinds.sh --revert
+```
 
 ### Super + Space (opt-in)
 
