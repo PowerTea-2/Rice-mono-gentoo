@@ -1,5 +1,46 @@
 # Development log
 
+## 2026-11-30: Phase 1 live test, Phase 2 launcher
+
+**Phase 1 live result** (Gentoo, Quickshell 0.3.2)
+- Starts cleanly. Diagnostics confirmed: GPU discovered at `card0`, audio `ALC897 Analog`, network `Ethernet`, caffeine script reachable.
+- Fixed three first-run log warnings:
+  - Tray icons are now loaded synchronously. Quickshell's icon provider is a main-thread pixmap provider, so async loading from Qt's loader thread was a crash risk.
+  - The first telemetry read was cancelled by an immediate timer reload.
+  - Config was reported as `defaults` after creating the file.
+- Rejected `preload: false` for the telemetry files: in 0.3.2 it makes `reload()` skip the async read, so samples would have stopped updating.
+
+**Phase 2: launcher**
+- `services/Apps.qml`:
+  - Indexes `DesktopEntries` (live updates), hiding `NoDisplay`.
+  - Fuzzy ranking via `fuzzy.js`: name gets full fuzzy matching; generic name, keywords, id and comment get word-start matches only.
+  - Frecency boost, persisted to `~/.local/state/mono-slate/launcher.json` and capped at 200 entries.
+  - `Terminal=true` apps go through `launcher.terminal`, because `DesktopEntry.execute()` ignores that key.
+- `services/calc.js`: eval-free recursive-descent calculator with conventional precedence (`-3^2 = -9`, `2^3^2 = 512`).
+- `panels/launcher/`:
+  - Full-screen overlay layer on the focused monitor; the scrim click closes it.
+  - Exclusive keyboard focus only while open.
+  - Fixed-height card, so it never resizes while typing.
+  - Animated with the enter and exit curves.
+- IPC: `qs -c mono-slate ipc call launcher toggle|open|close`.
+- `bin/mono-slate-launcher`: toggles the launcher, falling back to `wofi --show drun` when the shell isn't running (verified with stub `qs` and `wofi`).
+- The bar button now toggles the native launcher.
+
+**Verified here:**
+- Fuzzy and calc unit checks in node.
+- Offscreen renders of empty, search, calc, command and no-match states. These caught:
+  - Over-broad matching (`te` hit every app through mid-word description matches).
+  - The highlight inset being ignored, because ListView owns the highlight geometry.
+  - An illegible Doto `=` glyph.
+  - A wrong footer action label.
+
+**Needs a live check:**
+- Keyboard focus on open, Esc and click-outside.
+- Real icon theme lookups.
+- Whether Hyprland's default layer animation stacks on top of the launcher's own animation (a `layersIn`/`layersOut` tweak for namespace `mono-slate-launcher` may be needed).
+- Clipboard copy from a calc row.
+
+
 ## 2026-11-30: Phase 0 + Phase 1
 
 **Audit**

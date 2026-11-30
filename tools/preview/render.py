@@ -35,6 +35,8 @@ def stage() -> Path:
         dst.mkdir(parents=True, exist_ok=True)
         mod = ".".join(("qs",) + rel.parts)
         lines = [f"module {mod}"]
+        for f in sorted(d.glob("*.js")):
+            shutil.copy(f, dst / f.name)
         for f in sorted(d.glob("*.qml")):
             shutil.copy(f, dst / f.name)
             singleton = re.search(r"^pragma Singleton", f.read_text(), re.M)
@@ -51,6 +53,7 @@ def main():
     engine.addImportPath(str(stage()))
     errors = []
     engine.warnings.connect(lambda ws: errors.extend(w.toString() for w in ws))
+    engine.rootContext().setContextProperty("previewQuery", os.environ.get("QUERY", ""))
     engine.load(QUrl.fromLocalFile(str(Path(qml).resolve())))
     if not engine.rootObjects():
         print("\n".join(errors) or "load failed", file=sys.stderr)

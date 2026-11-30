@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# MONO SLATE — launcher entry point for keybinds.
+#
+# Toggles the native Quickshell launcher. If the shell isn't running (e.g.
+# after rolling back to Waybar), falls back to Wofi so Super+E always works.
+set -u
+
+if command -v qs >/dev/null 2>&1 &&
+   qs -c mono-slate ipc call launcher toggle >/dev/null 2>&1; then
+    exit 0
+fi
+
+exec wofi --show drun

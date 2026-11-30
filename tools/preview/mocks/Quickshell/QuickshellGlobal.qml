@@ -6,6 +6,8 @@ QtObject {
     property date launchTime: new Date()
     function env(name) { return name === "HOME" ? "/tmp/mono-slate-preview" : ""; }
     function execDetached(cmd) { console.log("[mock] execDetached", JSON.stringify(cmd)); }
-    function iconPath(n) { return ""; }
+    property string clipboardText
+    // Preview icons live in tools/preview/icons/<name>.svg.
+    function iconPath(n, fallback) { return Qt.resolvedUrl("../../icons/" + n + ".svg"); }
     function reload(hard) {}
 }

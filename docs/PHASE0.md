@@ -78,8 +78,8 @@ Phase 1 adds **no** binds and changes none. Planned additions, each in its own p
 ## Roadmap status
 
 - [x] Phase 0: audit, plan, dependency decision
-- [x] Phase 1: core shell + top bar (code complete; **awaiting first live run**)
-- [ ] Phase 2: launcher
+- [x] Phase 1: core shell + top bar (live-tested 2026-11-30)
+- [x] Phase 2: launcher (code complete; **awaiting live run**)
 - [ ] Phase 3: unified dashboard / control center
 - [ ] Phase 4: notifications + OSD
 - [ ] Phase 5: session + settings

@@ -26,6 +26,7 @@ Singleton {
     property alias animation: adapter.animation
     property alias bar: adapter.bar
     property alias telemetry: adapter.telemetry
+    property alias launcher: adapter.launcher
     property alias behavior: adapter.behavior
 
     FileView {
@@ -87,10 +88,20 @@ Singleton {
                 property bool showTray: true
                 // Workspace slots always drawn, even if empty.
                 property int workspaceCount: 10
-                // Command run by the launcher button until the native launcher ships.
-                property list<string> launcherCommand: ["wofi", "--show", "drun"]
                 property list<string> audioClickCommand: ["pavucontrol"]
                 property list<string> notificationsCommand: ["swaync-client", "-t"]
+            }
+
+            property JsonObject launcher: JsonObject {
+                property int maxResults: 40
+                // Recently used apps listed first when the query is empty.
+                property int recentCount: 6
+                // Prefix for apps with Terminal=true and for nothing else.
+                property list<string> terminal: ["ghostty", "-e"]
+                property int width: 560
+                property int visibleRows: 8
+                // Dim the screen behind the launcher (0 disables).
+                property real scrim: 0.35
             }
 
             property JsonObject telemetry: JsonObject {

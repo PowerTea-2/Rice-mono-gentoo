@@ -4,32 +4,44 @@ import Quickshell.Io
 import qs.core
 import qs.services
 
-// External control surface:  qs -c mono-slate ipc call shell <function>
-// Hyprland binds call these instead of spawning helper scripts.
-IpcHandler {
-    target: "shell"
+// External control surface for Hyprland binds and scripts:
+//   qs -c mono-slate ipc call shell    reload | caffeine | diagnostics
+//   qs -c mono-slate ipc call launcher toggle | open | close
+//   qs -c mono-slate ipc show          list everything
+Scope {
+    IpcHandler {
+        target: "launcher"
 
-    function reload(): void { Quickshell.reload(false); }
+        function toggle(): void { State.toggleOverlay("launcher"); }
+        function open(): void { State.overlay = "launcher"; }
+        function close(): void { if (State.overlay === "launcher") State.closeOverlay(); }
+    }
 
-    function caffeine(): void { Caffeine.toggle(); }
+    IpcHandler {
+        target: "shell"
 
-    // Diagnostics snapshot for `ipc call shell diagnostics`.
-    function diagnostics(): string {
-        const now = Date.now();
-        const age = t => t > 0 ? (now - t) + "ms" : "never";
-        return [
-            `pid               ${Quickshell.processId}`,
-            `uptime            ${Math.round((now - Quickshell.launchTime.getTime()) / 1000)}s`,
-            `config            ${Config.path} (${Config.ready ? "loaded" : "defaults"})`,
-            `telemetry mode    ${SystemStats.fast ? "fast" : "idle"}`,
-            `cpu sample age    ${age(SystemStats.lastCpuSample)}`,
-            `mem sample age    ${age(SystemStats.lastMemSample)}`,
-            `gpu device        ${SystemStats.gpuDevice || "none"}`,
-            `gpu sample age    ${age(SystemStats.lastGpuSample)}`,
-            `audio             ${Audio.ready ? Audio.nodeName(Audio.sink) : "unavailable"}`,
-            `network           ${Network.label}`,
-            `caffeine          ${Caffeine.available ? (Caffeine.active ? "on" : "off") : "script unavailable"}`,
-            `animations        ${Motion.enabled ? "on x" + Motion.speed : "off"}`,
-        ].join("\n");
+        function reload(): void { Quickshell.reload(false); }
+
+        function caffeine(): void { Caffeine.toggle(); }
+
+        function diagnostics(): string {
+            const now = Date.now();
+            const age = t => t > 0 ? (now - t) + "ms" : "never";
+            return [
+                `pid               ${Quickshell.processId}`,
+                `uptime            ${Math.round((now - Quickshell.launchTime.getTime()) / 1000)}s`,
+                `config            ${Config.path} (${Config.ready ? "loaded" : "defaults"})`,
+                `telemetry mode    ${SystemStats.fast ? "fast" : "idle"}`,
+                `cpu sample age    ${age(SystemStats.lastCpuSample)}`,
+                `mem sample age    ${age(SystemStats.lastMemSample)}`,
+                `gpu device        ${SystemStats.gpuDevice || "none"}`,
+                `gpu sample age    ${age(SystemStats.lastGpuSample)}`,
+                `audio             ${Audio.ready ? Audio.nodeName(Audio.sink) : "unavailable"}`,
+                `network           ${Network.label}`,
+                `caffeine          ${Caffeine.available ? (Caffeine.active ? "on" : "off") : "script unavailable"}`,
+                `animations        ${Motion.enabled ? "on x" + Motion.speed : "off"}`,
+                `launcher apps     ${Apps.count}`,
+            ].join("\n");
+        }
     }
 }

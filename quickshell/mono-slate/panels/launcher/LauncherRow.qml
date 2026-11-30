@@ -1,0 +1,82 @@
+import QtQuick
+import Quickshell
+import Quickshell.Widgets
+import qs.core
+import qs.components
+
+// One result row: icon · name · detail. Selection is drawn by the list's
+// highlight; this item only tints its text.
+Item {
+    id: root
+
+    required property var modelData
+    required property int index
+    property bool selected: false
+
+    signal hovered()
+    signal activated()
+
+    implicitHeight: 44
+
+    // Leading visual: app icon, or a dot-matrix glyph for calc/command rows.
+    Item {
+        id: lead
+
+        anchors { left: parent.left; leftMargin: Theme.space.l; verticalCenter: parent.verticalCenter }
+        width: 24
+        height: 24
+
+        IconImage {
+            anchors.fill: parent
+            visible: root.modelData.kind === "app"
+            // Synchronous on purpose: the icon provider is main-thread only.
+            source: visible ? Quickshell.iconPath(root.modelData.icon, "application-x-executable") : ""
+            implicitSize: 24
+        }
+
+        Txt {
+            anchors.centerIn: parent
+            visible: root.modelData.kind !== "app"
+            text: root.modelData.kind === "calc" ? "=" : ">"
+            font.pixelSize: Theme.size.title
+            font.weight: Font.Medium
+            color: root.selected ? Theme.color.accent : Theme.color.textSecondary
+        }
+    }
+
+    Column {
+        anchors {
+            left: lead.right; leftMargin: Theme.space.l
+            right: parent.right; rightMargin: Theme.space.l
+            verticalCenter: parent.verticalCenter
+        }
+        spacing: 1
+
+        Txt {
+            width: parent.width
+            role: root.modelData.kind === "app" ? "sans" : "mono"
+            text: root.modelData.name
+            font.pixelSize: root.modelData.kind === "calc" ? Theme.size.title : Theme.size.label
+            color: root.selected ? Theme.color.text : Theme.color.textSecondary
+        }
+
+        Txt {
+            width: parent.width
+            visible: text !== ""
+            role: root.modelData.kind === "app" ? "sans" : "mono"
+            text: root.modelData.detail
+            font.pixelSize: Theme.size.small
+            color: Theme.color.textMuted
+        }
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        // Only real pointer movement selects, so a list that shifts under a
+        // stationary cursor doesn't steal the keyboard selection.
+        onPositionChanged: root.hovered()
+        onClicked: root.activated()
+    }
+}

@@ -39,7 +39,8 @@ Item {
 
         Chip {
             anchors.verticalCenter: parent.verticalCenter
-            onClicked: Quickshell.execDetached(Config.bar.launcherCommand)
+            highlighted: State.overlay === "launcher"
+            onClicked: State.toggleOverlay("launcher")
 
             // 3×3 dot-matrix glyph drawn natively, crisp at any scale.
             Grid {

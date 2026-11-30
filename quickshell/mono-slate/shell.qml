@@ -8,6 +8,7 @@ import QtQuick
 import Quickshell
 import qs.core
 import qs.panels.bar
+import qs.panels.launcher
 
 ShellRoot {
     // One bar per connected screen; follows hotplug automatically.
@@ -15,6 +16,9 @@ ShellRoot {
         model: Quickshell.screens
         delegate: Bar {}
     }
+
+    // Single overlay surface, placed on the focused monitor when opened.
+    Launcher {}
 
     ShellIpc {}
 }

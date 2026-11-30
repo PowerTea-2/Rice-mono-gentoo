@@ -5,6 +5,7 @@
 #
 #   ~/.config/quickshell/mono-slate   -> <repo>/quickshell/mono-slate
 #   ~/.local/bin/mono-slate-shell     -> <repo>/bin/mono-slate-shell
+#   ~/.local/bin/mono-slate-launcher  -> <repo>/bin/mono-slate-launcher
 #
 # Anything already at those paths is moved to a timestamped backup first.
 # It does NOT edit Hyprland config, stop Waybar, or install packages.
@@ -24,6 +25,7 @@ CHECK=0
 LINKS=(
     "$REPO/quickshell/mono-slate|$CONFIG_HOME/quickshell/mono-slate"
     "$REPO/bin/mono-slate-shell|$HOME/.local/bin/mono-slate-shell"
+    "$REPO/bin/mono-slate-launcher|$HOME/.local/bin/mono-slate-launcher"
 )
 
 say() { printf '%s\n' "$*"; }
