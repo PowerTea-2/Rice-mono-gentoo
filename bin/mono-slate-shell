@@ -45,11 +45,26 @@ start() {
     die "shell did not start; see: qs log -c $CONFIG"
 }
 
+pids() {
+    qs list -c "$CONFIG" -j 2>/dev/null | sed -n 's/.*"pid": *\([0-9]*\).*/\1/p'
+}
+
 stop() {
     running || { echo "not running"; return 0; }
-    qs kill -c "$CONFIG" >/dev/null 2>&1 || true
+    local p
+    p="$(pids)"
+    # Polite first (timeout so a hung instance can't block us).
+    timeout 3 qs kill -c "$CONFIG" >/dev/null 2>&1 || true
     for _ in {1..30}; do
         running || { echo "stopped"; return 0; }
+        sleep 0.1
+    done
+    # Still there: the instance is hung. Force it, only our own pids.
+    for pid in $p; do
+        [[ "$(ps -o uid= -p "$pid" 2>/dev/null | tr -d ' ')" == "$(id -u)" ]] && kill -KILL "$pid" 2>/dev/null
+    done
+    for _ in {1..20}; do
+        running || { echo "stopped (forced: instance was unresponsive)"; return 0; }
         sleep 0.1
     done
     die "shell did not exit"
@@ -57,7 +72,7 @@ stop() {
 
 waybar_running() { pgrep -u "$(id -u)" -x waybar >/dev/null 2>&1; }
 swaync_running() { pgrep -u "$(id -u)" -x swaync >/dev/null 2>&1; }
-ipc() { qs -c "$CONFIG" ipc call "$@"; }
+ipc() { timeout 5 qs -c "$CONFIG" ipc call "$@"; }
 
 case "${1:-status}" in
     start) start ;;
@@ -66,7 +81,7 @@ case "${1:-status}" in
     status)
         if running; then echo "running"; else echo "stopped"; exit 1; fi ;;
     log) exec qs log -c "$CONFIG" -f ;;
-    diag) exec qs -c "$CONFIG" ipc call shell diagnostics ;;
+    diag) exec timeout 5 qs -c "$CONFIG" ipc call shell diagnostics ;;
     use-quickshell)
         start
         if waybar_running; then

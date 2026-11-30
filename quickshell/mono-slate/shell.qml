@@ -16,6 +16,10 @@ import qs.panels.session
 import qs.panels.settings
 
 ShellRoot {
+    // No live reload: a `git pull` would otherwise swap code inside the
+    // running process. Updates apply on `mono-slate-shell restart`.
+    settings.watchFiles: false
+
     // One bar per connected screen; follows hotplug automatically.
     Variants {
         model: Quickshell.screens

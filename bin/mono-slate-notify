@@ -11,8 +11,8 @@ set -u
 action="${1:-toggle}"
 
 if command -v qs >/dev/null 2>&1 &&
-   [[ "$(qs -c mono-slate ipc call notifications active 2>/dev/null)" == "true" ]]; then
-    exec qs -c mono-slate ipc call notifications "$action"
+   [[ "$(timeout 2 qs -c mono-slate ipc call notifications active 2>/dev/null)" == "true" ]]; then
+    exec timeout 2 qs -c mono-slate ipc call notifications "$action"
 fi
 
 case "$action" in

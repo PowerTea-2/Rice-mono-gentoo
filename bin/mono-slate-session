@@ -6,7 +6,7 @@
 set -u
 
 if command -v qs >/dev/null 2>&1 &&
-   qs -c mono-slate ipc call session toggle >/dev/null 2>&1; then
+   timeout 2 qs -c mono-slate ipc call session toggle >/dev/null 2>&1; then
     exit 0
 fi
 
