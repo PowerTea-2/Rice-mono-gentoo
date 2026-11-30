@@ -1,5 +1,11 @@
 # Development log
 
+## 2026-11-30: Blur coverage
+
+- Live: compositor blur works behind shell panels (ext-background-effect-v1 is supported by Hyprland 0.57 here), but the launcher had never requested it. The launcher card, notification popups and OSD now request blur limited to the card, not the full-screen surface.
+- Blur regions now carry the panel's corner radius (dashboard, notification center, settings, launcher, OSD), so blur doesn't bleed past rounded corners.
+
+
 ## 2026-11-30: Phase 7 (polish), first pass
 
 - Lock screen: `dotfiles/hypr/hyprlock.conf`.

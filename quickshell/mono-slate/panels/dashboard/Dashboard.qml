@@ -31,7 +31,7 @@ PanelWindow {
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     BackgroundEffect.blurRegion: Config.appearance.blur && win.open ? blurRegion : null
-    Region { id: blurRegion; item: panel }
+    Region { id: blurRegion; item: panel; radius: Theme.radius }
 
     Behavior on progress {
         NumberAnimation {

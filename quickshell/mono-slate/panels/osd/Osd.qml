@@ -34,6 +34,9 @@ PanelWindow {
     WlrLayershell.namespace: "mono-slate-osd"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+    BackgroundEffect.blurRegion: Config.appearance.blur && win.visible ? blurRegion : null
+    Region { id: blurRegion; item: card; radius: Theme.radius }
     // Never intercept the pointer.
     mask: Region {}
 

@@ -32,6 +32,10 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
+    // Blur only behind the card, not the whole screen.
+    BackgroundEffect.blurRegion: Config.appearance.blur && win.open ? blurRegion : null
+    Region { id: blurRegion; item: content; radius: Theme.radius }
+
     Behavior on progress {
         NumberAnimation {
             duration: win.open ? Motion.launcher : Motion.dismiss

@@ -28,6 +28,9 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
+    BackgroundEffect.blurRegion: Config.appearance.blur && win.visible ? blurRegion : null
+    Region { id: blurRegion; item: list; radius: Theme.radiusSmall }
+
     ListView {
         id: list
 
