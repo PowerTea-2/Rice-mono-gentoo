@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# MONO SLATE — one-line system readout for the lock screen (hyprlock label).
+#   UP 3H 12M · RAM 5.1G · CPU 48°C · LOAD 0.42 · 2 NEW
+# Reads procfs/sysfs directly; the unread count comes from the shell (skipped
+# if it isn't running or doesn't answer within a second).
+set -u
+
+up=$(awk '{ s = int($1); d = int(s / 86400); h = int(s % 86400 / 3600); m = int(s % 3600 / 60)
+            if (d > 0) printf "%dD %dH", d, h; else if (h > 0) printf "%dH %dM", h, m; else printf "%dM", m }' /proc/uptime)
+ram=$(awk '/^MemTotal:/ { t = $2 } /^MemAvailable:/ { a = $2 } END { printf "%.1fG", (t - a) / 1048576 }' /proc/meminfo)
+load=$(cut -d' ' -f1 /proc/loadavg)
+
+temp=""
+for h in /sys/class/hwmon/hwmon*; do
+    case "$(cat "$h/name" 2>/dev/null)" in
+        k10temp|zenpower|coretemp)
+            [ -r "$h/temp1_input" ] && temp="$(( $(cat "$h/temp1_input") / 1000 ))°C"
+            break ;;
+    esac
+done
+
+line="UP $up  ·  RAM $ram"
+[ -n "$temp" ] && line="$line  ·  CPU $temp"
+line="$line  ·  LOAD $load"
+
+if command -v qs >/dev/null 2>&1; then
+    n=$(timeout 1 qs -c mono-slate ipc call notifications unread 2>/dev/null)
+    [[ "$n" =~ ^[0-9]+$ ]] && (( n > 0 )) && line="$line  ·  $n NEW"
+fi
+
+printf '%s\n' "$line"

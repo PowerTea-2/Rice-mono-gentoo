@@ -1,5 +1,13 @@
 # Development log
 
+## 2026-11-30: Lock screen: Dot and the dot-matrix info row
+
+- Live: the earlier "still old theme" report was because `apply-hyprlock.sh` hadn't been run yet; it applied cleanly afterwards.
+- `bin/mono-slate-lockinfo`: one-line readout (uptime, RAM, CPU temperature from hwmon, load, and unread notifications via the new IPC `notifications unread`, with a 1 s timeout). hyprlock shows it in Doto, updating every 5 s.
+- `dotfiles/hypr/dot-sleep.png`: Dot asleep above the clock (same frame as `Mascot.qml`, muted greys, dot-matrix Z). `tools/gen-dot-sleep.py` generates it.
+- `apply-hyprlock.sh` now also fills in `@REPO@`, for the image path.
+
+
 ## 2026-11-30: Blur coverage
 
 - Live: compositor blur works behind shell panels (ext-background-effect-v1 is supported by Hyprland 0.57 here), but the launcher had never requested it. The launcher card, notification popups and OSD now request blur limited to the card, not the full-screen surface.

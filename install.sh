@@ -9,6 +9,7 @@
 #   ~/.local/bin/mono-slate-notify    -> <repo>/bin/mono-slate-notify
 #   ~/.local/bin/mono-slate-media     -> <repo>/bin/mono-slate-media
 #   ~/.local/bin/mono-slate-session   -> <repo>/bin/mono-slate-session
+#   ~/.local/bin/mono-slate-lockinfo  -> <repo>/bin/mono-slate-lockinfo
 #
 # Anything already at those paths is moved to a timestamped backup first.
 # It does NOT edit Hyprland config, stop Waybar, or install packages.
@@ -32,6 +33,7 @@ LINKS=(
     "$REPO/bin/mono-slate-notify|$HOME/.local/bin/mono-slate-notify"
     "$REPO/bin/mono-slate-media|$HOME/.local/bin/mono-slate-media"
     "$REPO/bin/mono-slate-session|$HOME/.local/bin/mono-slate-session"
+    "$REPO/bin/mono-slate-lockinfo|$HOME/.local/bin/mono-slate-lockinfo"
 )
 
 say() { printf '%s\n' "$*"; }

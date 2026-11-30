@@ -10,7 +10,7 @@ SRC="$REPO/dotfiles/hypr/hyprlock.conf"
 DST="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprlock.conf"
 BACKUP="$DST.bak-mono-slate"
 
-render() { sed "s|@HOME@|$HOME|g" "$SRC"; }
+render() { sed -e "s|@HOME@|$HOME|g" -e "s|@REPO@|$REPO|g" "$SRC"; }
 
 case "${1:-}" in
 --check)

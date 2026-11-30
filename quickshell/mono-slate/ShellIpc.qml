@@ -38,6 +38,8 @@ Scope {
         function clear(): void { Notifications.clearAll(); }
         // Re-check whether SwayNC still holds the name (after stopping it).
         function refresh(): void { Notifications.checkConflict(); }
+        // Unread count, for the lock screen info row.
+        function unread(): int { return Notifications.unread; }
     }
 
     IpcHandler {
