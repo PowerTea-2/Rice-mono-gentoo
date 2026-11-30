@@ -1,5 +1,20 @@
 # Development log
 
+## 2026-11-30: Incident: bar gone after updating to the settings release
+
+Sequence, from the instance log:
+1. `git pull` rewrote files while the shell ran. Quickshell's file watcher reloaded mid-pull, when `shell.qml` already imported `qs.panels.settings` but that directory wasn't there yet. Result: `module "qs.panels.settings" is not installed` and a failed reload (the old generation stayed up).
+2. `mono-slate-shell restart` asked the instance to exit. It took longer than the script's 3 s wait, so the script gave up ("shell did not exit") without starting a new instance.
+3. The old instance then exited ("Exiting due to IPC request"), leaving no bar and no notification daemon.
+
+Fixes (`9fdd6c4`):
+- `settings.watchFiles: false`: updates only apply on an explicit restart, never mid-pull.
+- `stop` puts a timeout on `qs kill`, then SIGKILLs the user's own instance pids. `restart` therefore always ends with a running shell.
+- Every IPC call in the keybind wrappers has a timeout.
+
+Not a code fault in the settings release: a fresh start loads it cleanly.
+
+
 ## 2026-11-30: Phase 5 (second slice): settings
 
 - `panels/settings/`:
