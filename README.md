@@ -74,6 +74,25 @@ if you want them.
 Nothing is added to Hyprland autostart in Phase 1. After a reboot the session comes up
 with Waybar exactly as before.
 
+## Terminal (Ghostty + Starship)
+
+`dotfiles/ghostty/themes/mono-slate` uses the shell's colour tokens: charcoal `#101010`
+background, red cursor, and an ANSI palette of muted success/warning/error tones so diffs and build
+logs stay readable. `dotfiles/starship/starship.toml` is a two-line prompt in the same greys, with
+the Gentoo mark turning red after a failed command.
+
+```bash
+~/src/rice-mono-gentoo/tools/apply-terminal-theme.sh --check
+```
+
+```bash
+~/src/rice-mono-gentoo/tools/apply-terminal-theme.sh
+```
+
+This links the theme, comments out only the colour keys in `config.ghostty` (font, padding and
+notification settings stay), adds `theme = mono-slate`, and links the Starship config. Backups are
+made first. `--revert` restores both files exactly.
+
 ## Configure
 
 Open **Settings** from the gear in the dashboard header, or:

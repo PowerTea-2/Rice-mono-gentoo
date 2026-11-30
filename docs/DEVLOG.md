@@ -1,5 +1,13 @@
 # Development log
 
+## 2026-11-30: Terminal theme and Caelestia gap review
+
+- Ghostty theme `mono-slate` (shell tokens). The previous all-grey ANSI palette is replaced with muted success/warning/error hues, since greyscale made diffs and compiler output ambiguous. Space Mono is kept as the terminal font.
+- Starship: two-line prompt in token greys. Git status shows counts in muted grey. The Gentoo mark (U+F30D, as before) turns red on failure. Validated as TOML; the binary couldn't be run here (downloading it was blocked).
+- `tools/apply-terminal-theme.sh`: tested on the audit's real `config.ghostty` and `starship.toml`. It comments out 22 colour lines and nothing else, is idempotent, and `--revert` restores both byte-identically.
+- `docs/FEATURE-GAPS.md`: Caelestia's modules checked from source. Ten candidate additions, with MONO SLATE-native designs and costs; one (weather) needs approval for third-party network calls.
+
+
 ## 2026-11-30: Incident: bar gone after updating to the settings release
 
 Sequence, from the instance log:
