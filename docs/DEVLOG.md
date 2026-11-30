@@ -1,5 +1,13 @@
 # Development log
 
+## 2026-11-30: Legacy cleanup and docs
+
+- Audit of what's still used: Waybar, SwayNC, wlogout and Wofi remain as live fallbacks (login safety net, `use-*`, Super+E/M/V), so they're kept. The caffeine script also lives under `~/.config/waybar/`.
+- `tools/retire-legacy.sh`: moves (never deletes) dead files into a timestamped archive, with `--restore`. Covers SwayOSD's config and `start-osd` (only once autostart no longer runs it), editor `*.~N~` backups in desktop config folders, and pre-MONO SLATE backups. MONO SLATE's own rollback backups are excluded.
+- Test on the audit's home tree: 37 items. It caught a nested-path bug (a whole folder was moved, then its contents were attempted), now fixed by dropping entries under a listed directory. Clean run, idempotent, restore byte-identical.
+- `docs/ROLLBACK.md`: one page covering every reversible change, the revert order, what stays installed and why, and the optional SwayOSD unmerge.
+
+
 ## 2026-11-30: Lock screen: Dot and the dot-matrix info row
 
 - Live: the earlier "still old theme" report was because `apply-hyprlock.sh` hadn't been run yet; it applied cleanly afterwards.

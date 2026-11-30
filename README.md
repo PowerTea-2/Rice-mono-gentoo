@@ -5,7 +5,9 @@
 A Quickshell desktop shell for Gentoo + Hyprland: layered charcoal surfaces, dot-matrix
 details, restrained red accent.
 
-**Status:** Phase 6 (migration to login). All components built and live-tested. Waybar, Wofi, SwayNC, SwayOSD and Wlogout
+**Status:** complete through Phase 7. Bar, launcher, unified dashboard, notifications, OSD,
+session menu, settings, lock screen theme and terminal theme are all built and live-tested, and the
+shell starts at login with an automatic fallback. Full undo: [`docs/ROLLBACK.md`](docs/ROLLBACK.md). Waybar, Wofi, SwayNC, SwayOSD and Wlogout
 remain in place. See [`docs/PHASE0.md`](docs/PHASE0.md) for the audit, plan and roadmap, and
 [`docs/DEVLOG.md`](docs/DEVLOG.md) for what was built and tested.
 
@@ -102,6 +104,21 @@ Then test with `hyprlock` and unlock with your password. `--revert` restores you
 
 This samples the shell's memory and CPU every 10 s for an hour, writing a CSV to
 `~/.local/state/mono-slate/`, then prints RSS start/end/peak, growth per hour and average/peak CPU.
+
+## Retire legacy files
+
+```bash
+~/src/rice-mono-gentoo/tools/retire-legacy.sh --check
+```
+
+```bash
+~/src/rice-mono-gentoo/tools/retire-legacy.sh
+```
+
+Moves files that nothing uses anymore into `~/.local/state/mono-slate/retired/<timestamp>/`
+(SwayOSD's config and start script, editor `*.~N~` backups, pre-MONO SLATE backups), with
+`--restore` to put them back. Nothing is deleted. Waybar, SwayNC, wlogout and Wofi stay, because
+they're the fallbacks; see `docs/ROLLBACK.md`.
 
 ## Roll back
 
