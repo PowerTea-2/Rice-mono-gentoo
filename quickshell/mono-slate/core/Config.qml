@@ -28,6 +28,7 @@ Singleton {
     property alias telemetry: adapter.telemetry
     property alias launcher: adapter.launcher
     property alias dashboard: adapter.dashboard
+    property alias display: adapter.display
     property alias behavior: adapter.behavior
 
     FileView {
@@ -107,6 +108,12 @@ Singleton {
 
             property JsonObject dashboard: JsonObject {
                 property int width: 460
+            }
+
+            property JsonObject display: JsonObject {
+                // Night light via hyprsunset; state persists across restarts.
+                property bool nightLight: false
+                property int nightLightTemperature: 4500
             }
 
             property JsonObject telemetry: JsonObject {

@@ -129,10 +129,13 @@ Usage history: `~/.local/state/mono-slate/launcher.json`.
 One panel with five sections: **Overview** (quick toggles, CPU/GPU/RAM/VRAM, network,
 storage, volume, now playing), **Audio** (levels, mute, output/input device selection),
 **Network** (connection, throughput graphs, Wi-Fi list when a Wi-Fi device exists),
-**Media** (MPRIS: art, seek, controls, player switcher) and **System** (per-core CPU,
+**Media** (MPRIS: art, seek, controls, player switcher), **Power** (caffeine, lock, idle
+timeline from hypridle.conf, power profile if a profiles daemon exists, CPU driver/governor/EPP,
+sched_ext scheduler), **Display** (night light via hyprsunset with colour temperature, monitor
+mode/scale/VRR/HDR info) and **System** (per-core CPU,
 temperatures, frequencies, GPU power/fan/clocks, memory/swap/zram, storage, kernel, uptime).
 
-Keys: ←/→ or Ctrl+Tab switch sections, 1–5 jump, Tab moves between controls, ←/→ adjust a
+Keys: ←/→ or Ctrl+Tab switch sections, 1–7 jump, Tab moves between controls, ←/→ adjust a
 focused slider, Esc closes. Click outside to close.
 
 Sensors are discovered from hwmon at startup and only read while the panel is open. Rows for

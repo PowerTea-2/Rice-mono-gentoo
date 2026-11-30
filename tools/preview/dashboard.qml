@@ -38,6 +38,7 @@ Window {
         SystemInfo.kernel = "7.3.5-p1-gentoo-dist-bin";
         SystemStats.gpuDevice = Qt.resolvedUrl("fakegpu").toString().replace("file://", "");
         Caffeine.active = true;
+        Config.display.nightLight = false;
         // Synthetic history so graphs have shape.
         const wave = (n, base, amp, f) => Array.from({ length: n }, (_, i) => Math.max(0, base + amp * Math.sin(i / f) + amp * 0.4 * Math.sin(i / 2.3)));
         SystemStats.cpuHistory = wave(60, 0.18, 0.1, 5);
@@ -47,6 +48,18 @@ Window {
         NetStats.rxHistory = wave(60, 400000, 300000, 4);
         NetStats.txHistory = wave(60, 40000, 30000, 6);
         NetStats.rxRate = 612000; NetStats.txRate = 48000;
+    }
+
+    // Applied after the services' own file reads, which would overwrite them.
+    Timer {
+        interval: 400
+        running: true
+        onTriggered: {
+            Power.governor = "powersave"; Power.epp = "balance_performance"; Power.driver = "amd-pstate-epp";
+            Power.scxState = "enabled"; Power.scxScheduler = "lavd_1.0.14";
+            Power.hypridleRunning = true;
+            Power.idleSteps = [{ seconds: 300, action: "Lock" }, { seconds: 600, action: "Screen off" }];
+        }
     }
 
     DashboardContent {

@@ -14,13 +14,15 @@ Column {
     function gib(bytes) { return (bytes / 1073741824).toFixed(1); }
 
     // ── Quick toggles ──────────────────────────────────────────────────────
-    Row {
+    Grid {
         width: parent.width
+        columns: 2
         spacing: Theme.space.m
-        readonly property real cell: (width - spacing * 2) / 3
+        readonly property real cell: (width - spacing) / 2
 
         Toggle {
             width: parent.cell
+            implicitHeight: 46
             glyph: "\uf0f4"
             label: "Caffeine"
             checked: Caffeine.active
@@ -32,6 +34,17 @@ Column {
 
         Toggle {
             width: parent.cell
+            implicitHeight: 46
+            glyph: "\uf186"
+            label: "Night light"
+            checked: Display.nightLight
+            detail: Display.error !== "" ? "ERROR" : checked ? Display.temperature + " K" : "OFF"
+            onToggled: Display.setNightLight(!Display.nightLight)
+        }
+
+        Toggle {
+            width: parent.cell
+            implicitHeight: 46
             glyph: Audio.muted ? "\uf026" : "\uf028"
             label: "Sound"
             checked: !Audio.muted
@@ -42,6 +55,7 @@ Column {
 
         Toggle {
             width: parent.cell
+            implicitHeight: 46
             glyph: Audio.sourceMuted ? "\uf131" : "\uf130"
             label: "Microphone"
             checked: !Audio.sourceMuted

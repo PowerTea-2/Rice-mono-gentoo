@@ -1,5 +1,25 @@
 # Development log
 
+## 2026-11-30: Phase 3 (second slice): Power and Display
+
+**Power** (`services/Power.qml`, `PowerSection`)
+- Caffeine (existing script) and Lock now (`loginctl lock-session`, which hypridle routes to hyprlock).
+- Idle timeline parsed from `~/.config/hypr/hypridle.conf` listeners (watched for edits). Shows whether hypridle is running and whether caffeine is pausing it.
+- Power profile: only when `org.freedesktop.UPower.PowerProfiles` is on the system bus (power-profiles-daemon or tuned-ppd), checked with `dbus-send`. `PowerProfileCard.qml` is loaded via `Loader` only in that case, so a missing daemon never touches Quickshell.Services.UPower or logs warnings. Not expected on this system (neither daemon runs under OpenRC here).
+- CPU policy, read-only: scaling driver, governor and EPP from cpufreq sysfs; sched_ext state and scheduler from `/sys/kernel/sched_ext` (scx_loader runs here).
+
+**Display** (`services/Display.qml`, `DisplaySection`)
+- Night light: hyprsunset CLI (`-t`) and IPC (`hyprctl hyprsunset temperature N` / `identity`) verified against hyprsunset source (v0.4.0). The shell owns a `hyprsunset -t N` process while enabled, so stopping it restores gamma. Temperature changes go over IPC, debounced 120 ms. An externally started hyprsunset is driven over IPC and never killed. State persists in `settings.json` (`display.nightLight`, `display.nightLightTemperature`).
+- Monitor info from Hyprland IPC (`lastIpcObject`): mode, scale, position, VRR, pixel format, HDR/BT.2020/VRR capability, physical size and diagonal. Refreshed when the section opens.
+- Brightness: not offered. It needs ddcutil (DDC/CI) on this HDMI monitor, which is not installed. Stated in the UI.
+
+**Overview**: quick toggles are now a 2×2 grid adding Night light.
+
+**Verified here**: `check.sh` (12 renders plus the name-clash check) passes. `Display` and `Power` don't collide with any framework type.
+
+**Needs a live check**: night light on/off and temperature drag; the logged power-profiles detection result (`[mono-slate] power profiles daemon: …`); the Power section showing your real driver, EPP and scx scheduler; the Display section's VRR and HDR flags.
+
+
 ## 2026-11-30: Phase 3 live result #1
 
 - Sensor discovery on the real machine found all 11 keys: `nvmeTemp, cpuTemp, gpu_edge, gpu_junction, gpu_mem, gpuPower, gpuPowerCap, gpuFan, gpuFanMax, gpuSclk, gpuMclk`.

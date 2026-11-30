@@ -12,7 +12,7 @@ Singleton {
     property string overlay: ""
 
     // Dashboard sections, in tab order. The section persists between openings.
-    readonly property list<string> dashboardSections: ["overview", "audio", "network", "media", "system"]
+    readonly property list<string> dashboardSections: ["overview", "audio", "network", "media", "power", "display", "system"]
     property string dashboardSection: "overview"
 
     readonly property bool dashboardOpen: overlay === "dashboard"

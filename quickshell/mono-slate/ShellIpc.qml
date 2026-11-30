@@ -20,7 +20,7 @@ Scope {
     IpcHandler {
         target: "dashboard"
 
-        // section: overview | audio | network | media | system
+        // section: overview | audio | network | media | power | display | system
         function toggle(): void { ShellState.toggleOverlay("dashboard"); }
         function show(section: string): void { ShellState.showDashboard(section); }
         function close(): void { if (ShellState.dashboardOpen) ShellState.closeOverlay(); }

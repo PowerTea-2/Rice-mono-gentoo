@@ -14,12 +14,15 @@ Rectangle {
 
     signal closeRequested()
 
-    readonly property var titles: ({ overview: "OVERVIEW", audio: "AUDIO", network: "NETWORK", media: "MEDIA", system: "SYSTEM" })
+    readonly property var titles: ({ overview: "OVERVIEW", audio: "AUDIO", network: "NETWORK", media: "MEDIA",
+                                     power: "POWER", display: "DISPLAY", system: "SYSTEM" })
     readonly property Item currentSection: {
         switch (ShellState.dashboardSection) {
         case "audio": return audio;
         case "network": return network;
         case "media": return media;
+        case "power": return power;
+        case "display": return display;
         case "system": return system;
         default: return overview;
         }
@@ -44,7 +47,7 @@ Rectangle {
     transform: Translate { y: (root.progress - 1) * 14 }
     Behavior on height { NumberAnimation { duration: Motion.expand; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.curveStandard } }
 
-    // Keyboard: Esc closes, ←/→ or Ctrl+Tab switch sections, 1–5 jump.
+    // Keyboard: Esc closes, ←/→ or Ctrl+Tab switch sections, 1–7 jump.
     // Focused controls (sliders) get arrow keys first.
     Item {
         id: keys
@@ -54,7 +57,7 @@ Rectangle {
             if (k === Qt.Key_Escape) root.closeRequested();
             else if (k === Qt.Key_Right || (k === Qt.Key_Tab && (event.modifiers & Qt.ControlModifier))) ShellState.cycleDashboardSection(1);
             else if (k === Qt.Key_Left || (k === Qt.Key_Backtab && (event.modifiers & Qt.ControlModifier))) ShellState.cycleDashboardSection(-1);
-            else if (k >= Qt.Key_1 && k <= Qt.Key_5) ShellState.dashboardSection = ShellState.dashboardSections[k - Qt.Key_1];
+            else if (k >= Qt.Key_1 && k < Qt.Key_1 + ShellState.dashboardSections.length) ShellState.dashboardSection = ShellState.dashboardSections[k - Qt.Key_1];
             else return;
             event.accepted = true;
         }
@@ -140,14 +143,14 @@ Rectangle {
                     readonly property bool current: ShellState.dashboardSection === modelData
 
                     implicitHeight: 26
-                    padding: Theme.space.m
+                    padding: Theme.space.s + 1
                     onClicked: ShellState.dashboardSection = modelData
 
                     Txt {
                         text: root.titles[tab.modelData]
                         color: tab.current ? Theme.color.text : Theme.color.textMuted
                         font.pixelSize: Theme.size.tiny
-                        font.letterSpacing: 1.4
+                        font.letterSpacing: 1.0
                     }
                 }
             }
@@ -157,8 +160,8 @@ Rectangle {
         Rectangle {
             readonly property Item target: tabRepeater.count > 0 ? tabRepeater.itemAt(ShellState.dashboardSections.indexOf(ShellState.dashboardSection)) : null
             anchors.bottom: parent.bottom
-            x: target ? tabRow.x + target.x + Theme.space.m : 0
-            width: target ? target.width - Theme.space.m * 2 : 0
+            x: target ? tabRow.x + target.x + target.padding : 0
+            width: target ? target.width - target.padding * 2 : 0
             height: 2
             color: Theme.color.accent
             Behavior on x { NumberAnimation { duration: Motion.small; easing.type: Easing.OutCubic } }
@@ -192,6 +195,8 @@ Rectangle {
         Section { id: audio; name: "audio"; AudioSection { width: body.width } }
         Section { id: network; name: "network"; NetworkSection { width: body.width } }
         Section { id: media; name: "media"; MediaSection { width: body.width } }
+        Section { id: power; name: "power"; PowerSection { width: body.width } }
+        Section { id: display; name: "display"; DisplaySection { width: body.width } }
         Section { id: system; name: "system"; SystemSection { width: body.width } }
     }
 
