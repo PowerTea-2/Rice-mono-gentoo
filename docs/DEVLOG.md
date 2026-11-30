@@ -1,5 +1,11 @@
 # Development log
 
+## 2026-11-30: Phase 6 live result
+
+- Login migration works: `autostart.log` shows the shell started; no Waybar or SwayNC running.
+- Correction: the `QT_LOGGING_RULES` Env pragma had no effect, because Quickshell initialises its log filter before applying pragmas. The rules now go through `qs --log-rules` in `mono-slate-shell start`, and the pragma is removed. Also filtered: `qt.qpa.services` (portal app-ID re-registration, harmless at login).
+
+
 ## 2026-11-30: Phase 6: login migration
 
 - `mono-slate-shell autostart`: starts the shell. On failure (no `qs`, or it doesn't come up) it starts Waybar and SwayNC and sends a critical notification. If `settings.json` has `notifications.server` false, it also starts SwayNC. Logged to `autostart.log`. Tested with stubs: qs missing, start failure, notifications on the shell, notifications on SwayNC.

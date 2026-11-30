@@ -24,6 +24,13 @@
 set -Eeuo pipefail
 
 CONFIG="mono-slate"
+
+# Known-harmless Qt warnings, hidden so real problems stand out:
+#   qt.qpa.wayland.textinput  text-input-v3 focus bookkeeping between surfaces
+#   qt.svg                    malformed SVGs in the system icon theme
+#   qt.qpa.services           portal app-ID registration ("already associated")
+# Nothing from MONO SLATE (quickshell.* / qml) is filtered.
+LOG_RULES="qt.qpa.wayland.textinput.warning=false;qt.svg.warning=false;qt.qpa.services.warning=false"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/mono-slate"
 mkdir -p "$STATE"
 
@@ -60,7 +67,7 @@ start() {
         echo "already running"
         return 0
     fi
-    qs -c "$CONFIG" -n -d >>"$STATE/quickshell.log" 2>&1
+    qs -c "$CONFIG" -n -d --log-rules "$LOG_RULES" >>"$STATE/quickshell.log" 2>&1
     for _ in {1..50}; do
         running && { echo "started"; return 0; }
         sleep 0.1

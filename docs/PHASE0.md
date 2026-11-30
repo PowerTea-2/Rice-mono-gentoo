@@ -83,5 +83,5 @@ Phase 1 adds **no** binds and changes none. Planned additions, each in its own p
 - [x] Phase 3: unified dashboard / control center (live-tested 2026-11-30)
 - [x] Phase 4: notifications + OSD (live-tested 2026-11-30)
 - [x] Phase 5: session + settings (session live-tested; settings awaiting live run)
-- [x] Phase 6: migration (autostart with fallback; awaiting a login test)
+- [x] Phase 6: migration (live-tested at login 2026-11-30)
 - [ ] Phase 7: polish

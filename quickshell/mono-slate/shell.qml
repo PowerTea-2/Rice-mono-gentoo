@@ -1,8 +1,6 @@
 //@ pragma UseQApplication
-// Silence two known-harmless Qt categories so real warnings stand out:
-// text-input-v3 focus bookkeeping between layer surfaces, and malformed SVGs
-// in the system icon theme. Nothing else is filtered.
-//@ pragma Env QT_LOGGING_RULES = qt.qpa.wayland.textinput.warning=false;qt.svg.warning=false
+// Known-harmless Qt log categories are filtered via `--log-rules` in
+// bin/mono-slate-shell (an Env pragma is applied after logging is set up).
 
 // MONO SLATE — Technology, without the noise.
 // Entry point. Presentation lives in panels/, shared state in core/,
