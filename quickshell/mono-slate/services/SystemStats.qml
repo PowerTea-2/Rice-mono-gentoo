@@ -15,7 +15,7 @@ Singleton {
 
     // True while a visible consumer needs per-second values.
     readonly property bool fast: (Config.bar.showCpu || Config.bar.showRam || Config.bar.showGpu)
-                                 || State.overlay === "dashboard"
+                                 || ShellState.overlay === "dashboard"
 
     // ── CPU ────────────────────────────────────────────────────────────────
     property real cpuUsage: 0          // 0..1

@@ -12,9 +12,9 @@ Scope {
     IpcHandler {
         target: "launcher"
 
-        function toggle(): void { State.toggleOverlay("launcher"); }
-        function open(): void { State.overlay = "launcher"; }
-        function close(): void { if (State.overlay === "launcher") State.closeOverlay(); }
+        function toggle(): void { ShellState.toggleOverlay("launcher"); }
+        function open(): void { ShellState.overlay = "launcher"; }
+        function close(): void { if (ShellState.overlay === "launcher") ShellState.closeOverlay(); }
     }
 
     IpcHandler {

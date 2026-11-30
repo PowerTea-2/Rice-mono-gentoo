@@ -10,7 +10,7 @@ import qs.core
 PanelWindow {
     id: win
 
-    readonly property bool open: State.overlay === "launcher"
+    readonly property bool open: ShellState.overlay === "launcher"
     property real progress: 0
 
     function focusedScreen() {
@@ -58,7 +58,7 @@ PanelWindow {
         MouseArea {
             anchors.fill: parent
             enabled: win.open
-            onClicked: State.closeOverlay()
+            onClicked: ShellState.closeOverlay()
         }
     }
 
@@ -69,7 +69,7 @@ PanelWindow {
         // Upper third: close to where the eye already is after hitting a key.
         y: Math.round(parent.height * 0.18)
         progress: win.progress
-        onCloseRequested: State.closeOverlay()
+        onCloseRequested: ShellState.closeOverlay()
 
         // Swallow clicks on the card so they don't reach the scrim.
         MouseArea {
