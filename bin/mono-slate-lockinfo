@@ -1,9 +1,28 @@
 #!/usr/bin/env bash
 # MONO SLATE — one-line system readout for the lock screen (hyprlock label).
+#   mono-slate-lockinfo              system row
+#   mono-slate-lockinfo nowplaying   current track of any playing player
 #   UP 3H 12M · RAM 5.1G · CPU 48°C · LOAD 0.42 · 2 NEW
 # Reads procfs/sysfs directly; the unread count comes from the shell (skipped
 # if it isn't running or doesn't answer within a second).
 set -u
+
+# `mono-slate-lockinfo nowplaying`: title · artist of whichever player is
+# actually playing (checks every MPRIS player, e.g. browsers too), else nothing.
+if [[ "${1:-}" == "nowplaying" ]]; then
+    command -v playerctl >/dev/null 2>&1 || exit 0
+    while IFS= read -r p; do
+        [[ "$(playerctl -p "$p" status 2>/dev/null)" == "Playing" ]] || continue
+        title=$(playerctl -p "$p" metadata title 2>/dev/null)
+        artist=$(playerctl -p "$p" metadata artist 2>/dev/null)
+        [[ -n "$title" ]] || continue
+        out="$title"
+        [[ -n "$artist" ]] && out="$out  ·  $artist"
+        printf '%s\n' "$out" | tr '[:lower:]' '[:upper:]' | cut -c1-70
+        exit 0
+    done < <(playerctl -l 2>/dev/null)
+    exit 0
+fi
 
 up=$(awk '{ s = int($1); d = int(s / 86400); h = int(s % 86400 / 3600); m = int(s % 3600 / 60)
             if (d > 0) printf "%dD %dH", d, h; else if (h > 0) printf "%dH %dM", h, m; else printf "%dM", m }' /proc/uptime)
