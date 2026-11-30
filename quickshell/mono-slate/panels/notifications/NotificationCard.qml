@@ -10,6 +10,9 @@ Rectangle {
     id: root
 
     required property var entry
+    // Placeholder used if the entry is gone before this delegate is.
+    readonly property var e: entry ?? ({ appName: "", summary: "", body: "", iconSource: "", time: 0,
+                                         critical: false, actions: [], defaultAction: null, hovered: false })
     property bool showApp: true
     property bool elevated: false       // popups float; center cards sit flat
 
@@ -27,7 +30,7 @@ Rectangle {
 
     // Critical: a short accent bar on the left edge, nothing louder.
     Rectangle {
-        visible: root.entry.critical
+        visible: root.e.critical
         anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: Theme.space.m }
         width: 2
         color: Theme.color.accent
@@ -45,10 +48,10 @@ Rectangle {
         id: area
         anchors.fill: parent
         hoverEnabled: true
-        cursorShape: root.entry.defaultAction ? Qt.PointingHandCursor : Qt.ArrowCursor
-        onContainsMouseChanged: root.entry.hovered = containsMouse
+        cursorShape: root.e.defaultAction ? Qt.PointingHandCursor : Qt.ArrowCursor
+        onContainsMouseChanged: if (root.entry) root.entry.hovered = containsMouse
         onClicked: {
-            if (root.entry.defaultAction) Notifications.invoke(root.entry, root.entry.defaultAction);
+            if (root.e.defaultAction) Notifications.invoke(root.entry, root.e.defaultAction);
             else root.hideRequested();
         }
     }
@@ -57,9 +60,9 @@ Rectangle {
         id: content
 
         // Critical cards make room for the accent bar.
-        x: Theme.space.l + (root.entry.critical ? Theme.space.s : 0)
+        x: Theme.space.l + (root.e.critical ? Theme.space.s : 0)
         y: Theme.space.l
-        width: parent.width - Theme.space.l * 2 - (root.entry.critical ? Theme.space.s : 0)
+        width: parent.width - Theme.space.l * 2 - (root.e.critical ? Theme.space.s : 0)
         spacing: Theme.space.s
 
         // ── Header: icon, app, time, close ─────────────────────────────────
@@ -71,7 +74,7 @@ Rectangle {
             Txt {
                 id: app
                 anchors.verticalCenter: parent.verticalCenter
-                text: root.entry.appName.toUpperCase()
+                text: root.e.appName.toUpperCase()
                 color: Theme.color.textMuted
                 font.pixelSize: Theme.size.tiny
                 font.letterSpacing: 1.4
@@ -80,7 +83,7 @@ Rectangle {
 
             Txt {
                 anchors { left: app.right; leftMargin: Theme.space.m; verticalCenter: parent.verticalCenter }
-                text: root.relTime(root.entry.time)
+                text: root.relTime(root.e.time)
                 color: Theme.color.textMuted
                 font.pixelSize: Theme.size.tiny
             }
@@ -92,9 +95,9 @@ Rectangle {
 
             IconImage {
                 id: icon
-                visible: root.entry.iconSource !== "" && status !== Image.Error
+                visible: root.e.iconSource !== "" && status !== Image.Error
                 implicitSize: 36
-                source: root.entry.iconSource
+                source: root.e.iconSource
             }
 
             Column {
@@ -104,7 +107,7 @@ Rectangle {
                 Txt {
                     width: parent.width
                     role: "sans"
-                    text: root.entry.summary
+                    text: root.e.summary
                     font.pixelSize: Theme.size.label
                     font.weight: Font.Medium
                     maximumLineCount: 2
@@ -117,7 +120,7 @@ Rectangle {
                     role: "sans"
                     // StyledText: the safe HTML subset (b, i, u, a, br, img off).
                     textFormat: Text.StyledText
-                    text: root.entry.body
+                    text: root.e.body
                     color: Theme.color.textSecondary
                     font.pixelSize: Theme.size.body
                     wrapMode: Text.Wrap
@@ -129,17 +132,17 @@ Rectangle {
 
         // ── Actions ────────────────────────────────────────────────────────
         Row {
-            visible: root.entry.actions.length > 0
+            visible: root.e.actions.length > 0
             width: parent.width
             spacing: Theme.space.s
 
             Repeater {
-                model: root.entry.actions
+                model: root.e.actions
 
                 Rectangle {
                     id: btn
                     required property var modelData
-                    width: (parent.width - parent.spacing * (root.entry.actions.length - 1)) / root.entry.actions.length
+                    width: (parent.width - parent.spacing * (root.e.actions.length - 1)) / root.e.actions.length
                     height: 28
                     radius: Theme.radiusSmall
                     color: btnArea.containsMouse ? Theme.color.borderStrong : Theme.color.subtle

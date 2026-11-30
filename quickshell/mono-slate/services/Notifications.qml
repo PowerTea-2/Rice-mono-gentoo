@@ -53,8 +53,12 @@ Singleton {
     }
 
     function clearAll() {
-        for (const e of entries.slice()) if (e.alive) e.notification.dismiss();
+        const old = entries.slice();
         entries = [];
+        for (const e of old) {
+            if (e.alive) e.notification.dismiss();
+            release(e);
+        }
         _unread = 0;
     }
 
@@ -74,7 +78,14 @@ Singleton {
 
     function remove(entry) {
         entries = entries.filter(e => e !== entry);
-        entry.destroy();
+        release(entry);
+    }
+
+    // Delegates still reference a removed entry during their exit animation
+    // (and until the views process the model change), so destroy it later.
+    function release(entry) {
+        entry.popup = false;
+        entry.destroy(Motion.dismiss + 1000);
     }
 
     // Popup timeout in ms: the sender's request, else the configured default.
@@ -105,7 +116,7 @@ Singleton {
             const victim = list.slice().reverse().find(e => !e.critical) || list[list.length - 1];
             if (victim.alive) victim.notification.dismiss();
             list = list.filter(e => e !== victim);
-            victim.destroy();
+            release(victim);
         }
         entries = list;
         if (!ShellState.notificationsOpen) _unread++;

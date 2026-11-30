@@ -1,5 +1,14 @@
 # Development log
 
+## 2026-11-30: Phase 4 live result #1
+
+- Working live: keybind migration (9 lines, idempotent), `use-notifications` (SwayNC stopped, shell took the name), and action invocation (`notify-send -A` printed the chosen action).
+- Bug: `NotificationCard … Cannot read property … of null`. Entries were destroyed immediately on removal while popup delegates were still running their remove transition (and the views hadn't processed the model change yet). Fix:
+  - Entries are released with a delayed `destroy()` (after the dismiss animation plus 1 s).
+  - Cards read through a null-safe placeholder.
+- The offscreen preview could not reproduce the failure on the old code, because its popup column has no remove transition. The fix is reasoned from the live log. A dismiss-while-visible step was added to the preview anyway.
+
+
 ## 2026-11-30: Phase 4: notifications and OSD
 
 **Notifications** (`services/Notifications.qml`, `NotificationEntry.qml`, `panels/notifications/`)

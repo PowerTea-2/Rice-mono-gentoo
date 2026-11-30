@@ -37,6 +37,17 @@ Window {
              urgency: NotificationUrgency.Critical, appIcon: "" });
     }
 
+    // Regression: dismissing while cards are on screen must not leave
+    // delegates reading a destroyed entry (live bug, Phase 4 first run).
+    Timer {
+        interval: 600
+        running: true
+        onTriggered: {
+            Notifications.dismiss(Notifications.entries[1]);
+            Notifications.add(notif.createObject(this, { appName: "Test", summary: "Added after dismiss" }));
+        }
+    }
+
     Column {
         x: 20; y: 20
         width: 380
