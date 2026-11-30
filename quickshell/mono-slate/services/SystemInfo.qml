@@ -10,7 +10,8 @@ import qs.core
 Singleton {
     id: root
 
-    readonly property bool active: ShellState.dashboardOpen
+    // The session menu header shows uptime too.
+    readonly property bool active: ShellState.dashboardOpen || ShellState.overlay === "session"
 
     property real uptime: 0            // seconds
     property var load: [0, 0, 0]

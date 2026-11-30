@@ -7,8 +7,8 @@ import Quickshell
 Singleton {
     id: root
 
-    // Name of the open overlay ("" when none): "launcher", "dashboard";
-    // later "session", "settings".
+    // Name of the open overlay ("" when none): "launcher", "dashboard",
+    // "notifications", "session"; later "settings".
     property string overlay: ""
 
     // Dashboard sections, in tab order. The section persists between openings.

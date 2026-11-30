@@ -12,6 +12,7 @@ import qs.panels.launcher
 import qs.panels.dashboard
 import qs.panels.notifications
 import qs.panels.osd
+import qs.panels.session
 
 ShellRoot {
     // One bar per connected screen; follows hotplug automatically.
@@ -26,6 +27,7 @@ ShellRoot {
     NotificationCenter {}
     NotificationPopups {}
     Osd {}
+    SessionMenu {}
 
     ShellIpc {}
 }

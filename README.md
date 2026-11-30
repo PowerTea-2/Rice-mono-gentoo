@@ -5,7 +5,7 @@
 A Quickshell desktop shell for Gentoo + Hyprland: layered charcoal surfaces, dot-matrix
 details, restrained red accent.
 
-**Status:** Phase 4 (top bar, launcher, dashboard, notifications, OSD). Waybar, Wofi, SwayNC, SwayOSD and Wlogout
+**Status:** Phase 5 in progress (top bar, launcher, dashboard, notifications, OSD, session menu). Waybar, Wofi, SwayNC, SwayOSD and Wlogout
 remain in place. See [`docs/PHASE0.md`](docs/PHASE0.md) for the audit, plan and roadmap, and
 [`docs/DEVLOG.md`](docs/DEVLOG.md) for what was built and tested.
 
@@ -191,6 +191,21 @@ To revert:
 ```bash
 ~/src/rice-mono-gentoo/tools/hypr/phase4-keybinds.sh --revert
 ```
+
+## Session menu
+
+Lock · Log out · Suspend · Restart · Shut down, using the same commands as the previous wlogout
+layout (`hyprlock`, Hyprland exit, `loginctl suspend|reboot|poweroff`), with the same letter keys
+(L E U R S, C or Esc to cancel). Log out, Restart and Shut down need a second press within 3 s.
+←/→ select, Enter runs, click outside cancels.
+
+To move Super + M from wlogout to it (wlogout remains the fallback if the shell isn't running):
+
+```bash
+~/src/rice-mono-gentoo/tools/hypr/phase5-keybinds.sh
+```
+
+`--check` previews the change and `--revert` restores the backup.
 
 ### Super + Space (opt-in)
 

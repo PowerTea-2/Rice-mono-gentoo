@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# MONO SLATE — session menu entry point (Super + M).
+#
+# Toggles the native session menu; falls back to the previous wlogout script
+# when the shell isn't running, so Super + M always works.
+set -u
+
+if command -v qs >/dev/null 2>&1 &&
+   qs -c mono-slate ipc call session toggle >/dev/null 2>&1; then
+    exit 0
+fi
+
+exec "$HOME/.local/bin/mono-slate/session-menu"

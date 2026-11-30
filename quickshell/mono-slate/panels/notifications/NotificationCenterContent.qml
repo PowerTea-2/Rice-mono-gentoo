@@ -81,7 +81,7 @@ Rectangle {
                 implicitHeight: 28
                 highlighted: Notifications.dnd
                 onClicked: Notifications.toggleDnd()
-                Glyph { text: Notifications.dnd ? "" : ""; color: Notifications.dnd ? Theme.color.accent : Theme.color.textSecondary }
+                Glyph { text: Notifications.dnd ? "\uf1f6" : "\uf0f3"; color: Notifications.dnd ? Theme.color.accent : Theme.color.textSecondary }
                 Txt { text: Notifications.dnd ? "DND ON" : "DND"; font.pixelSize: Theme.size.tiny; font.letterSpacing: 1.2
                       color: Notifications.dnd ? Theme.color.text : Theme.color.textSecondary }
             }

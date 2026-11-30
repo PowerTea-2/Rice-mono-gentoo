@@ -1,5 +1,21 @@
 # Development log
 
+## 2026-11-30: Phase 5 (first slice): session menu
+
+- `services/Session.qml`: actions with exactly the previous wlogout commands: `hyprlock` (guarded against a second instance), `hl.dsp.exit()` via `Hyprland.dispatch` in Lua mode, and `loginctl suspend|reboot|poweroff`. Nothing privileged; elogind and polkit decide.
+- `panels/session/`:
+  - Full-screen overlay with a dark scrim (blurred when supported).
+  - Doto clock, host and uptime in the header (`SystemInfo` now also refreshes while the session menu is open).
+  - Five tiles; the wlogout letters (L E U R S, C) are kept.
+  - Log out, restart and shut down arm on the first press and run on the second (3 s window); the tile turns accent and the hint says what will happen.
+  - Hover selects, ←/→ move, Enter runs, Esc or a click outside cancels.
+  - The overlay starts closing before the action runs.
+- IPC target `session` (`toggle|open|close`).
+- `bin/mono-slate-session`: toggles the menu; falls back to the old wlogout script when the shell isn't running.
+- `tools/hypr/phase5-keybinds.sh`: opt-in, rewrites only the Super+M exec target. Verified against the audit's keybinds.lua (one line changes, idempotent, revert restores).
+- `check.sh` 16/16, including session normal and armed renders.
+
+
 ## 2026-11-30: Phase 4 live result #2
 
 - The delayed-destroy fix was insufficient: a destroyed QObject nulls every `var` pointing at it without a change signal, so any card that outlived its entry still read null.

@@ -41,6 +41,14 @@ Scope {
     }
 
     IpcHandler {
+        target: "session"
+
+        function toggle(): void { ShellState.toggleOverlay("session"); }
+        function open(): void { ShellState.overlay = "session"; }
+        function close(): void { if (ShellState.overlay === "session") ShellState.closeOverlay(); }
+    }
+
+    IpcHandler {
         target: "shell"
 
         function reload(): void { Quickshell.reload(false); }
