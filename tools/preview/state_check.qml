@@ -7,10 +7,10 @@ import qs.core
 Window {
     width: 10; height: 10; visible: true
     Component.onCompleted: {
-        State.toggleOverlay("launcher");
-        if (State.overlay !== "launcher") throw new Error("toggleOverlay did not open");
-        State.closeOverlay();
-        if (State.overlay !== "") throw new Error("closeOverlay did not close");
+        ShellState.toggleOverlay("launcher");
+        if (ShellState.overlay !== "launcher") throw new Error("toggleOverlay did not open");
+        ShellState.closeOverlay();
+        if (ShellState.overlay !== "") throw new Error("closeOverlay did not close");
         console.log("state_check OK");
     }
 }

@@ -5,13 +5,15 @@
 A Quickshell desktop shell for Gentoo + Hyprland: layered charcoal surfaces, dot-matrix
 details, restrained red accent.
 
-**Status:** Phase 2 (top bar and launcher). Waybar, Wofi, SwayNC, SwayOSD and Wlogout
+**Status:** Phase 3 in progress (top bar, launcher, dashboard). Waybar, Wofi, SwayNC, SwayOSD and Wlogout
 remain in place. See [`docs/PHASE0.md`](docs/PHASE0.md) for the audit, plan and roadmap, and
 [`docs/DEVLOG.md`](docs/DEVLOG.md) for what was built and tested.
 
 ![Top bar preview](docs/preview-bar.png)
 
 ![Launcher preview](docs/preview-launcher.png)
+
+![Dashboard preview](docs/preview-dashboard.png)
 
 *Previews are rendered offscreen against mock Quickshell modules (`tools/preview`); they are not live screenshots.*
 
@@ -98,10 +100,12 @@ This follows the Quickshell log.
 | Element | Action |
 |---|---|
 | Dot-matrix button | Toggle the launcher |
+| Clock | Dashboard: Overview |
+| Network | Dashboard: Network |
 | Workspace dot | Click to focus. Scroll to cycle through existing workspaces. |
 | Tray icon | Left: activate. Right: menu. Middle: secondary. Scroll: forwarded to the app. |
 | Coffee | Caffeine toggle (existing elogind script) |
-| Volume | Click: pavucontrol. Right-click: mute. Scroll: ±5 %. |
+| Volume | Click: Dashboard (Audio). Middle-click: pavucontrol. Right-click: mute. Scroll: ±5 %. |
 | Bell | SwayNC panel (until Phase 4) |
 
 Keyboard: all existing Hyprland binds are unchanged unless you apply the
@@ -119,6 +123,31 @@ Super + E change below.
 Keys: ↑/↓, Tab/Shift+Tab, Ctrl+N/P, Ctrl+J/K, PgUp/PgDn, Enter, Esc. Click outside to close.
 Apps with `Terminal=true` open in `launcher.terminal` (default `ghostty -e`).
 Usage history: `~/.local/state/mono-slate/launcher.json`.
+
+## Dashboard
+
+One panel with five sections: **Overview** (quick toggles, CPU/GPU/RAM/VRAM, network,
+storage, volume, now playing), **Audio** (levels, mute, output/input device selection),
+**Network** (connection, throughput graphs, Wi-Fi list when a Wi-Fi device exists),
+**Media** (MPRIS: art, seek, controls, player switcher) and **System** (per-core CPU,
+temperatures, frequencies, GPU power/fan/clocks, memory/swap/zram, storage, kernel, uptime).
+
+Keys: ←/→ or Ctrl+Tab switch sections, 1–5 jump, Tab moves between controls, ←/→ adjust a
+focused slider, Esc closes. Click outside to close.
+
+Sensors are discovered from hwmon at startup and only read while the panel is open. Rows for
+sensors your hardware doesn't expose are hidden.
+
+IPC: `qs -c mono-slate ipc call dashboard toggle`, or `… dashboard show <section>`
+(`show` closes the panel if that section is already showing).
+
+### Super + Space (opt-in)
+
+Super + Space is unused in your config. To bind it (with a backup):
+
+```bash
+cp ~/.config/hypr/mono_slate/keybinds.lua ~/.config/hypr/mono_slate/keybinds.lua.bak-dashboard && printf '\n-- MONO SLATE dashboard\nhl.bind("SUPER + SPACE", hl.dsp.exec_cmd("qs -c mono-slate ipc call dashboard toggle"))\n' >> ~/.config/hypr/mono_slate/keybinds.lua
+```
 
 ### Super + E (opt-in)
 

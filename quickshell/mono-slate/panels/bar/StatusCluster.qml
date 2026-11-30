@@ -26,7 +26,8 @@ Row {
 
     // ── Network ────────────────────────────────────────────────────────────
     Chip {
-        interactive: false
+        highlighted: ShellState.dashboardOpen && ShellState.dashboardSection === "network"
+        onClicked: ShellState.showDashboard("network")
 
         Glyph {
             text: Network.wifi ? "\uf1eb"        // fa-wifi
@@ -48,7 +49,9 @@ Row {
     // ── Audio ──────────────────────────────────────────────────────────────
     Chip {
         visible: Audio.ready
-        onClicked: Quickshell.execDetached(Config.bar.audioClickCommand)
+        highlighted: ShellState.dashboardOpen && ShellState.dashboardSection === "audio"
+        onClicked: ShellState.showDashboard("audio")
+        onMiddleClicked: Quickshell.execDetached(Config.bar.audioClickCommand)
         onRightClicked: Audio.toggleMute()
         onScrolled: delta => Audio.adjust(delta * Audio.step)
 

@@ -27,6 +27,7 @@ Singleton {
     property alias bar: adapter.bar
     property alias telemetry: adapter.telemetry
     property alias launcher: adapter.launcher
+    property alias dashboard: adapter.dashboard
     property alias behavior: adapter.behavior
 
     FileView {
@@ -104,12 +105,21 @@ Singleton {
                 property real scrim: 0.35
             }
 
+            property JsonObject dashboard: JsonObject {
+                property int width: 460
+            }
+
             property JsonObject telemetry: JsonObject {
                 property int cpuInterval: 1000
                 property int memoryInterval: 2000
                 property int gpuInterval: 1000
                 // Interval while no visible consumer needs fast updates.
                 property int idleInterval: 5000
+                // Dashboard-only sources (temperatures, network rate, uptime).
+                property int sensorInterval: 2000
+                property int storageInterval: 10000
+                // Samples kept for graphs.
+                property int history: 60
             }
 
             property JsonObject behavior: JsonObject {

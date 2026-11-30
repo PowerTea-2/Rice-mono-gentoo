@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Development check: lint all shell QML and load every preview offscreen.
+# Fails on QML syntax errors or any runtime QML warning. Needs PySide6 ≥ 6.8.
+set -uo pipefail
+cd "$(dirname "$0")"
+OUT="${TMPDIR:-/tmp}/mono-slate-check"
+mkdir -p "$OUT"
+fail=0
+
+for f in $(find ../../quickshell -name '*.qml'); do
+    if pyside6-qmllint "$f" 2>&1 | grep -q '\[syntax\]'; then
+        echo "SYNTAX  $f"; fail=1
+    fi
+done
+
+run() {  # name file [QUERY]
+    local log
+    log="$(QUERY="${3:-}" timeout 60 python3 render.py "$2" "$OUT/$1.png" 2>&1)"
+    local rc=$?
+    if [[ $rc -ne 0 ]]; then
+        echo "FAIL    $1"; grep -v '^qml: \[mono-slate\]' <<<"$log" | sort -u | head -5; fail=1
+    else
+        echo "ok      $1"
+    fi
+}
+
+run state state_check.qml
+run bar bar.qml
+run launcher launcher.qml
+run launcher-search launcher.qml te
+run launcher-calc launcher.qml '2^10*3'
+for s in overview audio network media system; do run "dashboard-$s" dashboard.qml "$s"; done
+
+echo "screenshots: $OUT"
+exit $fail

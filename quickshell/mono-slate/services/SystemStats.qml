@@ -17,15 +17,21 @@ Singleton {
     readonly property bool fast: (Config.bar.showCpu || Config.bar.showRam || Config.bar.showGpu)
                                  || ShellState.overlay === "dashboard"
 
+    // Samples kept for graphs (oldest first), shared by every consumer.
+    readonly property int historyLength: Math.max(10, Math.min(300, Config.telemetry.history))
+
     // ── CPU ────────────────────────────────────────────────────────────────
     property real cpuUsage: 0          // 0..1
-    property var _cpuPrev: null
+    property var cpuCores: []          // per logical CPU, 0..1
+    property var cpuHistory: []
+    property var _cpuPrev: ({})        // "cpu" | "cpuN" -> { idle, total }
 
     // ── Memory ─────────────────────────────────────────────────────────────
     property real memTotal: 0          // KiB
     property real memAvailable: 0      // KiB
     readonly property real memUsed: Math.max(0, memTotal - memAvailable)
     readonly property real memUsage: memTotal > 0 ? memUsed / memTotal : 0
+    property var memHistory: []
     property real swapTotal: 0
     property real swapFree: 0
 
@@ -36,11 +42,19 @@ Singleton {
     property real vramUsed: 0          // bytes
     property real vramTotal: 0         // bytes
     readonly property real vramUsage: vramTotal > 0 ? vramUsed / vramTotal : 0
+    property var gpuHistory: []
 
     // Diagnostics: last sample time per source (ms since epoch).
     property double lastCpuSample: 0
     property double lastMemSample: 0
     property double lastGpuSample: 0
+
+    // Returns a new array (so bindings see the change) capped at historyLength.
+    function pushed(list, value) {
+        const out = list.length >= historyLength ? list.slice(list.length - historyLength + 1) : list.slice();
+        out.push(value);
+        return out;
+    }
 
     function formatKib(kib) {
         const gib = kib / 1048576;
@@ -54,16 +68,32 @@ Singleton {
         path: "/proc/stat"
         printErrors: false
         onLoaded: {
-            const line = text().split("\n", 1)[0]; // "cpu  user nice system idle iowait irq softirq steal ..."
-            const f = line.trim().split(/\s+/).slice(1, 9).map(Number);
-            if (f.length < 8 || f.some(isNaN)) return;
-            const idle = f[3] + f[4];
-            const total = f.reduce((a, b) => a + b, 0);
+            // Lines: "cpu  user nice system idle iowait irq softirq steal ..."
+            //        "cpu0 ...", "cpu1 ...", then non-cpu lines.
             const prev = root._cpuPrev;
-            if (prev && total > prev.total) {
-                root.cpuUsage = Math.max(0, Math.min(1, 1 - (idle - prev.idle) / (total - prev.total)));
+            const next = {};
+            const cores = [];
+            let total = -1;
+            for (const line of text().split("\n")) {
+                if (!line.startsWith("cpu")) break;
+                const parts = line.trim().split(/\s+/);
+                const f = parts.slice(1, 9).map(Number);
+                if (f.length < 8 || f.some(isNaN)) continue;
+                const idle = f[3] + f[4];
+                const sum = f.reduce((a, b) => a + b, 0);
+                const p = prev[parts[0]];
+                const usage = p && sum > p.total
+                    ? Math.max(0, Math.min(1, 1 - (idle - p.idle) / (sum - p.total))) : 0;
+                next[parts[0]] = { idle, total: sum };
+                if (parts[0] === "cpu") total = p ? usage : -1;
+                else cores.push(usage);
             }
-            root._cpuPrev = { idle, total };
+            root._cpuPrev = next;
+            if (total >= 0) {
+                root.cpuUsage = total;
+                root.cpuCores = cores;
+                root.cpuHistory = root.pushed(root.cpuHistory, total);
+            }
             root.lastCpuSample = Date.now();
         }
     }
@@ -98,6 +128,7 @@ Singleton {
             root.memAvailable = want.MemAvailable;
             root.swapTotal = want.SwapTotal;
             root.swapFree = want.SwapFree;
+            root.memHistory = root.pushed(root.memHistory, root.memUsage);
             root.lastMemSample = Date.now();
         }
     }
@@ -136,7 +167,10 @@ Singleton {
         printErrors: false
         onLoaded: {
             const v = parseInt(text());
-            if (!isNaN(v)) root.gpuUsage = v / 100;
+            if (!isNaN(v)) {
+                root.gpuUsage = v / 100;
+                root.gpuHistory = root.pushed(root.gpuHistory, root.gpuUsage);
+            }
             root.lastGpuSample = Date.now();
         }
     }

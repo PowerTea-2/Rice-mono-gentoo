@@ -18,6 +18,15 @@ Scope {
     }
 
     IpcHandler {
+        target: "dashboard"
+
+        // section: overview | audio | network | media | system
+        function toggle(): void { ShellState.toggleOverlay("dashboard"); }
+        function show(section: string): void { ShellState.showDashboard(section); }
+        function close(): void { if (ShellState.dashboardOpen) ShellState.closeOverlay(); }
+    }
+
+    IpcHandler {
         target: "shell"
 
         function reload(): void { Quickshell.reload(false); }

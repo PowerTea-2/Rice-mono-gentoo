@@ -1,0 +1,56 @@
+import QtQuick
+import QtQuick.Window
+import qs.core
+import qs.services
+import qs.panels.dashboard
+
+// Preview: dashboard panel. SECTION env var picks the section.
+Window {
+    width: 520
+    height: 1000
+    visible: true
+    color: "#000"
+
+    Rectangle {
+        anchors.fill: parent
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#3a3d42" }
+            GradientStop { position: 1.0; color: "#1c1f24" }
+        }
+    }
+
+    Component.onCompleted: {
+        ShellState.dashboardSection = previewQuery || "overview";
+        ShellState.overlay = "dashboard";
+        // Sensor values as reported by the live system audit.
+        Sensors.raw = { cpuTemp: 48000, gpu_edge: 35000, gpu_junction: 41000, gpu_mem: 58000,
+                        gpuPower: 21000000, gpuPowerCap: 317000000, gpuFan: 0, gpuFanMax: 6000,
+                        gpuSclk: 1150000000, gpuMclk: 1258000000, nvmeTemp: 29900 };
+        Sensors.cpuFreqAvg = 3120; Sensors.cpuFreqMax = 4458;
+        Storage.mounts = [{ device: "/dev/nvme0n1p2", mount: "/", fstype: "btrfs", size: 639e9, used: 241e9, avail: 396e9 },
+                          { device: "/dev/nvme0n1p1", mount: "/efi", fstype: "vfat", size: 4.29e9, used: 0.31e9, avail: 3.98e9 }];
+        SystemInfo.zramAvailable = true; SystemInfo.zramOrig = 52e6; SystemInfo.zramCompr = 14e6; SystemInfo.zramUsed = 16e6;
+        SystemInfo.zramAlgorithm = "zstd";
+        SystemInfo.load = [0.42, 0.51, 0.47];
+        SystemInfo.uptime = 11520;
+        SystemInfo.hostname = "localhost";
+        SystemInfo.distro = "Gentoo Linux";
+        SystemInfo.kernel = "7.3.5-p1-gentoo-dist-bin";
+        SystemStats.gpuDevice = Qt.resolvedUrl("fakegpu").toString().replace("file://", "");
+        Caffeine.active = true;
+        // Synthetic history so graphs have shape.
+        const wave = (n, base, amp, f) => Array.from({ length: n }, (_, i) => Math.max(0, base + amp * Math.sin(i / f) + amp * 0.4 * Math.sin(i / 2.3)));
+        SystemStats.cpuHistory = wave(60, 0.18, 0.1, 5);
+        SystemStats.gpuHistory = wave(60, 0.3, 0.2, 7);
+        SystemStats.memHistory = wave(60, 0.3, 0.01, 9);
+        SystemStats.cpuCores = [0.12, 0.31, 0.08, 0.92, 0.22, 0.15, 0.05, 0.41, 0.18, 0.11, 0.27, 0.09];
+        NetStats.rxHistory = wave(60, 400000, 300000, 4);
+        NetStats.txHistory = wave(60, 40000, 30000, 6);
+        NetStats.rxRate = 612000; NetStats.txRate = 48000;
+    }
+
+    DashboardContent {
+        anchors { top: parent.top; right: parent.right; topMargin: 20; rightMargin: 30 }
+        maxHeight: 960
+    }
+}

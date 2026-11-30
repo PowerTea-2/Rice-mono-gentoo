@@ -1,5 +1,47 @@
 # Development log
 
+## 2026-11-30: Phase 3 (first slice): unified dashboard
+
+**Services (new)**
+- `Sensors`:
+  - hwmon discovery by driver name and sysfs label: k10temp/zenpower/coretemp for the CPU; amdgpu edge/junction/mem, power, cap, fan, sclk and mclk; NVMe.
+  - CPU frequency from `/proc/cpuinfo`.
+  - Reads through an `Instantiator` of FileViews, only while the panel is open. Static keys are read once.
+- `NetStats`: `/proc/net/dev` rate for the primary interface. 1 s while open, idle interval otherwise. Resets on interface change or counter wrap.
+- `Storage`: `df` every 10 s while open. btrfs subvolumes are collapsed per device.
+- `SystemInfo`: uptime, load, kernel, distro, hostname, zram0 (`mm_stat`, `comp_algorithm`).
+- `Media`: MPRIS. The chosen player wins, then any playing one, then the first. `positionChanged()` ticks only while playing and the panel is open, as the API docs recommend.
+- `Audio`: sink/source lists (streams excluded), default device selection via `preferredDefaultAudioSink/Source`, input volume.
+- `SystemStats`: per-core usage, and history buffers for CPU/RAM/GPU.
+
+**UI**
+- Components: Graph (Canvas line/area or dot-matrix columns), Slider, Toggle, Card, KeyValue, UsageBar.
+- `panels/dashboard`:
+  - Top-layer surface below the bar. It respects the bar's exclusive zone, so the bar stays clickable while the panel is open.
+  - Transparent click-outside catcher; exclusive keyboard focus while open.
+  - Height eases between sections; sections crossfade.
+- Bar entry points: the clock opens Overview, network opens Network, volume opens Audio (pavucontrol moved to middle-click).
+- IPC target `dashboard` (`toggle`, `show <section>`, `close`).
+
+**Verified here**
+- `tools/preview/check.sh`: lint plus 10 offscreen renders, failing on any QML warning. All pass.
+- Bugs it caught:
+  - Missing `qs.services` import in StatTile.
+  - Inline components referencing ids of the enclosing file (not in scope).
+  - Panel height one margin short, so every section was clipped.
+  - Network rates overlapping the graph.
+  - The committed `state_check.qml` had been left in its "old code" form by an earlier experiment.
+
+**Needs a live check**
+- Real sensor discovery output (logged as `[mono-slate] sensors: …`).
+- Device switching persisting through WirePlumber.
+- MPRIS with a real player and album art.
+- The keyboard focus path when opening from a bar click.
+- Idle cost with the panel closed (expected: unchanged from Phase 2).
+
+**Next slice:** Power (caffeine and sleep behaviour, power profiles if available) and Display (hyprsunset night light, mode and refresh info).
+
+
 ## 2026-11-30: Phase 2 live result
 
 - First live run: the launcher button failed with `TypeError: Property 'toggleOverlay' of object QtQuick/State is not a function`. QtQuick's own `State` type shadowed the `State` singleton in files importing QtQuick. Renamed it to `ShellState` and added `tools/preview/state_check.qml` (it fails on the old code, passes on the new).

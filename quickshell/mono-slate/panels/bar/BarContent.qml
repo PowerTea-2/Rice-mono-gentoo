@@ -75,6 +75,8 @@ Item {
     Clock {
         id: clock
         anchors.centerIn: parent
+        highlighted: ShellState.dashboardOpen && ShellState.dashboardSection === "overview"
+        onClicked: ShellState.showDashboard("overview")
     }
 
     // ── Right ──────────────────────────────────────────────────────────────

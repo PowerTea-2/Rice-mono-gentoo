@@ -7,7 +7,6 @@ import qs.components
 Chip {
     id: root
 
-    interactive: false
     spacing: Theme.space.m
 
     SystemClock {

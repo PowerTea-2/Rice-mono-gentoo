@@ -3,3 +3,4 @@ singleton Networking Networking.qml
 NetworkDevice 1.0 NetworkDevice.qml
 DeviceType 1.0 DeviceType.qml
 NetworkConnectivity 1.0 NetworkConnectivity.qml
+WifiSecurityType 1.0 WifiSecurityType.qml
