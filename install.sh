@@ -29,10 +29,23 @@ LINKS=(
 say() { printf '%s\n' "$*"; }
 
 # ── Preflight ────────────────────────────────────────────────────────────
+# Must run from a full checkout: the links point at files beside this script.
+for pair in "${LINKS[@]}"; do
+    src="${pair%%|*}"
+    [[ -e "$src" ]] || {
+        say "error: $src not found."
+        say "Run install.sh from the complete MONO SLATE checkout, not a copied script."
+        exit 1
+    }
+done
+
 missing=()
 command -v qs >/dev/null 2>&1 || missing+=("quickshell (qs)")
+# Capture once: piping fc-list into `grep -q` under pipefail reports a false
+# failure when grep exits early and fc-list gets SIGPIPE.
+families="$(fc-list : family 2>/dev/null || true)"
 for font in "Doto" "Noto Sans Mono" "Noto Sans" "Symbols Nerd Font Mono"; do
-    fc-list : family 2>/dev/null | grep -qiF "$font" || missing+=("font: $font")
+    grep -qiF -- "$font" <<<"$families" || missing+=("font: $font")
 done
 if ((${#missing[@]})); then
     say "warning: missing dependencies:"
