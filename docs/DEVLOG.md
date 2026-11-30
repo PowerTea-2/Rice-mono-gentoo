@@ -1,5 +1,12 @@
 # Development log
 
+## 2026-11-30: Phase 2 live result
+
+- First live run: the launcher button failed with `TypeError: Property 'toggleOverlay' of object QtQuick/State is not a function`. QtQuick's own `State` type shadowed the `State` singleton in files importing QtQuick. Renamed it to `ShellState` and added `tools/preview/state_check.qml` (it fails on the old code, passes on the new).
+- After the fix: launcher opens via IPC and Super+E (keybind change applied with backup). The log is clean apart from `qt.svg` warnings from malformed SVGs in the system icon theme, not from MONO SLATE.
+- Phase 2 marked complete.
+
+
 ## 2026-11-30: Phase 1 live test, Phase 2 launcher
 
 **Phase 1 live result** (Gentoo, Quickshell 0.3.2)

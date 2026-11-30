@@ -79,7 +79,7 @@ Phase 1 adds **no** binds and changes none. Planned additions, each in its own p
 
 - [x] Phase 0: audit, plan, dependency decision
 - [x] Phase 1: core shell + top bar (live-tested 2026-11-30)
-- [x] Phase 2: launcher (code complete; **awaiting live run**)
+- [x] Phase 2: launcher (live-tested 2026-11-30)
 - [ ] Phase 3: unified dashboard / control center
 - [ ] Phase 4: notifications + OSD
 - [ ] Phase 5: session + settings
