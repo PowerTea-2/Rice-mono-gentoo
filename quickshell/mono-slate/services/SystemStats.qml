@@ -72,7 +72,8 @@ Singleton {
         interval: root.fast ? Config.telemetry.cpuInterval : Config.telemetry.idleInterval
         running: true
         repeat: true
-        triggeredOnStart: true
+        // No triggeredOnStart: setting `path` already starts the first async
+        // read, and an immediate reload() would cancel it.
         onTriggered: procStat.reload()
     }
 
@@ -105,7 +106,6 @@ Singleton {
         interval: root.fast ? Config.telemetry.memoryInterval : Config.telemetry.idleInterval
         running: true
         repeat: true
-        triggeredOnStart: true
         onTriggered: meminfo.reload()
     }
 

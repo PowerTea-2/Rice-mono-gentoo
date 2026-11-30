@@ -7,6 +7,8 @@ QtObject {
     property bool watchChanges
     property bool printErrors
     property string _text: ""
+    property bool preload: true
+    signal saved()
     signal loaded()
     signal fileChanged()
     signal adapterUpdated()

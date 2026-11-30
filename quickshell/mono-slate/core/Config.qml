@@ -36,6 +36,8 @@ Singleton {
         printErrors: false
 
         onFileChanged: reload()
+        // After creating the file with defaults, load it so `ready` reflects disk.
+        onSaved: if (!loaded) reload()
         onAdapterUpdated: writeAdapter()
         onLoadFailed: error => {
             if (error === FileViewError.FileNotFound) {

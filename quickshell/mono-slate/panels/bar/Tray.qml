@@ -41,7 +41,8 @@ Row {
                 anchors.verticalCenter: parent.verticalCenter
                 implicitSize: 16
                 source: chip.modelData.icon
-                asynchronous: true
+                // Synchronous on purpose: Quickshell's icon provider is a
+                // main-thread pixmap provider and must not run on Qt's loader thread.
                 // Slightly recessed until hovered so icons don't dominate the bar.
                 opacity: chip.hovered ? 1.0 : 0.85
             }
