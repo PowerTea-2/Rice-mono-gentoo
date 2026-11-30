@@ -1,0 +1,108 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// User configuration, persisted as JSON outside the shell directory so that
+// editing settings never touches presentation code.
+//
+//   $XDG_CONFIG_HOME/mono-slate/settings.json
+//
+// Every key has a default here. Missing keys fall back to the default; the
+// file is created on first run. Values are clamped by consumers (see Theme).
+Singleton {
+    id: root
+
+    readonly property string path: {
+        const xdg = Quickshell.env("XDG_CONFIG_HOME");
+        const base = xdg && xdg.length > 0 ? xdg : Quickshell.env("HOME") + "/.config";
+        return base + "/mono-slate/settings.json";
+    }
+
+    readonly property bool ready: file.loaded
+    property alias appearance: adapter.appearance
+    property alias typography: adapter.typography
+    property alias animation: adapter.animation
+    property alias bar: adapter.bar
+    property alias telemetry: adapter.telemetry
+    property alias behavior: adapter.behavior
+
+    FileView {
+        id: file
+
+        path: root.path
+        watchChanges: true
+        printErrors: false
+
+        onFileChanged: reload()
+        onAdapterUpdated: writeAdapter()
+        onLoadFailed: error => {
+            if (error === FileViewError.FileNotFound) {
+                console.info("[mono-slate] creating default config at", root.path);
+                writeAdapter();
+            } else {
+                console.warn("[mono-slate] config load failed:", FileViewError.toString(error),
+                             "- using defaults");
+            }
+        }
+
+        JsonAdapter {
+            id: adapter
+
+            property JsonObject appearance: JsonObject {
+                property string accent: "#D71921"
+                // Surface opacity for translucent panels (0.5 - 1.0).
+                property real panelOpacity: 0.88
+                // Request compositor blur behind shell surfaces.
+                property bool blur: true
+                property int radius: 6
+                property bool borders: true
+            }
+
+            property JsonObject typography: JsonObject {
+                property string display: "Doto"
+                property string mono: "Noto Sans Mono"
+                property string sans: "Noto Sans"
+                property string icons: "Symbols Nerd Font Mono"
+                // Global scale applied to every font size token (0.8 - 1.4).
+                property real scale: 1.0
+            }
+
+            property JsonObject animation: JsonObject {
+                property bool enabled: true
+                // Multiplier on every duration token (0.5 = twice as fast).
+                property real speed: 1.0
+                property bool reducedMotion: false
+            }
+
+            property JsonObject bar: JsonObject {
+                property int height: 32
+                property bool showWindowTitle: true
+                property bool showCpu: true
+                property bool showRam: true
+                property bool showGpu: true
+                property bool showTray: true
+                // Workspace slots always drawn, even if empty.
+                property int workspaceCount: 10
+                // Command run by the launcher button until the native launcher ships.
+                property list<string> launcherCommand: ["wofi", "--show", "drun"]
+                property list<string> audioClickCommand: ["pavucontrol"]
+                property list<string> notificationsCommand: ["swaync-client", "-t"]
+            }
+
+            property JsonObject telemetry: JsonObject {
+                property int cpuInterval: 1000
+                property int memoryInterval: 2000
+                property int gpuInterval: 1000
+                // Interval while no visible consumer needs fast updates.
+                property int idleInterval: 5000
+            }
+
+            property JsonObject behavior: JsonObject {
+                // Existing caffeine supervisor; reused as-is.
+                property string caffeineScript: Quickshell.env("HOME") + "/.config/waybar/scripts/caffeine-toggle.sh"
+            }
+        }
+    }
+}

@@ -1,0 +1,84 @@
+import QtQuick
+import Quickshell
+import qs.core
+import qs.components
+import qs.services
+
+// Right-hand status group: caffeine · network · audio · notifications.
+// Glyphs are Font Awesome codepoints from Symbols Nerd Font Mono.
+Row {
+    id: root
+
+    spacing: 0
+
+    // ── Caffeine ───────────────────────────────────────────────────────────
+    Chip {
+        visible: Caffeine.available
+        highlighted: Caffeine.active
+        onClicked: Caffeine.toggle()
+
+        Glyph {
+            text: "\uf0f4"   // fa-coffee
+            color: Caffeine.active ? Theme.color.accent : Theme.color.textMuted
+            opacity: Caffeine.busy ? 0.5 : 1
+        }
+    }
+
+    // ── Network ────────────────────────────────────────────────────────────
+    Chip {
+        interactive: false
+
+        Glyph {
+            text: Network.wifi ? "\uf1eb"        // fa-wifi
+                : Network.wired ? "\uf0e8"       // fa-sitemap (wired)
+                : "\uf127"                       // fa-chain-broken
+            color: !Network.connected ? Theme.color.accent
+                 : Network.limited ? Theme.color.warning
+                 : Theme.color.textSecondary
+        }
+
+        Txt {
+            text: Network.wifi ? Math.round(Network.strength * 100) + "%"
+                : Network.connected ? "ETH" : "OFF"
+            color: Network.connected ? Theme.color.textSecondary : Theme.color.accent
+            font.pixelSize: Theme.size.small
+        }
+    }
+
+    // ── Audio ──────────────────────────────────────────────────────────────
+    Chip {
+        visible: Audio.ready
+        onClicked: Quickshell.execDetached(Config.bar.audioClickCommand)
+        onRightClicked: Audio.toggleMute()
+        onScrolled: delta => Audio.adjust(delta * Audio.step)
+
+        Glyph {
+            text: Audio.muted ? "\uf026"                 // fa-volume-off
+                : Audio.volume < 0.34 ? "\uf027"          // fa-volume-down
+                : "\uf028"                                // fa-volume-up
+            color: Audio.muted ? Theme.color.textMuted : Theme.color.text
+        }
+
+        Txt {
+            text: Audio.muted ? "MUTE" : Math.round(Audio.volume * 100).toString()
+            color: Audio.muted ? Theme.color.textMuted : Theme.color.text
+            font.pixelSize: Theme.size.small
+        }
+
+        Glyph {
+            visible: Audio.sourceMuted
+            text: "\uf131"   // fa-microphone-slash
+            color: Theme.color.accent
+        }
+    }
+
+    // ── Notifications (SwayNC until Phase 4) ───────────────────────────────
+    Chip {
+        onClicked: Quickshell.execDetached(Config.bar.notificationsCommand)
+
+        Glyph {
+            text: "\uf0f3"   // fa-bell
+            color: Theme.color.textSecondary
+        }
+    }
+}

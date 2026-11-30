@@ -1,0 +1,4 @@
+module Quickshell
+singleton Quickshell QuickshellGlobal.qml
+Singleton 1.0 Singleton.qml
+SystemClock 1.0 SystemClock.qml
