@@ -33,6 +33,15 @@ Singleton {
     property alias osd: adapter.osd
     property alias behavior: adapter.behavior
 
+    // Write immediately (bypasses the debounce).
+    function save() { file.writeAdapter(); }
+
+    Timer {
+        id: saveTimer
+        interval: 400
+        onTriggered: file.writeAdapter()
+    }
+
     FileView {
         id: file
 
@@ -43,7 +52,8 @@ Singleton {
         onFileChanged: reload()
         // After creating the file with defaults, load it so `ready` reflects disk.
         onSaved: if (!loaded) reload()
-        onAdapterUpdated: writeAdapter()
+        // Debounced: a dragged settings slider changes values many times a second.
+        onAdapterUpdated: saveTimer.restart()
         onLoadFailed: error => {
             if (error === FileViewError.FileNotFound) {
                 console.info("[mono-slate] creating default config at", root.path);

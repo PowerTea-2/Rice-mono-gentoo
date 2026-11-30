@@ -41,6 +41,7 @@ run notifications notifications.qml
 run osd osd.qml
 run session session.qml
 run session-armed session.qml armed
+for c in appearance typography animation bar launcher dashboard notifications osd telemetry about; do run "settings-$c" settings.qml "$c"; done
 for s in overview audio network media power display system; do run "dashboard-$s" dashboard.qml "$s"; done
 
 echo "screenshots: $OUT"

@@ -98,7 +98,16 @@ Rectangle {
             }
         }
 
+        Chip {
+            id: gear
+            anchors { right: info.left; rightMargin: Theme.space.m; verticalCenter: time.verticalCenter }
+            implicitHeight: 28
+            onClicked: ShellState.overlay = "settings"
+            Glyph { text: "\uf013"; color: Theme.color.textSecondary }
+        }
+
         Column {
+            id: info
             anchors { right: parent.right; verticalCenter: time.verticalCenter }
             spacing: 2
             Txt {

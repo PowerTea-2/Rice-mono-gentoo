@@ -82,6 +82,6 @@ Phase 1 adds **no** binds and changes none. Planned additions, each in its own p
 - [x] Phase 2: launcher (live-tested 2026-11-30)
 - [x] Phase 3: unified dashboard / control center (live-tested 2026-11-30)
 - [x] Phase 4: notifications + OSD (live-tested 2026-11-30)
-- [ ] Phase 5: session + settings
+- [x] Phase 5: session + settings (session live-tested; settings awaiting live run)
 - [ ] Phase 6: migration (autostart, retire legacy UI one at a time)
 - [ ] Phase 7: polish

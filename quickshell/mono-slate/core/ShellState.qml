@@ -8,12 +8,14 @@ Singleton {
     id: root
 
     // Name of the open overlay ("" when none): "launcher", "dashboard",
-    // "notifications", "session"; later "settings".
+    // "notifications", "session", "settings".
     property string overlay: ""
 
     // Dashboard sections, in tab order. The section persists between openings.
     readonly property list<string> dashboardSections: ["overview", "audio", "network", "media", "power", "display", "system"]
     property string dashboardSection: "overview"
+
+    property string settingsCategory: "appearance"
 
     readonly property bool dashboardOpen: overlay === "dashboard"
     readonly property bool notificationsOpen: overlay === "notifications"

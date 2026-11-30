@@ -72,6 +72,10 @@ Singleton {
         readonly property int icon: Math.round(14 * root.fontScale)
     }
 
+    // A font family is usable if Qt knows it (case-insensitive).
+    readonly property var _families: Qt.fontFamilies().map(f => f.toLowerCase())
+    function fontExists(name) { return _families.indexOf(String(name).toLowerCase()) >= 0; }
+
     // ── Bar ────────────────────────────────────────────────────────────────
     readonly property int barHeight: clamp(Config.bar.height, 24, 48)
 }

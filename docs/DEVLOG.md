@@ -1,5 +1,22 @@
 # Development log
 
+## 2026-11-30: Phase 5 (second slice): settings
+
+- `panels/settings/`:
+  - Centered panel with a sidebar of ten categories.
+  - `SettingRow` provides the controls: switch, range (snapped and scaled to real units), choice, text (commit on Enter or focus-out, Esc reverts) and custom.
+  - Only implemented options are exposed: no bar position, no theme presets.
+- Accent: six presets plus a validated `#RRGGBB` field.
+- Fonts: validated against `Qt.fontFamilies()`; a missing family is flagged rather than rejected.
+- Notifications page shows the daemon state and the exact switch command. It doesn't flip the D-Bus owner from a toggle, because that needs SwayNC stopped or a shell restart.
+- Config writes are debounced (400 ms), so slider drags don't rewrite `settings.json` on every frame.
+- Entry points: gear in the dashboard header; IPC `settings toggle|show <category>`.
+- Scope fixes found before running: inline components can't see file ids (category moved to `ShellState`, font check to `Theme`), and a self-referential `description` binding in `FontRow`.
+- Previews: one render per category. `check.sh` 26/26.
+  - Caught: the mock lacked `Quickshell.shellDir`.
+  - Caught: "60 samples" didn't fit; the unit moved into the label.
+
+
 ## 2026-11-30: Phase 5 (first slice): session menu
 
 - `services/Session.qml`: actions with exactly the previous wlogout commands: `hyprlock` (guarded against a second instance), `hl.dsp.exit()` via `Hyprland.dispatch` in Lua mode, and `loginctl suspend|reboot|poweroff`. Nothing privileged; elogind and polkit decide.

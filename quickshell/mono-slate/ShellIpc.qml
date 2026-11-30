@@ -49,6 +49,18 @@ Scope {
     }
 
     IpcHandler {
+        target: "settings"
+
+        function toggle(): void { ShellState.toggleOverlay("settings"); }
+        // category: appearance | typography | animation | bar | launcher |
+        //           dashboard | notifications | osd | telemetry | about
+        function show(category: string): void {
+            ShellState.settingsCategory = category;
+            ShellState.overlay = "settings";
+        }
+    }
+
+    IpcHandler {
         target: "shell"
 
         function reload(): void { Quickshell.reload(false); }

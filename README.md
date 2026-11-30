@@ -5,7 +5,7 @@
 A Quickshell desktop shell for Gentoo + Hyprland: layered charcoal surfaces, dot-matrix
 details, restrained red accent.
 
-**Status:** Phase 5 in progress (top bar, launcher, dashboard, notifications, OSD, session menu). Waybar, Wofi, SwayNC, SwayOSD and Wlogout
+**Status:** Phase 5 (top bar, launcher, dashboard, notifications, OSD, session menu, settings). Waybar, Wofi, SwayNC, SwayOSD and Wlogout
 remain in place. See [`docs/PHASE0.md`](docs/PHASE0.md) for the audit, plan and roadmap, and
 [`docs/DEVLOG.md`](docs/DEVLOG.md) for what was built and tested.
 
@@ -75,6 +75,18 @@ Nothing is added to Hyprland autostart in Phase 1. After a reboot the session co
 with Waybar exactly as before.
 
 ## Configure
+
+Open **Settings** from the gear in the dashboard header, or:
+
+```bash
+qs -c mono-slate ipc call settings toggle
+```
+
+Categories: Appearance (accent, opacity, blur, radius, borders), Typography (fonts, validated
+against installed families, and text scale), Animation (on/off, reduced motion, speed), Bar,
+Launcher, Dashboard, Notifications, OSD & Display, Telemetry, About. Everything applies live and is
+saved to `settings.json` (writes are debounced). ↑/↓ switch categories, Tab moves between controls,
+Esc closes.
 
 `~/.config/mono-slate/settings.json` is created on first run and reloaded live on save.
 Missing keys fall back to defaults. Sections: `appearance`, `typography`, `animation`,
