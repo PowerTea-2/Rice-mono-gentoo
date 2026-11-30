@@ -5,6 +5,8 @@ QtObject {
     default property QtObject adapter
     property string path
     property bool watchChanges
+    property bool blockWrites
+    function setText(t) {}
     property bool printErrors
     property string _text: ""
     property bool preload: true

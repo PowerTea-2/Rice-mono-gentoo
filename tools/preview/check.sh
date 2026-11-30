@@ -39,6 +39,7 @@ run launcher-search launcher.qml te
 run launcher-calc launcher.qml '2^10*3'
 run notifications notifications.qml
 run osd osd.qml
+run mascot mascot.qml
 run session session.qml
 run session-armed session.qml armed
 for c in appearance typography animation bar launcher dashboard notifications osd telemetry about; do run "settings-$c" settings.qml "$c"; done

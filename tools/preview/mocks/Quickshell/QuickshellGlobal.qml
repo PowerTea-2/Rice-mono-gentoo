@@ -11,4 +11,5 @@ QtObject {
     // Preview icons live in tools/preview/icons/<name>.svg.
     function iconPath(n, fallback) { return Qt.resolvedUrl("../../icons/" + n + ".svg"); }
     function reload(hard) {}
+    function cachePath(p) { return "/tmp/mono-slate-preview/cache/" + p; }
 }

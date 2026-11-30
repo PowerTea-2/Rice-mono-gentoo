@@ -13,20 +13,32 @@ Rectangle {
     readonly property var player: Media.player
     readonly property int art: compact ? 56 : 112
 
-    implicitHeight: Media.available ? content.implicitHeight + Theme.space.l * 2 : empty.implicitHeight + Theme.space.l * 2
+    implicitHeight: Media.available ? content.implicitHeight + Theme.space.l * 2 : emptyRow.implicitHeight + Theme.space.l * 2
     radius: Theme.radiusSmall
     color: Theme.color.elevated
     border.width: Theme.hairline
     border.color: Theme.alpha(Theme.color.border, 0.6)
 
-    Txt {
-        id: empty
+    // Nothing playing: Dot sleeps.
+    Row {
+        id: emptyRow
         anchors.centerIn: parent
         visible: !Media.available
-        text: "NO MEDIA PLAYING"
-        color: Theme.color.textMuted
-        font.pixelSize: Theme.size.tiny
-        font.letterSpacing: 1.4
+        spacing: Theme.space.l
+
+        Mascot {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: Config.visualiser.mascot && parent.visible
+            dot: 3
+        }
+
+        Txt {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "NOTHING PLAYING"
+            color: Theme.color.textMuted
+            font.pixelSize: Theme.size.tiny
+            font.letterSpacing: 1.4
+        }
     }
 
     Column {
@@ -77,7 +89,7 @@ Rectangle {
             }
 
             Column {
-                width: parent.width - root.art - Theme.space.l
+                width: parent.width - root.art - Theme.space.l - (topDot.visible ? topDot.width + Theme.space.l : 0)
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 2
 
@@ -115,6 +127,34 @@ Rectangle {
 
                 // Compact: controls sit beside the text.
                 Controls { visible: root.compact; topPadding: Theme.space.s }
+            }
+
+            // Compact: Dot shares the top row.
+            Mascot {
+                id: topDot
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.compact && Config.visualiser.mascot
+                dot: 3
+            }
+        }
+
+        // Spectrum + Dot, when playing.
+        Row {
+            visible: Config.visualiser.enabled && Media.available
+            width: parent.width
+            spacing: Theme.space.l
+
+            VisualiserBars {
+                anchors.bottom: parent.bottom
+                width: parent.width - (dot.visible ? dot.width + parent.spacing : 0)
+                rows: root.compact ? 4 : 8
+                dot: root.compact ? 2.5 : 3
+            }
+
+            Mascot {
+                id: dot
+                visible: !root.compact && Config.visualiser.mascot
+                dot: 4
             }
         }
 

@@ -113,6 +113,83 @@ Column {
         }
     }
 
+    // ── Weather (opt-in) ───────────────────────────────────────────────────
+    Card {
+        width: parent.width
+        visible: Weather.enabled
+        title: "WEATHER"
+        trailing: Weather.error !== "" ? Weather.error.toUpperCase() : Config.weather.place.split(",")[0].toUpperCase()
+
+        Item {
+            width: parent.width
+            height: 48
+
+            Row {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: Theme.space.l
+
+                Glyph {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Weather.glyph(Weather.code, Weather.isDay)
+                    font.pixelSize: 26
+                    color: Theme.color.textSecondary
+                }
+
+                Txt {
+                    anchors.verticalCenter: parent.verticalCenter
+                    role: "display"
+                    text: isNaN(Weather.temperature) ? "\u2014" : Math.round(Weather.temperature) + "\u00b0"
+                    font.pixelSize: 34
+                    font.weight: Font.Bold
+                }
+
+                Column {
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 1
+                    Txt { role: "sans"; text: Weather.describe(Weather.code); font.pixelSize: Theme.size.body }
+                    Txt {
+                        text: isNaN(Weather.feelsLike) ? "" : "FEELS " + Math.round(Weather.feelsLike) + "\u00b0  \u00b7  " + Weather.humidity + "%"
+                        color: Theme.color.textMuted
+                        font.pixelSize: Theme.size.tiny
+                        font.letterSpacing: 1.0
+                    }
+                }
+            }
+
+            // Next three days.
+            Row {
+                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                spacing: Theme.space.l
+
+                Repeater {
+                    model: Weather.daily.slice(1, 4)
+                    Column {
+                        id: day
+                        required property var modelData
+                        spacing: 2
+                        Txt {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: Qt.formatDate(new Date(day.modelData.date + "T12:00:00"), "ddd").toUpperCase()
+                            color: Theme.color.textMuted
+                            font.pixelSize: Theme.size.tiny
+                        }
+                        Glyph {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: Weather.glyph(day.modelData.code, true)
+                            color: Theme.color.textSecondary
+                            font.pixelSize: Theme.size.body
+                        }
+                        Txt {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: Math.round(day.modelData.max) + "/" + Math.round(day.modelData.min)
+                            font.pixelSize: Theme.size.tiny
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // ── Network ────────────────────────────────────────────────────────────
     Card {
         width: parent.width
@@ -164,10 +241,10 @@ Column {
         }
     }
 
+    // Always shown: when nothing plays, Dot sleeps here.
     MediaCard {
         width: parent.width
         compact: true
-        visible: Media.available
     }
 
 }

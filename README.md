@@ -175,6 +175,28 @@ sensors your hardware doesn't expose are hidden.
 IPC: `qs -c mono-slate ipc call dashboard toggle`, or `… dashboard show <section>`
 (`show` closes the panel if that section is already showing).
 
+## Dot, the visualiser and weather
+
+![Dot in each mood](docs/preview-dot.png)
+
+**Dot** is MONO SLATE's dot-matrix mascot, an original 11×9 character with a red antenna tip. It
+lives in the dashboard's media cards:
+
+- **Asleep** when no player is open. Eyes shut, z's drift up.
+- **Idle** when the player is paused. It breathes and blinks.
+- **Dancing** when music plays. It steps, waves, bounces and flashes its antenna on every beat
+  detected from the audio, and sends up little notes. Without cava it bobs on a steady tempo.
+
+The **visualiser** is a dot-matrix spectrum from `cava` (installed). cava only runs while something
+plays *and* the spectrum is on screen: the dashboard, or the optional bar strip.
+
+**Weather** (Open-Meteo, no account) is off by default. Enable it in Settings → Weather and enter a
+city. The city name is looked up once; after that only coordinates rounded to ~1 km are sent, every
+30 minutes by default. Celsius or Fahrenheit. A card appears in the Overview with the current
+conditions and the next three days.
+
+All of it is in Settings → Media / Weather.
+
 ## Notifications
 
 A full freedesktop notification server: popups (top right, newest first, hover holds them),

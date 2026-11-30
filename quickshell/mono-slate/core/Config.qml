@@ -31,6 +31,8 @@ Singleton {
     property alias display: adapter.display
     property alias notifications: adapter.notifications
     property alias osd: adapter.osd
+    property alias visualiser: adapter.visualiser
+    property alias weather: adapter.weather
     property alias behavior: adapter.behavior
 
     // Write immediately (bypasses the debounce).
@@ -144,6 +146,26 @@ Singleton {
                 property bool enabled: true
                 property int timeout: 1500
                 property int bottomMargin: 120
+            }
+
+            property JsonObject visualiser: JsonObject {
+                // cava spectrum + the "Dot" mascot. cava only runs while
+                // something plays and a visible surface shows it.
+                property bool enabled: true
+                property bool mascot: true
+                property bool inBar: false
+                property int bars: 24
+                property int framerate: 30
+            }
+
+            property JsonObject weather: JsonObject {
+                // Open-Meteo; off by default (third-party network calls).
+                property bool enabled: false
+                property string place: ""
+                property real latitude: 0
+                property real longitude: 0
+                property string units: "metric"      // "metric" | "imperial"
+                property int refreshMinutes: 30
             }
 
             property JsonObject telemetry: JsonObject {

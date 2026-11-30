@@ -84,6 +84,15 @@ Item {
         anchors { right: parent.right; rightMargin: Theme.space.s; verticalCenter: parent.verticalCenter }
         spacing: Theme.space.xs
 
+        // Optional spectrum strip while playing (Settings → Media).
+        VisualiserBars {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: Config.visualiser.enabled && Config.visualiser.inBar && Media.playing
+            width: 64
+            rows: 4
+            dot: 2
+        }
+
         Stat {
             anchors.verticalCenter: parent.verticalCenter
             visible: Config.bar.showCpu

@@ -1,5 +1,25 @@
 # Development log
 
+## 2026-11-30: Visualiser, Dot, weather
+
+- `services/Visualiser.qml`:
+  - cava with raw ASCII output. Options verified against cava's `config.c`: `method=raw`, `data_format=ascii`, `ascii_max_range`, delimiters 59/10, `channels=mono`.
+  - The config is written to Quickshell's cache dir. The input method is left to cava's default, so it uses what already works with your cava.
+  - Runs only while playing and visible (dashboard open, or the bar strip enabled). Bars decay when stopped.
+  - Beat detection: low-band energy against its running average, with a 180 ms refractory period.
+- `components/VisualiserBars.qml`: dot-matrix spectrum on one Canvas.
+- `components/Mascot.qml`, "Dot": original 11×9 dot character, explicitly not Caelestia's bongo cat or any existing character.
+  - Moods: sleep (no player), idle (paused: breathing, random blinks), dance (playing: steps, arms, bounce, antenna flash and notes on each beat; steady fallback tempo without cava).
+  - One Canvas, repainted only on frame change.
+- MediaCard: compact cards show Dot beside the track and the spectrum below; the full card shows spectrum and Dot. When nothing plays, the overview card shows Dot asleep.
+- `services/Weather.qml` (approved): Open-Meteo forecast and geocoding over QML `XMLHttpRequest`. No requests until enabled and a place is set. Coordinates rounded to 2 decimals. WMO codes mapped to labels and Font Awesome glyphs.
+- Overview weather card: Doto temperature, condition, feels-like and humidity, 3-day mini forecast.
+- Settings: new Media and Weather categories.
+- Preview mocks gained `SplitParser`, `FileView.blockWrites`/`setText`, and `Quickshell.cachePath`; they had silently lacked APIs the real modules have.
+- Weather is not rendered with data in previews, to avoid network calls from the build container.
+- `check.sh` 30/30 (new: `mascot`).
+
+
 ## 2026-11-30: Terminal theme and Caelestia gap review
 
 - Ghostty theme `mono-slate` (shell tokens). The previous all-grey ANSI palette is replaced with muted success/warning/error hues, since greyscale made diffs and compiler output ambiguous. Space Mono is kept as the terminal font.

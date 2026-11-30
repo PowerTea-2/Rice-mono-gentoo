@@ -25,6 +25,8 @@ Rectangle {
         { id: "dashboard", label: "Dashboard" },
         { id: "notifications", label: "Notifications" },
         { id: "osd", label: "OSD & Display" },
+        { id: "media", label: "Media" },
+        { id: "weather", label: "Weather" },
         { id: "telemetry", label: "Telemetry" },
         { id: "about", label: "About" },
     ]
@@ -395,6 +397,64 @@ Rectangle {
                     kind: "range"; label: "Night light temperature"
                     value: Display.temperature; from: Display.minTemperature; to: Display.maxTemperature; step: 100; unit: " K"
                     onChanged: v => Display.setTemperature(v)
+                }
+            }
+
+            // ── Media ──────────────────────────────────────────────────────
+            Page {
+                name: "media"
+                title: "Media"
+
+                SettingRow { kind: "switch"; label: "Visualiser"; description: "cava spectrum in the dashboard. cava only runs while something plays and the spectrum is on screen."
+                             checked: Config.visualiser.enabled; onToggled: Config.visualiser.enabled = !checked }
+                SettingRow { kind: "switch"; label: "Dot"; description: "The dot-matrix mascot. Dances to the beat, sleeps when nothing plays."
+                             checked: Config.visualiser.mascot; onToggled: Config.visualiser.mascot = !checked }
+                SettingRow { kind: "switch"; label: "Spectrum in the bar"; description: "A small strip next to the telemetry while music plays. Keeps cava running whenever something plays."
+                             checked: Config.visualiser.inBar; onToggled: Config.visualiser.inBar = !checked }
+                SettingRow {
+                    kind: "range"; label: "Bars"
+                    value: Config.visualiser.bars; from: 12; to: 48; step: 2
+                    onChanged: v => Config.visualiser.bars = Math.round(v)
+                }
+                SettingRow {
+                    kind: "range"; label: "Frame rate"
+                    value: Config.visualiser.framerate; from: 15; to: 60; step: 5; unit: " fps"
+                    onChanged: v => Config.visualiser.framerate = Math.round(v)
+                }
+            }
+
+            // ── Weather ────────────────────────────────────────────────────
+            Page {
+                name: "weather"
+                title: "Weather"
+
+                SettingRow {
+                    kind: "switch"; label: "Weather card"
+                    description: "Uses Open-Meteo (no account). The place name is looked up once; afterwards only rounded coordinates (~1 km) are sent, every " + Config.weather.refreshMinutes + " minutes. Off by default."
+                    checked: Config.weather.enabled
+                    onToggled: Config.weather.enabled = !checked
+                }
+                SettingRow {
+                    kind: "text"; label: "Place"
+                    description: Weather.loading ? "Looking up\u2026"
+                               : Weather.error !== "" ? Weather.error
+                               : Config.weather.place !== "" ? "Using " + Config.weather.place + " (" + Config.weather.latitude + ", " + Config.weather.longitude + ")"
+                               : "City name, e.g. Amsterdam. Press Enter to look it up."
+                    text: Config.weather.place
+                    placeholder: "City"
+                    valid: Weather.error === ""
+                    onCommitted: t => Weather.setPlace(t)
+                }
+                SettingRow {
+                    kind: "choice"; label: "Units"
+                    options: [{ label: "\u00b0C \u00b7 km/h", value: "metric" }, { label: "\u00b0F \u00b7 mph", value: "imperial" }]
+                    current: Config.weather.units
+                    onChose: v => Config.weather.units = v
+                }
+                SettingRow {
+                    kind: "range"; label: "Refresh every"
+                    value: Config.weather.refreshMinutes; from: 10; to: 120; step: 5; unit: " min"
+                    onChanged: v => Config.weather.refreshMinutes = Math.round(v)
                 }
             }
 
