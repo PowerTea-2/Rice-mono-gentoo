@@ -26,8 +26,9 @@ Column {
         KeyValue { label: "INTERFACE"; value: root.dev ? root.dev.name : "—" }
         KeyValue {
             label: "LINK"
-            visible: NetworkStatus.wired && root.dev.linkSpeed > 0
-            value: NetworkStatus.wired ? root.dev.linkSpeed + " Mb/s" : ""
+            // Guard on dev itself: during reconnects `wired` can briefly lag it.
+            visible: NetworkStatus.wired && root.dev !== null && root.dev.linkSpeed > 0
+            value: NetworkStatus.wired && root.dev !== null ? root.dev.linkSpeed + " Mb/s" : ""
         }
         KeyValue {
             label: "SIGNAL"

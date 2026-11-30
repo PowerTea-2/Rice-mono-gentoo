@@ -1,5 +1,13 @@
 # Development log
 
+## 2026-11-30: Phase 3 live result #2
+
+- Night light, Power and Display all work live.
+- Fixed: power-profiles detection also counted *activatable* D-Bus names. The PPD service file is installed, but on OpenRC D-Bus can't start it, so Quickshell's activation attempt failed and logged warnings. Detection now requires the name to be running.
+- Fixed: `linkSpeed of null` in NetworkSection during reconnects (`wired` briefly lagged `primary`). Guarded on the device itself.
+- Phase 3 complete.
+
+
 ## 2026-11-30: Phase 3 (second slice): Power and Display
 
 **Power** (`services/Power.qml`, `PowerSection`)

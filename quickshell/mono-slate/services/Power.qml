@@ -30,7 +30,9 @@ Singleton {
 
     // ── Power profiles daemon (power-profiles-daemon / tuned-ppd) ──────────
     // Detected on the system bus before Quickshell's PowerProfiles is ever
-    // touched, so a missing daemon doesn't produce warnings.
+    // touched, so a missing daemon doesn't produce warnings. Only a running
+    // daemon counts: an activatable-but-stopped one can't be started by D-Bus
+    // on OpenRC (no systemd activation), and trying logs errors.
     property bool profilesAvailable: false
 
     readonly property string hypridleConfig: {
@@ -110,12 +112,11 @@ Singleton {
         id: ppdCheck
         running: true
         command: ["sh", "-c",
-            "for m in ListNames ListActivatableNames; do " +
-            "dbus-send --system --print-reply --dest=org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus.$m 2>/dev/null; " +
-            "done | grep -q '\"org.freedesktop.UPower.PowerProfiles\"'"]
+            "dbus-send --system --print-reply --dest=org.freedesktop.DBus /org/freedesktop/DBus " +
+            "org.freedesktop.DBus.ListNames 2>/dev/null | grep -q '\"org.freedesktop.UPower.PowerProfiles\"'"]
         onExited: code => {
             root.profilesAvailable = code === 0;
-            console.info("[mono-slate] power profiles daemon:", root.profilesAvailable ? "available" : "not present");
+            console.info("[mono-slate] power profiles daemon:", root.profilesAvailable ? "running" : "not running");
         }
     }
 
