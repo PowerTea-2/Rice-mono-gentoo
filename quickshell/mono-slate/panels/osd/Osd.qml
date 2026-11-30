@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import qs.core
 import qs.services
 
@@ -19,17 +18,9 @@ PanelWindow {
     function show(k) {
         if (!armed || !Config.osd.enabled || ShellState.overlay !== "") return;
         kind = k;
-        if (!visible) screen = focusedScreen();
+        if (!visible) screen = ShellState.focusedScreen();
         progress = 1;
         hideTimer.restart();
-    }
-
-    function focusedScreen() {
-        const name = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "";
-        const screens = Quickshell.screens;
-        for (let i = 0; i < screens.length; i++)
-            if (screens[i].name === name) return screens[i];
-        return screens.length > 0 ? screens[0] : null;
     }
 
     visible: progress > 0

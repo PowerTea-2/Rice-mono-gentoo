@@ -73,6 +73,36 @@ when you've handed notifications back to it. Log: `~/.local/state/mono-slate/aut
 
 Undo with `--revert`; Waybar and SwayNC start again from the next login.
 
+## Lock screen (hyprlock)
+
+`dotfiles/hypr/hyprlock.conf` is your existing Nothing-style lock screen, brought onto the shell's
+tokens:
+- Charcoal fallback background, `#171717` field with a `#333333` outline.
+- Amber caps-lock warning; red stays for the user name and failures.
+- All monitors instead of a hardcoded `HDMI-A-1`.
+- A "now playing" line that only appears while music plays.
+
+Wallpaper, Doto clock and layout are unchanged.
+
+```bash
+~/src/rice-mono-gentoo/tools/apply-hyprlock.sh --check
+```
+
+```bash
+~/src/rice-mono-gentoo/tools/apply-hyprlock.sh
+```
+
+Then test with `hyprlock` and unlock with your password. `--revert` restores your original.
+
+## Soak test
+
+```bash
+~/src/rice-mono-gentoo/tools/soak.sh 60 10
+```
+
+This samples the shell's memory and CPU every 10 s for an hour, writing a CSV to
+`~/.local/state/mono-slate/`, then prints RSS start/end/peak, growth per hour and average/peak CPU.
+
 ## Roll back
 
 ```bash

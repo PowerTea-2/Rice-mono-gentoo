@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import qs.core
 import qs.services
 
@@ -14,16 +13,8 @@ PanelWindow {
     readonly property var shown: ShellState.notificationsOpen ? []
         : Notifications.popups.slice(0, Math.max(1, Config.notifications.maxPopups))
 
-    function focusedScreen() {
-        const name = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "";
-        const screens = Quickshell.screens;
-        for (let i = 0; i < screens.length; i++)
-            if (screens[i].name === name) return screens[i];
-        return screens.length > 0 ? screens[0] : null;
-    }
-
     // Follow focus only while empty, so a visible stack never jumps monitors.
-    onShownChanged: if (shown.length > 0 && !visible) screen = focusedScreen()
+    onShownChanged: if (shown.length > 0 && !visible) screen = ShellState.focusedScreen()
 
     visible: shown.length > 0 || list.count > 0
     anchors { top: true; right: true }

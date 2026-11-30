@@ -22,6 +22,10 @@ Item {
     readonly property string mood: forceMood !== "" ? forceMood
         : !Media.available ? "sleep" : Media.playing ? "dance" : "idle"
 
+    // Reduced motion / animations off: Dot keeps its mood's face but holds
+    // still (no bounce, steps, blinks or particles).
+    readonly property bool animate: Motion.enabled
+
     // Animation state.
     property bool blink: false
     property bool stepA: true
@@ -146,6 +150,7 @@ Item {
     }
 
     function step() {
+        if (!animate) return;
         stepA = !stepA;
         flash = true;
         flashOff.restart();
@@ -165,7 +170,7 @@ Item {
     Timer {
         interval: 520
         repeat: true
-        running: root.visible && root.mood === "dance" && !Visualiser.running
+        running: root.visible && root.animate && root.mood === "dance" && !Visualiser.running
         onTriggered: root.step()
     }
 
@@ -173,7 +178,7 @@ Item {
     Timer {
         interval: 1800
         repeat: true
-        running: root.visible && root.mood === "idle"
+        running: root.visible && root.animate && root.mood === "idle"
         onTriggered: root.bob = root.bob > 0 ? 0 : 0.5
         onRunningChanged: if (!running && root.mood !== "dance") root.bob = 0
     }
@@ -181,7 +186,7 @@ Item {
         id: blinker
         interval: 2500 + Math.random() * 3500
         repeat: true
-        running: root.visible && root.mood === "idle"
+        running: root.visible && root.animate && root.mood === "idle"
         onTriggered: {
             root.blink = true;
             unblink.restart();
@@ -194,7 +199,7 @@ Item {
     Timer {
         interval: 1700
         repeat: true
-        running: root.visible && root.mood === "sleep"
+        running: root.visible && root.animate && root.mood === "sleep"
         triggeredOnStart: true
         onTriggered: {
             const p = particles.itemAt(root._particle);

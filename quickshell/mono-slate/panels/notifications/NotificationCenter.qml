@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import qs.core
 import qs.services
 
@@ -13,17 +12,9 @@ PanelWindow {
     readonly property bool open: ShellState.notificationsOpen
     property real progress: 0
 
-    function focusedScreen() {
-        const name = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "";
-        const screens = Quickshell.screens;
-        for (let i = 0; i < screens.length; i++)
-            if (screens[i].name === name) return screens[i];
-        return screens.length > 0 ? screens[0] : null;
-    }
-
     onOpenChanged: {
         if (open) {
-            screen = focusedScreen();
+            screen = ShellState.focusedScreen();
             Notifications.checkConflict();
             Notifications.markRead();
             // Opening the center supersedes popups.

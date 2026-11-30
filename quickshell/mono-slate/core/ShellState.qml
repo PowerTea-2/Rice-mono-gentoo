@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 
 // Shared, shell-wide UI state. Only one overlay is open at a time.
 Singleton {
@@ -19,6 +20,16 @@ Singleton {
 
     readonly property bool dashboardOpen: overlay === "dashboard"
     readonly property bool notificationsOpen: overlay === "notifications"
+
+    // The screen Hyprland has focus on (fallback: the first screen). Overlays
+    // pick this once when they open, so they never jump between monitors.
+    function focusedScreen() {
+        const name = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "";
+        const screens = Quickshell.screens;
+        for (let i = 0; i < screens.length; i++)
+            if (screens[i].name === name) return screens[i];
+        return screens.length > 0 ? screens[0] : null;
+    }
 
     function toggleOverlay(name: string) {
         overlay = overlay === name ? "" : name;

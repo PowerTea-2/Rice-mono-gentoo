@@ -1,5 +1,18 @@
 # Development log
 
+## 2026-11-30: Phase 7 (polish), first pass
+
+- Lock screen: `dotfiles/hypr/hyprlock.conf`.
+  - Token colours, charcoal fallback background, field `#171717`/`#333333`, amber caps-lock.
+  - No hardcoded monitor (`monitor =` everywhere).
+  - Now-playing label (`playerctl`, only while playing).
+  - `@HOME@` placeholder rendered by `tools/apply-hyprlock.sh`, so no personal path is committed and there's no dependence on hyprlock expanding `$HOME`/`~`. Tested on the audit's file: idempotent, byte-identical revert.
+- Reduced motion: Dot now holds still (keeps its face, no bounce/steps/blinks/particles) when animations are off or reduced motion is on.
+- Maintainability: `focusedScreen()` was duplicated in 7 overlay windows. It now lives in `ShellState`, and the now-unused `Quickshell.Hyprland` imports are dropped.
+- `tools/soak.sh`: samples RSS, CPU and threads of the running instance into CSV, with a summary (growth per hour, average/peak CPU). Verified against a stand-in process.
+- `check.sh` 30/30.
+
+
 ## 2026-11-30: Phase 6 live result
 
 - Login migration works: `autostart.log` shows the shell started; no Waybar or SwayNC running.
