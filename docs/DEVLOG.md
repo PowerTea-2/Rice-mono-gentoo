@@ -1,5 +1,11 @@
 # Development log
 
+## 2026-11-30: Live result: visualiser, Dot, weather
+
+- All working live (Dot moods, spectrum, weather card).
+- Log hygiene: `QT_LOGGING_RULES` (shell.qml env pragma) disables only `qt.qpa.wayland.textinput` and `qt.svg` warnings. The first is Qt focus bookkeeping between layer surfaces, the second comes from malformed SVGs in the system icon theme. Nothing from MONO SLATE is filtered.
+
+
 ## 2026-11-30: Visualiser, Dot, weather
 
 - `services/Visualiser.qml`:
