@@ -5,7 +5,7 @@
 A Quickshell desktop shell for Gentoo + Hyprland: layered charcoal surfaces, dot-matrix
 details, restrained red accent.
 
-**Status:** Phase 5 (top bar, launcher, dashboard, notifications, OSD, session menu, settings). Waybar, Wofi, SwayNC, SwayOSD and Wlogout
+**Status:** Phase 6 (migration to login). All components built and live-tested. Waybar, Wofi, SwayNC, SwayOSD and Wlogout
 remain in place. See [`docs/PHASE0.md`](docs/PHASE0.md) for the audit, plan and roadmap, and
 [`docs/DEVLOG.md`](docs/DEVLOG.md) for what was built and tested.
 
@@ -54,6 +54,24 @@ It does not edit Hyprland config, stop Waybar or install packages.
 ```
 
 This starts MONO SLATE and stops Waybar.
+
+## Start at login (Phase 6)
+
+```bash
+~/src/rice-mono-gentoo/tools/hypr/phase6-autostart.sh --check
+```
+
+```bash
+~/src/rice-mono-gentoo/tools/hypr/phase6-autostart.sh
+```
+
+In `autostart.lua` this replaces the Waybar line with `mono-slate-shell autostart` and comments out
+the SwayNC and SwayOSD lines; the originals stay in the file as comments. `autostart` starts the
+shell. If the shell can't start (Quickshell missing or broken), it starts Waybar + SwayNC instead
+and sends a critical notification, so a login never ends up without a bar. SwayNC is also started
+when you've handed notifications back to it. Log: `~/.local/state/mono-slate/autostart.log`.
+
+Undo with `--revert`; Waybar and SwayNC start again from the next login.
 
 ## Roll back
 

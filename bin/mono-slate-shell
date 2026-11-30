@@ -12,6 +12,10 @@
 #   mono-slate-shell use-quickshell   stop Waybar, start the shell
 #   mono-slate-shell use-waybar       stop the shell, start Waybar   (rollback)
 #
+# Login (called from Hyprland autostart after Phase 6):
+#   mono-slate-shell autostart     start the shell; if it can't start, fall
+#                                  back to Waybar + SwayNC and notify
+#
 # Notification daemon (SwayNC vs. the shell):
 #   mono-slate-shell use-notifications   shell takes org.freedesktop.Notifications
 #   mono-slate-shell use-swaync          give it back to SwayNC          (rollback)
@@ -25,7 +29,26 @@ mkdir -p "$STATE"
 
 die() { printf 'mono-slate-shell: %s\n' "$*" >&2; exit 1; }
 
-command -v qs >/dev/null 2>&1 || die "quickshell (qs) is not installed"
+SETTINGS="${XDG_CONFIG_HOME:-$HOME/.config}/mono-slate/settings.json"
+
+# True when settings.json says the shell owns notifications.
+shell_owns_notifications() {
+    [[ -r "$SETTINGS" ]] && grep -Eq '"server"[[:space:]]*:[[:space:]]*true' "$SETTINGS"
+}
+
+# Login safety net: never leave the session without a bar or notifications.
+legacy_desktop() {
+    pgrep -u "$(id -u)" -x waybar >/dev/null 2>&1 || setsid -f waybar >>"$STATE/waybar.log" 2>&1 </dev/null
+    pgrep -u "$(id -u)" -x swaync >/dev/null 2>&1 || setsid -f swaync >>"$STATE/swaync.log" 2>&1 </dev/null
+    sleep 1
+    notify-send --app-name="MONO SLATE" -u critical "MONO SLATE didn't start" \
+        "Started Waybar and SwayNC instead. Details: qs log -c mono-slate" || true
+}
+
+if ! command -v qs >/dev/null 2>&1; then
+    [[ "${1:-}" == "autostart" ]] && { legacy_desktop; exit 1; }
+    die "quickshell (qs) is not installed"
+fi
 
 running() {
     # `qs list` exits 0 even with no instances; only the JSON form has "pid".
@@ -76,6 +99,21 @@ ipc() { timeout 5 qs -c "$CONFIG" ipc call "$@"; }
 
 case "${1:-status}" in
     start) start ;;
+    autostart)
+        {
+            printf '\n[%s] autostart\n' "$(date --iso-8601=seconds)"
+            if ( start ); then
+                # SwayNC only when you've handed notifications back to it.
+                if ! shell_owns_notifications && ! swaync_running; then
+                    setsid -f swaync >>"$STATE/swaync.log" 2>&1 </dev/null
+                    echo "swaync started (shell notifications disabled)"
+                fi
+            else
+                echo "shell failed to start; falling back to waybar + swaync"
+                legacy_desktop
+                exit 1
+            fi
+        } >>"$STATE/autostart.log" 2>&1 ;;
     stop) stop ;;
     restart) stop; start ;;
     status)

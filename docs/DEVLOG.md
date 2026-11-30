@@ -1,5 +1,11 @@
 # Development log
 
+## 2026-11-30: Phase 6: login migration
+
+- `mono-slate-shell autostart`: starts the shell. On failure (no `qs`, or it doesn't come up) it starts Waybar and SwayNC and sends a critical notification. If `settings.json` has `notifications.server` false, it also starts SwayNC. Logged to `autostart.log`. Tested with stubs: qs missing, start failure, notifications on the shell, notifications on SwayNC.
+- `tools/hypr/phase6-autostart.sh`: awk rewrite of the exact Waybar, SwayNC and start-osd exec lines. Originals are kept as `-- (mono-slate phase 6)` comments; existing comments are never touched. It warns if the Phase 4 keybinds or install links are missing. Tested on the audit's `autostart.lua`: 3 lines commented, 1 added, idempotent, byte-identical revert.
+
+
 ## 2026-11-30: Live result: visualiser, Dot, weather
 
 - All working live (Dot moods, spectrum, weather card).
