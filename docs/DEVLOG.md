@@ -1,5 +1,13 @@
 # Development log
 
+## 2026-11-30: Phase 4 live result #2
+
+- The delayed-destroy fix was insufficient: a destroyed QObject nulls every `var` pointing at it without a change signal, so any card that outlived its entry still read null.
+- Final fix (`68449f0`): entries are never destroyed explicitly. They are created parentless (JavaScript ownership) and held in a `var` array, which the GC traces (`list<QtObject>` is not traced). An entry is freed only when no history or card references it.
+- Live log after the notification, DND, OSD and keybind tests: clean (only `qt.svg` warnings from the system icon theme).
+- Phase 4 complete.
+
+
 ## 2026-11-30: Phase 4 live result #1
 
 - Working live: keybind migration (9 lines, idempotent), `use-notifications` (SwayNC stopped, shell took the name), and action invocation (`notify-send -A` printed the chosen action).
