@@ -1,5 +1,18 @@
 # Development log
 
+## 2026-12-01: Soak test (live, 60 min, active use)
+
+| Metric | Value |
+|---|---|
+| RSS | start 225.1 MiB, end 227.2 MiB, peak 239.8 MiB |
+| RSS growth | +2.10 MiB/hour (~1 % of baseline, cache warm-up level) |
+| CPU | avg 5.03 %, peak 9.39 % of one core (~0.4 % of the 12-thread CPU) |
+
+- No leak signature: the peak was reclaimed (240 → 227 MiB) rather than ratcheting up.
+- CPU was measured during active use (music with cava at 30 fps, spectrum, Dot, dashboard). An idle-only baseline (`soak.sh 10 5` with nothing open or playing) is still to be measured; the target is under 1 % of one core.
+- `retire-legacy.sh` ran live: 37 items archived, as in the test on the audit copy.
+
+
 ## 2026-11-30: Legacy cleanup and docs
 
 - Audit of what's still used: Waybar, SwayNC, wlogout and Wofi remain as live fallbacks (login safety net, `use-*`, Super+E/M/V), so they're kept. The caffeine script also lives under `~/.config/waybar/`.

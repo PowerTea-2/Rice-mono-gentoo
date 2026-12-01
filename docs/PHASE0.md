@@ -84,4 +84,4 @@ Phase 1 adds **no** binds and changes none. Planned additions, each in its own p
 - [x] Phase 4: notifications + OSD (live-tested 2026-11-30)
 - [x] Phase 5: session + settings (session live-tested; settings awaiting live run)
 - [x] Phase 6: migration (live-tested at login 2026-11-30)
-- [x] Phase 7: polish (lock screen, blur coverage, reduced motion, dedupe, soak tool, legacy retirement; soak results pending)
+- [x] Phase 7: polish (lock screen, blur coverage, reduced motion, dedupe, legacy retirement; 60-min soak: +2.1 MiB/h, 5 % of one core under use)
