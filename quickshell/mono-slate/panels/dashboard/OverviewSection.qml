@@ -13,6 +13,8 @@ Column {
     function pct(v) { return Math.round(v * 100).toString(); }
     function gib(bytes) { return (bytes / 1073741824).toFixed(1); }
 
+    UserRow { width: parent.width }
+
     // ── Quick toggles ──────────────────────────────────────────────────────
     Grid {
         width: parent.width
@@ -189,6 +191,8 @@ Column {
             }
         }
     }
+
+    CalendarCard { width: parent.width }
 
     // ── Network ────────────────────────────────────────────────────────────
     Card {

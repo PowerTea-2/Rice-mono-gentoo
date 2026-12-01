@@ -25,6 +25,7 @@ Rectangle {
         { id: "dashboard", label: "Dashboard" },
         { id: "notifications", label: "Notifications" },
         { id: "osd", label: "OSD & Display" },
+        { id: "desktop", label: "Desktop clock" },
         { id: "media", label: "Media" },
         { id: "weather", label: "Weather" },
         { id: "telemetry", label: "Telemetry" },
@@ -350,6 +351,12 @@ Rectangle {
                     value: Config.dashboard.width; from: 400; to: 640; step: 10; unit: " px"
                     onChanged: v => Config.dashboard.width = Math.round(v)
                 }
+                SettingRow {
+                    kind: "choice"; label: "Week starts on"
+                    options: [{ label: "Monday", value: 1 }, { label: "Sunday", value: 0 }]
+                    current: Config.dashboard.weekStart
+                    onChose: v => Config.dashboard.weekStart = v
+                }
             }
 
             // ── Notifications ──────────────────────────────────────────────
@@ -418,6 +425,33 @@ Rectangle {
                     kind: "range"; label: "Night light temperature"
                     value: Display.temperature; from: Display.minTemperature; to: Display.maxTemperature; step: 100; unit: " K"
                     onChanged: v => Display.setTemperature(v)
+                }
+            }
+
+            // ── Desktop clock ──────────────────────────────────────────────
+            Page {
+                name: "desktop"
+                title: "Desktop clock"
+
+                SettingRow { kind: "switch"; label: "Show on the wallpaper"; description: "Large Doto clock and date below all windows. Clicks pass through."
+                             checked: Config.desktopClock.enabled; onToggled: Config.desktopClock.enabled = !checked }
+                SettingRow {
+                    kind: "choice"; label: "Position"
+                    options: [{ label: "Top left", value: "top-left" }, { label: "Bottom left", value: "bottom-left" },
+                              { label: "Center", value: "center" }, { label: "Top right", value: "top-right" },
+                              { label: "Bottom right", value: "bottom-right" }]
+                    current: Config.desktopClock.position
+                    onChose: v => Config.desktopClock.position = v
+                }
+                SettingRow {
+                    kind: "range"; label: "Size"
+                    value: Config.desktopClock.scale; from: 0.5; to: 2; step: 0.05; decimals: 2; unit: "\u00d7"
+                    onChanged: v => Config.desktopClock.scale = v
+                }
+                SettingRow {
+                    kind: "range"; label: "Distance from edges"
+                    value: Config.desktopClock.margin; from: 0; to: 200; step: 4; unit: " px"
+                    onChanged: v => Config.desktopClock.margin = Math.round(v)
                 }
             }
 

@@ -1,5 +1,16 @@
 # Development log
 
+## 2026-12-01: Avatar, calendar, desktop clock
+
+- `services/User.qml`: login, display name (GECOS from `/etc/passwd`), time-of-day greeting. Avatar from `~/.face`, probed for existence first: the check caught that a missing `~/.face` makes the image loader warn on every dashboard open. Re-probed whenever the dashboard opens.
+- Overview user row: square avatar (or a Doto initial over a faint dot grid), greeting, name, distro.
+- `CalendarCard`: 6×7 month grid (trailing all-next-month week dropped), today as a solid square, weekends in secondary text, other months disabled. ←/→ browse, the title returns to today (↺ marks a browsed month). The week start is configurable (Monday default).
+- `panels/desktop/DesktopClock.qml`: optional Doto clock and date (plus temperature when weather is on) on the Bottom layer, one per screen, with an empty input mask so it's click-through. Five positions, size, margin. Off by default.
+- Settings: "Desktop clock" category; week start under Dashboard. The check now also renders the desktop, media and weather settings pages.
+- Preview mock fix: a missing file now reports `loadFailed`, like the real FileView, instead of loading as empty.
+- `check.sh` 33/33.
+
+
 ## 2026-12-01: Polish pass: icons and motion
 
 **Icons**

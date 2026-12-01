@@ -21,7 +21,10 @@ QtObject {
         if (!path || path.endsWith(".json")) { loadFailed(2); return; }
         const x = new XMLHttpRequest();
         x.open("GET", "file://" + path, false);
-        try { x.send(); } catch (e) { return; }
+        try { x.send(); } catch (e) { loadFailed(2); return; }
+        // A missing file reads as empty here; the real FileView reports it as a
+        // failure (FileNotFound), so mirror that.
+        if (x.responseText === "") { loadFailed(2); return; }
         _text = x.responseText;
         loaded();
     }

@@ -16,6 +16,7 @@ import qs.panels.notifications
 import qs.panels.osd
 import qs.panels.session
 import qs.panels.settings
+import qs.panels.desktop
 
 ShellRoot {
     // No live reload: a `git pull` would otherwise swap code inside the
@@ -26,6 +27,12 @@ ShellRoot {
     Variants {
         model: Quickshell.screens
         delegate: Bar {}
+    }
+
+    // Optional wallpaper clock (off by default).
+    Variants {
+        model: Quickshell.screens
+        delegate: DesktopClock {}
     }
 
     // Single overlay surface, placed on the focused monitor when opened.

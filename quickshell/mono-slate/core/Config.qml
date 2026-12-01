@@ -33,6 +33,7 @@ Singleton {
     property alias osd: adapter.osd
     property alias visualiser: adapter.visualiser
     property alias weather: adapter.weather
+    property alias desktopClock: adapter.desktopClock
     property alias behavior: adapter.behavior
 
     // Write immediately (bypasses the debounce).
@@ -122,6 +123,15 @@ Singleton {
 
             property JsonObject dashboard: JsonObject {
                 property int width: 460
+                property int weekStart: 1          // 0 Sunday, 1 Monday
+            }
+
+            property JsonObject desktopClock: JsonObject {
+                property bool enabled: false
+                // top-left | bottom-left | center | top-right | bottom-right
+                property string position: "bottom-left"
+                property int margin: 56
+                property real scale: 1.0
             }
 
             property JsonObject display: JsonObject {
