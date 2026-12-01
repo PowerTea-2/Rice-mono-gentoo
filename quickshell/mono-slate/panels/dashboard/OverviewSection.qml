@@ -23,7 +23,7 @@ Column {
         Toggle {
             width: parent.cell
             implicitHeight: 46
-            glyph: "\uf0f4"
+            glyph: Icons.coffee
             label: "Caffeine"
             checked: Caffeine.active
             busy: Caffeine.busy
@@ -35,7 +35,7 @@ Column {
         Toggle {
             width: parent.cell
             implicitHeight: 46
-            glyph: "\uf186"
+            glyph: Icons.nightLight
             label: "Night light"
             checked: Display.nightLight
             detail: Display.error !== "" ? "ERROR" : checked ? Display.temperature + " K" : "OFF"
@@ -45,7 +45,7 @@ Column {
         Toggle {
             width: parent.cell
             implicitHeight: 46
-            glyph: Audio.muted ? "\uf026" : "\uf028"
+            glyph: Icons.volume(Audio.volume, Audio.muted)
             label: "Sound"
             checked: !Audio.muted
             available: Audio.ready
@@ -56,7 +56,7 @@ Column {
         Toggle {
             width: parent.cell
             implicitHeight: 46
-            glyph: Audio.sourceMuted ? "\uf131" : "\uf130"
+            glyph: Icons.micState(Audio.sourceMuted)
             label: "Microphone"
             checked: !Audio.sourceMuted
             available: Audio.source !== null

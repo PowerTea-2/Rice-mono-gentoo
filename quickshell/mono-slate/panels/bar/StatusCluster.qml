@@ -18,7 +18,7 @@ Row {
         onClicked: Caffeine.toggle()
 
         Glyph {
-            text: "\uf0f4"   // fa-coffee
+            text: Icons.coffee
             color: Caffeine.active ? Theme.color.accent : Theme.color.textMuted
             opacity: Caffeine.busy ? 0.5 : 1
         }
@@ -30,9 +30,8 @@ Row {
         onClicked: ShellState.showDashboard("network")
 
         Glyph {
-            text: NetworkStatus.wifi ? "\uf1eb"        // fa-wifi
-                : NetworkStatus.wired ? "\uf0e8"       // fa-sitemap (wired)
-                : "\uf127"                       // fa-chain-broken
+            text: NetworkStatus.wifi ? Icons.wifi(NetworkStatus.strength)
+                : NetworkStatus.wired ? Icons.ethernet : Icons.offline
             color: !NetworkStatus.connected ? Theme.color.accent
                  : NetworkStatus.limited ? Theme.color.warning
                  : Theme.color.textSecondary
@@ -56,9 +55,7 @@ Row {
         onScrolled: delta => Audio.adjust(delta * Audio.step)
 
         Glyph {
-            text: Audio.muted ? "\uf026"                 // fa-volume-off
-                : Audio.volume < 0.34 ? "\uf027"          // fa-volume-down
-                : "\uf028"                                // fa-volume-up
+            text: Icons.volume(Audio.volume, Audio.muted)
             color: Audio.muted ? Theme.color.textMuted : Theme.color.text
         }
 
@@ -70,7 +67,7 @@ Row {
 
         Glyph {
             visible: Audio.sourceMuted
-            text: "\uf131"   // fa-microphone-slash
+            text: Icons.micOff
             color: Theme.color.accent
         }
     }
@@ -89,7 +86,7 @@ Row {
         }
 
         Glyph {
-            text: Notifications.dnd ? "\uf1f6" : "\uf0f3"   // fa-bell-slash / fa-bell
+            text: Notifications.dnd ? Icons.bellOff : Notifications.unread > 0 ? Icons.bellBadge : Icons.bell
             color: Notifications.dnd ? Theme.color.textMuted
                  : Notifications.unread > 0 ? Theme.color.text : Theme.color.textSecondary
         }

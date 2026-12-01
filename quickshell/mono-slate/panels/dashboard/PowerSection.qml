@@ -18,7 +18,7 @@ Column {
 
         Toggle {
             width: parent.cell
-            glyph: "\uf0f4"
+            glyph: Icons.coffee
             label: "Caffeine"
             checked: Caffeine.active
             busy: Caffeine.busy
@@ -29,7 +29,7 @@ Column {
 
         Toggle {
             width: parent.cell
-            glyph: "\uf023"
+            glyph: Icons.lock
             label: "Lock now"
             checked: false
             detail: "HYPRLOCK"

@@ -103,7 +103,7 @@ Rectangle {
             anchors { right: info.left; rightMargin: Theme.space.m; verticalCenter: time.verticalCenter }
             implicitHeight: 28
             onClicked: ShellState.overlay = "settings"
-            Glyph { text: "\uf013"; color: Theme.color.textSecondary }
+            Glyph { text: Icons.settings; color: Theme.color.textSecondary }
         }
 
         Column {

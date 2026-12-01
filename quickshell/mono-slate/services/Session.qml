@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import qs.core
 
 // Session actions. The commands match the previous wlogout layout exactly,
 // so behaviour (hyprlock, elogind via loginctl, Hyprland exit) is unchanged.
@@ -13,11 +14,11 @@ Singleton {
     // key: wlogout's keybind letter, kept for muscle memory.
     // confirm: destructive actions need a second press.
     readonly property var actions: [
-        { id: "lock",     label: "Lock",      glyph: "\uf023", key: "L", confirm: false },
-        { id: "logout",   label: "Log out",   glyph: "\uf08b", key: "E", confirm: true },
-        { id: "suspend",  label: "Suspend",   glyph: "\uf186", key: "U", confirm: false },
-        { id: "reboot",   label: "Restart",   glyph: "\uf01e", key: "R", confirm: true },
-        { id: "shutdown", label: "Shut down", glyph: "\uf011", key: "S", confirm: true },
+        { id: "lock",     label: "Lock",      glyph: Icons.lock, key: "L", confirm: false },
+        { id: "logout",   label: "Log out",   glyph: Icons.logout, key: "E", confirm: true },
+        { id: "suspend",  label: "Suspend",   glyph: Icons.sleep, key: "U", confirm: false },
+        { id: "reboot",   label: "Restart",   glyph: Icons.restart, key: "R", confirm: true },
+        { id: "shutdown", label: "Shut down", glyph: Icons.power, key: "S", confirm: true },
     ]
 
     function run(id: string) {

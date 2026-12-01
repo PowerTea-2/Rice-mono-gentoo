@@ -96,7 +96,7 @@ Column {
                     id: info
                     anchors { right: parent.right; rightMargin: Theme.space.s; verticalCenter: parent.verticalCenter }
                     text: (net.modelData.stateChanging ? "… " : "")
-                          + (net.secured ? "\uf023 " : "")
+                          + (net.secured ? Icons.lock + " " : "")
                           + Math.round(net.modelData.signalStrength * 100) + "%"
                     color: Theme.color.textMuted
                     font.pixelSize: Theme.size.tiny

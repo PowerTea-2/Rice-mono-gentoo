@@ -33,8 +33,7 @@ Rectangle {
             id: glyph
             anchors { left: parent.left; verticalCenter: parent.verticalCenter }
             width: 22
-            text: parent.mic ? (parent.muted ? "\uf131" : "\uf130")
-                : parent.muted ? "\uf026" : parent.level < 0.34 ? "\uf027" : "\uf028"
+            text: parent.mic ? Icons.micState(parent.muted) : Icons.volume(parent.level, parent.muted)
             color: parent.muted ? Theme.color.accent : Theme.color.text
             font.pixelSize: Theme.size.title
         }

@@ -30,7 +30,7 @@ Column {
                 implicitHeight: 28
                 highlighted: Display.nightLight
                 onClicked: Display.setNightLight(!Display.nightLight)
-                Glyph { text: "\uf186"; color: Display.nightLight ? Theme.color.accent : Theme.color.textSecondary }
+                Glyph { text: Icons.nightLight; color: Display.nightLight ? Theme.color.accent : Theme.color.textSecondary }
             }
 
             Slider {

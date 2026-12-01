@@ -226,14 +226,14 @@ Rectangle {
             interactive: Media.player !== null && Media.player.canGoPrevious
             opacity: interactive ? 1 : 0.35
             onClicked: Media.player.previous()
-            Glyph { text: "\uf048"; font.pixelSize: ctl.large ? Theme.size.title : Theme.size.body }
+            Glyph { text: Icons.previous; font.pixelSize: ctl.large ? Theme.size.title : Theme.size.body }
         }
         Chip {
             interactive: Media.player !== null && Media.player.canTogglePlaying
             highlighted: Media.playing
             onClicked: Media.player.togglePlaying()
             Glyph {
-                text: Media.playing ? "\uf04c" : "\uf04b"
+                text: Media.playing ? Icons.pause : Icons.play
                 font.pixelSize: ctl.large ? Theme.size.title + 4 : Theme.size.body
             }
         }
@@ -241,7 +241,7 @@ Rectangle {
             interactive: Media.player !== null && Media.player.canGoNext
             opacity: interactive ? 1 : 0.35
             onClicked: Media.player.next()
-            Glyph { text: "\uf051"; font.pixelSize: ctl.large ? Theme.size.title : Theme.size.body }
+            Glyph { text: Icons.next; font.pixelSize: ctl.large ? Theme.size.title : Theme.size.body }
         }
     }
 }

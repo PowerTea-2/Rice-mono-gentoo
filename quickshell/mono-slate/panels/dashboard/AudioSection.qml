@@ -16,7 +16,7 @@ Column {
         devices: Audio.sinks
         volume: Audio.volume
         muted: Audio.muted
-        glyph: Audio.muted ? "\uf026" : "\uf028"
+        glyph: Icons.volume(Audio.volume, Audio.muted)
         onSetVolume: v => Audio.setVolume(v)
         onToggleMute: Audio.toggleMute()
         onSelect: n => Audio.setDefaultSink(n)
@@ -28,7 +28,7 @@ Column {
         devices: Audio.sources
         volume: Audio.sourceVolume
         muted: Audio.sourceMuted
-        glyph: Audio.sourceMuted ? "\uf131" : "\uf130"
+        glyph: Icons.micState(Audio.sourceMuted)
         onSetVolume: v => Audio.setSourceVolume(v)
         onToggleMute: Audio.toggleSourceMute()
         onSelect: n => Audio.setDefaultSource(n)

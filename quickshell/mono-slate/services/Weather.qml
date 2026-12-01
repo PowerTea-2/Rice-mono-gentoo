@@ -46,13 +46,7 @@ Singleton {
         if (c <= 99) return "Thunderstorm";
         return "—";
     }
-    function glyph(c, day) {
-        if (c === 0 || c === 1) return day === false ? "\uf186" : "\uf185";   // moon / sun
-        if (c <= 48) return "\uf0c2";                                       // cloud
-        if ((c >= 71 && c <= 77) || c === 85 || c === 86) return "\uf2dc";   // snowflake
-        if (c >= 95) return "\uf0e7";                                       // bolt
-        return "\uf0e9";                                                    // umbrella: drizzle, rain, showers
-    }
+    function glyph(c, day) { return Icons.weather(c, day); }
 
     // Resolve a place name to coordinates (one request) and store them.
     function setPlace(name: string) {

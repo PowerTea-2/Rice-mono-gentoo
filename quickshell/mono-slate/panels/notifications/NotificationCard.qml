@@ -178,7 +178,7 @@ Rectangle {
 
         Glyph {
             anchors.centerIn: parent
-            text: "\uf00d"
+            text: Icons.close
             font.pixelSize: Theme.size.small
             color: Theme.color.textSecondary
         }
