@@ -9,7 +9,9 @@
 | CPU | avg 5.03 %, peak 9.39 % of one core (~0.4 % of the 12-thread CPU) |
 
 - No leak signature: the peak was reclaimed (240 → 227 MiB) rather than ratcheting up.
-- CPU was measured during active use (music with cava at 30 fps, spectrum, Dot, dashboard). An idle-only baseline (`soak.sh 10 5` with nothing open or playing) is still to be measured; the target is under 1 % of one core.
+- CPU was measured during active use (music with cava at 30 fps, spectrum, Dot, dashboard).
+
+Idle baseline (10 min, nothing open or playing): RSS 198.4 MiB flat (+0.42 MiB/h, peak 198.9), CPU avg 0.44 %, peak 0.60 % of one core. This meets the < 1 % target. The narrow average/peak gap means there are no polling bursts; what remains is the bar's 1 s telemetry and the clock. Active-use RSS sits about 30 MiB above idle and is released afterwards.
 - `retire-legacy.sh` ran live: 37 items archived, as in the test on the audit copy.
 
 
