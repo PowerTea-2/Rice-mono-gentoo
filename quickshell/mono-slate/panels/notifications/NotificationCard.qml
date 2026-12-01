@@ -18,6 +18,44 @@ Rectangle {
 
     // X button: remove the notification. Body click without a default
     // action: just get it out of the way (popups hide, center ignores).
+    // Popups: a hairline along the bottom that drains over the timeout.
+    // Holds while hovered; restarts when the sender replaces the content.
+    property bool countdown: false
+    readonly property int timeout: countdown && root.entry ? Notifications.timeoutFor(root.entry) : 0
+    property real remaining: 1
+
+    NumberAnimation on remaining {
+        id: drain
+        running: false
+        from: 1; to: 0
+        duration: Math.max(1, root.timeout)
+    }
+
+    function restartDrain() {
+        if (timeout > 0) { remaining = 1; drain.restart(); }
+    }
+
+    Component.onCompleted: restartDrain()
+    onTimeoutChanged: restartDrain()
+    Connections {
+        target: root.entry
+        ignoreUnknownSignals: true
+        function onTimeChanged() { if (!root.e.hovered) root.restartDrain(); }
+        function onHoveredChanged() {
+            if (root.e.hovered) { drain.stop(); root.remaining = 1; }
+            else root.restartDrain();
+        }
+    }
+
+    Rectangle {
+        visible: root.countdown && root.timeout > 0
+        anchors { left: parent.left; bottom: parent.bottom; leftMargin: Theme.space.l; bottomMargin: 1 }
+        width: (parent.width - Theme.space.l * 2) * root.remaining
+        height: 1
+        color: Theme.color.borderStrong
+        z: 1
+    }
+
     signal dismissRequested()
     signal hideRequested()
 

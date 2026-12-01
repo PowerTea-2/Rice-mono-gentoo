@@ -30,6 +30,9 @@ Rectangle {
 
     Behavior on color { ColorAnimation { duration: Motion.hover; easing.type: Easing.OutCubic } }
 
+    scale: mouse.pressed ? Motion.pressScale : 1
+    Behavior on scale { NumberAnimation { duration: Motion.press; easing.type: Easing.OutCubic } }
+
     readonly property color ink: checked ? Theme.color.background : Theme.color.text
 
     Glyph {

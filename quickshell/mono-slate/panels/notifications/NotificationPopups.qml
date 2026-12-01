@@ -57,6 +57,7 @@ PanelWindow {
             width: ListView.view.width
             entry: modelData
             elevated: true
+            countdown: true
             onDismissRequested: Notifications.dismiss(modelData)
             onHideRequested: Notifications.hidePopup(modelData)
         }

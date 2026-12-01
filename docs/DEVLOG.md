@@ -1,5 +1,31 @@
 # Development log
 
+## 2026-12-01: Polish pass: icons and motion
+
+**Icons**
+- `core/Icons.qml`: one Material Design (outline) set from Symbols Nerd Font Mono, replacing mixed Font Awesome solids.
+- Every codepoint was checked against Nerd Fonts' `glyphnames.json` and the font's cmap. They're above U+FFFF, so they're built with `String.fromCodePoint`.
+- Level-aware helpers: `volume()`, `wifi()` (4 strength steps), `weather()`, plus a bell-badge state for unread notifications.
+
+**Motion**
+- `components/Stagger.qml`: staggered entrance for any existing Column/Row/Grid. A single timeline sets each child's opacity and a Translate shift, so layouts are untouched. Respects reduced motion.
+- Motion tokens: `stagger` (28 ms) and `pressScale` (0.96).
+- Launcher:
+  - Opens with depth: scale from 0.94 at its top edge, a 20 px rise, opacity leading.
+  - Rows cascade in on open (not on every keystroke).
+  - The accent dot pulses on each keystroke.
+- Dashboard and notification center:
+  - Drop-reveal from the bar (the clipped panel grows from 55 % height while fading).
+  - Cards cascade in on open and on each section change.
+  - Sections slide in the direction of travel.
+- Session: depth entrance and a tile cascade. Settings: depth entrance and a row cascade on open and on category change.
+- Notification popups: a hairline countdown that drains over the timeout, holds while hovered, and restarts on replacement.
+- OSD: scale pop, and the level bar glides between values.
+- Chips and toggles: press feedback (scale while held). Bar: the window title crossfades on focus change.
+
+`check.sh` 30/30. The motion itself can only be judged live.
+
+
 ## 2026-12-01: Soak test (live, 60 min, active use)
 
 | Metric | Value |

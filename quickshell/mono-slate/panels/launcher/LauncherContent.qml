@@ -22,6 +22,7 @@ Rectangle {
     signal closeRequested()
 
     function reset() {
+        openedAt = Date.now();
         input.text = "";
         list.currentIndex = 0;
         list.positionViewAtBeginning();
@@ -46,8 +47,15 @@ Rectangle {
     clip: true
 
     // Entrance: fade + short rise. Exit runs the same path in reverse.
-    opacity: progress
-    transform: Translate { y: (1 - root.progress) * 12 }
+    // Entrance with depth: rises and grows slightly from its top edge while
+    // fading in (opacity leads so the content is readable early).
+    opacity: Math.min(1, progress * 1.4)
+    scale: 0.94 + 0.06 * progress
+    transformOrigin: Item.Top
+    transform: Translate { y: (1 - root.progress) * 20 }
+
+    // Rows created within this window after opening cascade in.
+    property double openedAt: 0
 
     // ── Search ─────────────────────────────────────────────────────────────
     Item {
@@ -61,6 +69,13 @@ Rectangle {
             anchors { left: parent.left; leftMargin: Theme.space.xl + 2; verticalCenter: parent.verticalCenter }
             width: 6; height: 6; radius: 1
             color: Theme.color.accent
+
+            // Pulses on each keystroke: a small "listening" cue.
+            SequentialAnimation {
+                id: pulse
+                NumberAnimation { target: dot; property: "scale"; to: 1.7; duration: Motion.d(60); easing.type: Easing.OutCubic }
+                NumberAnimation { target: dot; property: "scale"; to: 1; duration: Motion.d(220); easing.type: Easing.OutCubic }
+            }
         }
 
         TextInput {
@@ -80,6 +95,7 @@ Rectangle {
             focus: true
 
             onTextChanged: {
+                if (Motion.enabled) pulse.restart();
                 root.query = text;
                 list.currentIndex = 0;
             }
@@ -166,6 +182,8 @@ Rectangle {
         }
 
         delegate: LauncherRow {
+            // Cascade only on open, not on every keystroke.
+            enterDelay: Date.now() - root.openedAt < 300 && index < 12 ? index * Motion.stagger + Motion.d(60) : -1
             width: list.width
             selected: ListView.isCurrentItem
             onHovered: list.currentIndex = index

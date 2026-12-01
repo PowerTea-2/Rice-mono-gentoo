@@ -23,6 +23,14 @@ Item {
     readonly property real titleWidth: Math.max(0, Math.min(ttl.implicitWidth, maxWidth - classWidth - gap))
 
     implicitHeight: Theme.barHeight
+
+    // Crossfade-in when focus moves to another window.
+    onTitleChanged: if (Motion.enabled && title !== "") swap.restart()
+    SequentialAnimation {
+        id: swap
+        PropertyAction { target: root; property: "opacity"; value: 0.25 }
+        NumberAnimation { target: root; property: "opacity"; to: 1; duration: Motion.small; easing.type: Easing.OutCubic }
+    }
     implicitWidth: classWidth + gap + titleWidth
 
     Txt {

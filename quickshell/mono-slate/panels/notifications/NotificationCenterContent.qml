@@ -24,19 +24,32 @@ Rectangle {
         return order.map(app => ({ app, items: byApp[app] }));
     }
 
-    function focusPanel() { Qt.callLater(() => keys.forceActiveFocus()); }
+    function focusPanel() {
+        Qt.callLater(() => {
+            keys.forceActiveFocus();
+            groupsIn.target = column;
+            groupsIn.play();
+        });
+    }
+
+    Stagger { id: groupsIn }
 
     width: Math.max(340, Config.notifications.width + Theme.space.l * 2)
-    height: Math.min(maxHeight, header.height + Theme.space.l * 3 + body.contentHeight)
+    readonly property real fullHeight: Math.min(maxHeight, header.height + Theme.space.l * 3 + body.contentHeight)
+    // Same drop-reveal as the dashboard.
+    height: fullHeight * (0.55 + 0.45 * progress)
     radius: Theme.radius
     color: Theme.alpha(Theme.color.surface, Math.min(1, Theme.panelOpacity + 0.08))
     border.width: Theme.hairline
     border.color: Theme.color.border
     clip: true
 
-    opacity: progress
-    transform: Translate { y: (root.progress - 1) * 14 }
-    Behavior on height { NumberAnimation { duration: Motion.expand; easing.type: Easing.OutCubic } }
+    opacity: Math.min(1, progress * 1.5)
+    transform: Translate { y: (root.progress - 1) * 10 }
+    Behavior on height {
+        enabled: root.progress >= 1
+        NumberAnimation { duration: Motion.expand; easing.type: Easing.OutCubic }
+    }
 
     Item {
         id: keys

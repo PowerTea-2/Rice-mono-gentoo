@@ -25,6 +25,10 @@ Item {
     implicitHeight: Theme.barHeight - Theme.space.m
 
     activeFocusOnTab: interactive
+
+    // Press feedback: a slight sink while held.
+    scale: pressed ? Motion.pressScale : 1
+    Behavior on scale { NumberAnimation { duration: Motion.press; easing.type: Easing.OutCubic } }
     Keys.onReturnPressed: root.clicked()
     Keys.onSpacePressed: root.clicked()
 

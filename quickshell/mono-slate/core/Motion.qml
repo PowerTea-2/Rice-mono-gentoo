@@ -22,6 +22,10 @@ Singleton {
     readonly property int expand: d(220)
     readonly property int dismiss: d(180)
     readonly property int layout: d(240)
+    // Delay between consecutive items in a staggered entrance.
+    readonly property int stagger: d(28)
+    // Press feedback: scale while held.
+    readonly property real pressScale: enabled ? 0.96 : 1
 
     // Material "emphasized" style curves without overshoot.
     // Entrances decelerate, exits accelerate, state changes are standard.

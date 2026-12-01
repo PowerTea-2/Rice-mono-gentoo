@@ -16,6 +16,7 @@ Item {
     signal closeRequested()
 
     function reset() {
+        Qt.callLater(() => { cascade.target = tiles; cascade.play(); });
         current = 0;
         armed = "";
         Qt.callLater(() => keys.forceActiveFocus());
@@ -38,8 +39,10 @@ Item {
 
     implicitWidth: tiles.width
     implicitHeight: column.height
-    opacity: progress
-    scale: 0.98 + 0.02 * progress
+    opacity: Math.min(1, progress * 1.4)
+    scale: 0.96 + 0.04 * progress
+
+    Stagger { id: cascade; rise: 18 }
 
     Timer { id: disarm; interval: 3000; onTriggered: root.armed = "" }
 

@@ -31,7 +31,25 @@ Rectangle {
         { id: "about", label: "About" },
     ]
 
-    function focusPanel() { Qt.callLater(() => keys.forceActiveFocus()); }
+    function focusPanel() {
+        Qt.callLater(() => {
+            keys.forceActiveFocus();
+            playRows();
+        });
+    }
+
+    // Cascade the rows of the visible page.
+    function playRows() {
+        for (let i = 0; i < pages.children.length; i++) {
+            if (pages.children[i].visible) {
+                rows.target = pages.children[i];
+                rows.play();
+                return;
+            }
+        }
+    }
+
+    Stagger { id: rows; rise: 8 }
 
     function move(delta) {
         const i = categories.findIndex(c => c.id === category);
@@ -45,8 +63,8 @@ Rectangle {
     border.width: Theme.hairline
     border.color: Theme.color.border
     clip: true
-    opacity: progress
-    scale: 0.98 + 0.02 * progress
+    opacity: Math.min(1, progress * 1.4)
+    scale: 0.96 + 0.04 * progress
 
     Item {
         id: keys
@@ -141,7 +159,10 @@ Rectangle {
 
         Connections {
             target: root
-            function onCategoryChanged() { page.contentY = 0; }
+            function onCategoryChanged() {
+                page.contentY = 0;
+                Qt.callLater(root.playRows);
+            }
         }
 
         Item {

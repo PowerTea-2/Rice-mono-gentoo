@@ -18,6 +18,24 @@ Item {
 
     implicitHeight: 44
 
+    // Staggered entrance (set by the list when the launcher just opened).
+    property int enterDelay: -1
+    transform: Translate { id: shift }
+    Component.onCompleted: {
+        if (enterDelay < 0 || !Motion.enabled) return;
+        opacity = 0;
+        shift.y = 8;
+        enterAnim.start();
+    }
+    SequentialAnimation {
+        id: enterAnim
+        PauseAnimation { duration: Math.max(0, root.enterDelay) }
+        ParallelAnimation {
+            NumberAnimation { target: root; property: "opacity"; to: 1; duration: Motion.small; easing.type: Easing.OutCubic }
+            NumberAnimation { target: shift; property: "y"; to: 0; duration: Motion.small; easing.type: Easing.OutCubic }
+        }
+    }
+
     // Leading visual: app icon, or a dot-matrix glyph for calc/command rows.
     Item {
         id: lead

@@ -29,13 +29,34 @@ Rectangle {
     }
 
     // Deferred: the window must be mapped before it can take focus.
-    function focusPanel() { Qt.callLater(() => keys.forceActiveFocus()); }
+    // Called by the host on open: take focus, then cascade the cards in.
+    function focusPanel() {
+        Qt.callLater(() => {
+            keys.forceActiveFocus();
+            playCards();
+        });
+    }
 
-    onCurrentSectionChanged: body.contentY = 0
+    function playCards() {
+        const col = currentSection && currentSection.children.length > 0 ? currentSection.children[0] : null;
+        if (!col) return;
+        cards.target = col;
+        cards.play();
+    }
+
+    Stagger { id: cards }
+
+    onCurrentSectionChanged: {
+        body.contentY = 0;
+        if (progress > 0) Qt.callLater(playCards);
+    }
 
     width: Math.max(380, Config.dashboard.width)
     // header.y + header + tabs + body margins (top and bottom) + content.
-    height: Math.min(maxHeight, header.y + header.height + tabs.height + Theme.space.l * 2 + body.contentHeight)
+    readonly property real fullHeight: Math.min(maxHeight, header.y + header.height + tabs.height + Theme.space.l * 2 + body.contentHeight)
+    // Drops open from the bar: the clipped panel grows from ~half height as
+    // it fades in, so content is revealed top-down rather than popping.
+    height: fullHeight * (0.55 + 0.45 * progress)
     radius: Theme.radius
     color: Theme.alpha(Theme.color.surface, Math.min(1, Theme.panelOpacity + 0.08))
     border.width: Theme.hairline
@@ -43,9 +64,13 @@ Rectangle {
     clip: true
 
     // Entrance: fade + drop from the bar. Height changes between sections ease.
-    opacity: progress
-    transform: Translate { y: (root.progress - 1) * 14 }
-    Behavior on height { NumberAnimation { duration: Motion.expand; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.curveStandard } }
+    opacity: Math.min(1, progress * 1.5)
+    transform: Translate { y: (root.progress - 1) * 10 }
+    // Section changes ease the height; the open/close reveal drives it directly.
+    Behavior on height {
+        enabled: root.progress >= 1
+        NumberAnimation { duration: Motion.expand; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.curveStandard }
+    }
 
     // Keyboard: Esc closes, ←/→ or Ctrl+Tab switch sections, 1–7 jump.
     // Focused controls (sliders) get arrow keys first.
@@ -216,9 +241,13 @@ Rectangle {
         readonly property bool shown: ShellState.dashboardSection === name
         width: parent ? parent.width : 0
         implicitHeight: childrenRect.height
+        // Slides in the direction of travel: moving right, the old section
+        // exits left and the new one enters from the right (and vice versa).
+        readonly property int myIndex: ShellState.dashboardSections.indexOf(name)
+        readonly property int curIndex: ShellState.dashboardSections.indexOf(ShellState.dashboardSection)
         opacity: shown ? 1 : 0
         visible: opacity > 0
-        x: shown ? 0 : 8
+        x: shown ? 0 : (myIndex < curIndex ? -28 : 28)
         Behavior on opacity { NumberAnimation { duration: Motion.small; easing.type: Easing.OutCubic } }
         Behavior on x { NumberAnimation { duration: Motion.small; easing.type: Easing.OutCubic } }
     }

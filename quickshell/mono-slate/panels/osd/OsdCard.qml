@@ -18,6 +18,7 @@ Rectangle {
     border.color: Theme.color.border
     opacity: card.progress
     transform: Translate { y: (1 - card.progress) * 10 }
+    scale: 0.94 + 0.06 * card.progress
 
     // ── Volume / microphone ────────────────────────────────────────────
     Item {
@@ -44,6 +45,8 @@ Rectangle {
             height: 10
             alertAt: 2              // never accent for loudness
             value: parent.muted ? 0 : parent.level
+            // Glide between levels instead of jumping a step per key press.
+            Behavior on value { NumberAnimation { duration: Motion.small; easing.type: Easing.OutCubic } }
         }
 
         Txt {
