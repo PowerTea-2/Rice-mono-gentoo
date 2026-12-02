@@ -278,8 +278,8 @@ password.fetch = ["command", "pass", "caldav"]
 vdirsyncer discover && vdirsyncer sync
 ```
 
-Sync periodically from Hyprland, e.g. `hl.exec_once("sh -c 'while sleep 900; do vdirsyncer sync; done'")`,
-or a cron job. No server? khal alone works: point its `[calendars]` at
+Sync periodically, e.g. inside the `hl.on("hyprland.start", function() … end)` block of
+`autostart.lua`: `hl.exec_cmd("sh -c 'while :; do vdirsyncer sync; sleep 900; done'")`, or a cron job. No server? khal alone works: point its `[calendars]` at
 `~/.local/share/calendars/*` (`type = "discover"`) and add events with
 `khal new 2026-12-24 19:00 Dinner`.
 
