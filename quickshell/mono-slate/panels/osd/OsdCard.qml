@@ -7,7 +7,7 @@ import qs.services
 Rectangle {
     id: card
 
-    property string kind: "volume"      // "volume" | "mic" | "media"
+    property string kind: "volume"      // "volume" | "mic" | "media" | "caps"
     property real progress: 1
 
     width: 300
@@ -59,6 +59,27 @@ Rectangle {
             color: parent.muted ? Theme.color.accent : Theme.color.text
             font.pixelSize: parent.muted ? Theme.size.small : Theme.size.title + 4
             font.weight: Font.Bold
+        }
+    }
+
+    // ── Caps Lock ──────────────────────────────────────────────────────────
+    Row {
+        anchors.centerIn: parent
+        spacing: Theme.space.l
+        visible: card.kind === "caps"
+
+        Glyph {
+            anchors.verticalCenter: parent.verticalCenter
+            text: Icons.capsLock
+            color: Keyboard.capsLock ? Theme.color.warning : Theme.color.textMuted
+            font.pixelSize: Theme.size.title + 4
+        }
+        Txt {
+            anchors.verticalCenter: parent.verticalCenter
+            text: Keyboard.capsLock ? "CAPS LOCK ON" : "CAPS LOCK OFF"
+            color: Keyboard.capsLock ? Theme.color.text : Theme.color.textSecondary
+            font.pixelSize: Theme.size.small
+            font.letterSpacing: 1.6
         }
     }
 

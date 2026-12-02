@@ -11,6 +11,39 @@ Row {
 
     spacing: 0
 
+    // ── Recording (while recording-toggle runs; click stops it) ────────────
+    Chip {
+        visible: Recording.active
+        highlighted: true
+        onClicked: Recording.toggle()
+
+        Rectangle {
+            id: recDot
+            anchors.verticalCenter: parent.verticalCenter
+            width: 8; height: 8; radius: 4
+            color: Theme.color.accent
+            SequentialAnimation on opacity {
+                running: Recording.active && Motion.enabled
+                loops: Animation.Infinite
+                NumberAnimation { to: 0.25; duration: 700; easing.type: Easing.InOutSine }
+                NumberAnimation { to: 1; duration: 700; easing.type: Easing.InOutSine }
+            }
+        }
+        Txt {
+            text: Recording.format(Recording.elapsed)
+            font.pixelSize: Theme.size.small
+            color: Theme.color.text
+        }
+    }
+
+    // ── Caps Lock ──────────────────────────────────────────────────────────
+    Chip {
+        visible: Keyboard.capsLock
+        interactive: false
+        Glyph { text: Icons.capsLock; color: Theme.color.warning }
+        Txt { text: "CAPS"; font.pixelSize: Theme.size.tiny; font.letterSpacing: 1.2; color: Theme.color.warning }
+    }
+
     // ── Caffeine ───────────────────────────────────────────────────────────
     Chip {
         visible: Caffeine.available

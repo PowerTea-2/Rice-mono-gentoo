@@ -58,6 +58,11 @@ PanelWindow {
     }
 
     Connections {
+        target: Keyboard
+        function onCapsLockChanged() { win.show("caps"); }
+    }
+
+    Connections {
         target: Media.player
         ignoreUnknownSignals: true
         function onTrackTitleChanged() { if (Media.player && Media.player.trackTitle !== "") win.show("media"); }

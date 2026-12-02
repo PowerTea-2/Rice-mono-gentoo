@@ -35,7 +35,19 @@ Window {
                                     lastIpcObject: { class: "com.mitchellh.ghostty" } };
         SystemStats.gpuDevice = Qt.resolvedUrl("fakegpu").toString().replace("file://", "");
         Caffeine.active = true;
+        Keyboard.states = { "/sys/x::capslock/brightness": true };
         bar.monitor = mon;
+    }
+
+    // After the services' own file reads (which would reset these).
+    Timer {
+        interval: 300
+        running: true
+        onTriggered: {
+            Recording.commPath = Qt.resolvedUrl("fakeproc/comm").toString().replace("file://", "");
+            Recording.startedAt = Date.now() - 83000;
+            Recording.active = true;
+        }
     }
 
     BarContent {
