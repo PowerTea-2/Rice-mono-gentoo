@@ -28,6 +28,7 @@ Singleton {
     property alias telemetry: adapter.telemetry
     property alias launcher: adapter.launcher
     property alias dashboard: adapter.dashboard
+    property alias calendar: adapter.calendar
     property alias display: adapter.display
     property alias notifications: adapter.notifications
     property alias osd: adapter.osd
@@ -124,6 +125,14 @@ Singleton {
             property JsonObject dashboard: JsonObject {
                 property int width: 460
                 property int weekStart: 1          // 0 Sunday, 1 Monday
+            }
+
+            property JsonObject calendar: JsonObject {
+                property bool holidays: true       // Croatian public holidays
+                property bool observances: true    // Christmas Eve, Mother's Day, …
+                property bool events: true         // your .ics calendars
+                // vdirsyncer/khal storage: one subfolder per calendar.
+                property string path: "~/.local/share/calendars"
             }
 
             property JsonObject desktopClock: JsonObject {

@@ -357,6 +357,32 @@ Rectangle {
                     current: Config.dashboard.weekStart
                     onChose: v => Config.dashboard.weekStart = v
                 }
+                SettingRow {
+                    kind: "switch"; label: "Public holidays"
+                    description: "Croatian public holidays in the calendar (red dot)."
+                    checked: Config.calendar.holidays
+                    onToggled: Config.calendar.holidays = !Config.calendar.holidays
+                }
+                SettingRow {
+                    kind: "switch"; label: "Observances"
+                    description: "Christmas Eve, Mother's Day, St. Nicholas, Halloween and similar."
+                    checked: Config.calendar.observances
+                    onToggled: Config.calendar.observances = !Config.calendar.observances
+                }
+                SettingRow {
+                    kind: "switch"; label: "Calendar events"
+                    description: Events.folderFound ? Events.events.length + " events read from the folder below."
+                                                     : "No folder yet. Set up vdirsyncer or khal (see README)."
+                    checked: Config.calendar.events
+                    onToggled: Config.calendar.events = !Config.calendar.events
+                }
+                SettingRow {
+                    kind: "text"; label: "Calendar folder"
+                    description: "vdirsyncer/khal storage path, one subfolder per calendar."
+                    text: Config.calendar.path
+                    placeholder: "~/.local/share/calendars"
+                    onCommitted: t => { if (t.trim()) { Config.calendar.path = t.trim(); Events.lastRead = 0; Events.refresh(); } }
+                }
             }
 
             // ── Notifications ──────────────────────────────────────────────

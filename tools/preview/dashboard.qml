@@ -38,6 +38,14 @@ Window {
         SystemInfo.kernel = "7.3.5-p1-gentoo-dist-bin";
         SystemStats.gpuDevice = Qt.resolvedUrl("fakegpu").toString().replace("file://", "");
         Caffeine.active = true;
+        // Calendar: two vdir calendars around the mock clock date (30 Nov 2026).
+        const d = n => { const t = new Date(2026, 10, 30); t.setDate(t.getDate() + n); return Qt.formatDate(t, "yyyyMMdd"); };
+        Events.ingest(["X-MONO-FILE:" + Events.folder + "/personal/a.ics",
+            "BEGIN:VEVENT", "UID:a", "SUMMARY:Standup", "DTSTART:" + d(0) + "T093000", "DURATION:PT15M",
+            "RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR", "END:VEVENT",
+            "BEGIN:VEVENT", "UID:b", "SUMMARY:Dentist", "LOCATION:Ilica 12", "DTSTART:" + d(0) + "T161500", "DTEND:" + d(0) + "T170000", "END:VEVENT",
+            "X-MONO-FILE:" + Events.folder + "/family/b.ics",
+            "BEGIN:VEVENT", "UID:c", "SUMMARY:Ski trip", "DTSTART;VALUE=DATE:" + d(9), "DTEND;VALUE=DATE:" + d(13), "END:VEVENT"].join("\n"));
         Config.display.nightLight = false;
         // Synthetic history so graphs have shape.
         const wave = (n, base, amp, f) => Array.from({ length: n }, (_, i) => Math.max(0, base + amp * Math.sin(i / f) + amp * 0.4 * Math.sin(i / 2.3)));

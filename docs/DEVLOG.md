@@ -1,5 +1,15 @@
 # Development log
 
+## 2026-12-02: Hyprland polish, clipboard, recording/Caps Lock, calendar events
+
+- `dotfiles/hypr/mono_slate/polish.lua` (opt-in via `tools/hypr/apply-polish.sh`, `--check`/`--revert`): graphite gradient border with a looping `borderangle`, named beziers plus a spring, per-leaf animations, `no_anim` layer rule for `mono-slate-*`, and binds only on free combos. Syntax was taken from the Hyprland 0.57.2 source; `tools/hypr/validate-lua.py` runs the module against a stub `hl` that enforces those rules (colour format, speed range, styles per leaf, curve kinds).
+- Clipboard: `services/Clipboard.qml` over `cliphist`. Launcher clipboard mode with image thumbnails (decoded once into the cache, pruned after 7 days), copy and delete. `bin/mono-slate-clipboard` falls back to the old wofi picker. `tools/hypr/clipboard-keybind.sh` rebinds Super + V.
+- Recording: `services/Recording.qml` watches the PID file the existing Caps Lock recording script writes and confirms the process is really wf-recorder. Bar chip with a pulsing dot and elapsed time; click stops via the same script.
+- Caps Lock: `services/Keyboard.qml` reads the keyboard LEDs in sysfs (400 ms; sysfs can't be watched). CAPS chip and an OSD card.
+- Calendar events: `services/holidays.js` (Croatian public holidays and observances, Easter by the Meeus algorithm), `services/ical.js` (VEVENT and RRULE reader), `services/Events.qml` (reads the vdirsyncer/khal folder when the dashboard opens). The calendar card has per-kind dots, day selection, an agenda and a "next" line. The parser was tested under node with weekly BYDAY+UNTIL, EXDATE, a moved instance, yearly birthdays, `BYDAY=-1FR;COUNT`, multi-day spans and VALARM nesting.
+- `check.sh` 34/34.
+
+
 ## 2026-12-01: Avatar, calendar, desktop clock
 
 - `services/User.qml`: login, display name (GECOS from `/etc/passwd`), time-of-day greeting. Avatar from `~/.face`, probed for existence first: the check caught that a missing `~/.face` makes the image loader warn on every dashboard open. Re-probed whenever the dashboard opens.

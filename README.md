@@ -200,6 +200,8 @@ This follows the Quickshell log.
 | Network | Dashboard: Network |
 | Workspace dot | Click to focus. Scroll to cycle through existing workspaces. |
 | Tray icon | Left: activate. Right: menu. Middle: secondary. Scroll: forwarded to the app. |
+| Red dot + timer | Shown while recording (Caps Lock script). Click stops it. |
+| CAPS | Shown while Caps Lock is on; toggling it also shows an OSD |
 | Coffee | Caffeine toggle (existing elogind script) |
 | Volume | Click: Dashboard (Audio). Middle-click: pavucontrol. Right-click: mute. Scroll: ±5 %. |
 | Bell | Notification center (SwayNC until switched). Right-click: Do Not Disturb. Shows unread count. |
@@ -219,6 +221,94 @@ Super + E change below.
 Keys: ↑/↓, Tab/Shift+Tab, Ctrl+N/P, Ctrl+J/K, PgUp/PgDn, Enter, Esc. Click outside to close.
 Apps with `Terminal=true` open in `launcher.terminal` (default `ghostty -e`).
 Usage history: `~/.local/state/mono-slate/launcher.json`.
+
+### Clipboard history (Super + V)
+
+The launcher in clipboard mode lists `cliphist` history: text, links and images (with
+thumbnails). Type to filter, Enter copies the entry back, Shift+Delete removes it.
+`qs -c mono-slate ipc call launcher clipboard`. To point Super + V at it (the wofi picker stays
+as the fallback when the shell isn't running; backup `keybinds.lua.bak-clipboard`):
+
+```bash
+~/src/rice-mono-gentoo/tools/hypr/clipboard-keybind.sh
+```
+
+## Calendar
+
+The Overview calendar marks days with dots: **red** for Croatian public holidays, **white** for
+your events, **grey** for observances (Christmas Eve, Mother's Day, St. Nicholas, Halloween, …).
+Easter, Easter Monday and Corpus Christi are computed per year. Click a day for its agenda;
+an empty day shows the next thing coming up. Toggles and the folder are under
+Settings → Dashboard.
+
+Your own events come from a local folder of `.ics` files, one subfolder per calendar, the layout
+vdirsyncer syncs and khal edits. The shell only reads it (when the dashboard opens, at most every
+30 s). Setup:
+
+```bash
+sudo emerge --ask app-misc/khal dev-python/vdirsyncer
+```
+
+`~/.config/vdirsyncer/config` (Google, Nextcloud, iCloud, Fastmail … all speak CalDAV;
+see the vdirsyncer docs for Google's OAuth variant):
+
+```ini
+[general]
+status_path = "~/.local/share/vdirsyncer/status/"
+
+[pair calendars]
+a = "calendars_local"
+b = "calendars_remote"
+collections = ["from a", "from b"]
+metadata = ["displayname"]
+
+[storage calendars_local]
+type = "filesystem"
+path = "~/.local/share/calendars/"
+fileext = ".ics"
+
+[storage calendars_remote]
+type = "caldav"
+url = "https://caldav.example.com/"
+username = "you"
+password.fetch = ["command", "pass", "caldav"]
+```
+
+```bash
+vdirsyncer discover && vdirsyncer sync
+```
+
+Sync periodically from Hyprland, e.g. `hl.exec_once("sh -c 'while sleep 900; do vdirsyncer sync; done'")`,
+or a cron job. No server? khal alone works: point its `[calendars]` at
+`~/.local/share/calendars/*` (`type = "discover"`) and add events with
+`khal new 2026-12-24 19:00 Dinner`.
+
+Supported: all-day and timed events, multi-day spans, DAILY/WEEKLY/MONTHLY/YEARLY repeats
+(INTERVAL, COUNT, UNTIL, BYDAY incl. "last Friday", BYMONTHDAY, BYMONTH), exceptions and moved
+instances. Times with a time zone are shown as local wall time.
+
+## Hyprland polish (opt-in)
+
+`dotfiles/hypr/mono_slate/polish.lua` loads last and only overrides looks and adds unused binds:
+
+- Borders: active windows get an animated graphite gradient (white → grey → near-black → back,
+  slowly rotating); inactive ones a dark static gradient. 2 px, 6 px rounding.
+- Motion: spring window open/move, quick exit curve, sliding workspaces, vertical special
+  workspace, fades for everything else. Shell surfaces (`mono-slate-*`) skip Hyprland's layer
+  animation since they animate themselves.
+- New binds (all were free): Super+Space dashboard, Super+I settings, Super+Shift+WASD move
+  window, Super+Ctrl+WASD resize (hold to repeat), Super+LMB drag, Super+RMB resize, Super+J
+  toggle split, Super+C center.
+
+```bash
+~/src/rice-mono-gentoo/tools/hypr/apply-polish.sh --check
+```
+
+```bash
+~/src/rice-mono-gentoo/tools/hypr/apply-polish.sh
+```
+
+`--revert` removes it. Check with `hyprctl configerrors`.
 
 ## Dashboard
 
