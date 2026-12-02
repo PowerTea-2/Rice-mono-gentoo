@@ -34,6 +34,7 @@ LINKS=(
     "$REPO/bin/mono-slate-media|$HOME/.local/bin/mono-slate-media"
     "$REPO/bin/mono-slate-session|$HOME/.local/bin/mono-slate-session"
     "$REPO/bin/mono-slate-lockinfo|$HOME/.local/bin/mono-slate-lockinfo"
+    "$REPO/bin/mono-slate-clipboard|$HOME/.local/bin/mono-slate-clipboard"
 )
 
 say() { printf '%s\n' "$*"; }

@@ -37,6 +37,7 @@ run bar bar.qml
 run launcher launcher.qml
 run launcher-search launcher.qml te
 run launcher-calc launcher.qml '2^10*3'
+run launcher-clipboard clipboard.qml
 run notifications notifications.qml
 run osd osd.qml
 run mascot mascot.qml

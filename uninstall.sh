@@ -10,7 +10,7 @@ if [[ -x "$REPO/bin/mono-slate-shell" ]] && command -v qs >/dev/null 2>&1; then
     "$REPO/bin/mono-slate-shell" use-waybar || true
 fi
 
-for dst in "$CONFIG_HOME/quickshell/mono-slate" "$HOME/.local/bin/mono-slate-shell" "$HOME/.local/bin/mono-slate-launcher" "$HOME/.local/bin/mono-slate-notify" "$HOME/.local/bin/mono-slate-media" "$HOME/.local/bin/mono-slate-session" "$HOME/.local/bin/mono-slate-lockinfo"; do
+for dst in "$CONFIG_HOME/quickshell/mono-slate" "$HOME/.local/bin/mono-slate-shell" "$HOME/.local/bin/mono-slate-launcher" "$HOME/.local/bin/mono-slate-notify" "$HOME/.local/bin/mono-slate-media" "$HOME/.local/bin/mono-slate-session" "$HOME/.local/bin/mono-slate-lockinfo" "$HOME/.local/bin/mono-slate-clipboard"; do
     if [[ -L "$dst" && "$(readlink -f -- "$dst")" == "$REPO"/* ]]; then
         rm -- "$dst"
         echo "removed  $dst"

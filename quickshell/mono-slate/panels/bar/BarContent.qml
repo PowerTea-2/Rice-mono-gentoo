@@ -40,7 +40,7 @@ Item {
         Chip {
             anchors.verticalCenter: parent.verticalCenter
             highlighted: ShellState.overlay === "launcher"
-            onClicked: ShellState.toggleOverlay("launcher")
+            onClicked: ShellState.openLauncher("apps")
 
             // 3×3 dot-matrix glyph drawn natively, crisp at any scale.
             Grid {

@@ -12,17 +12,19 @@ Rectangle {
     property real progress: 1
     property string query: ""
     property alias text: input.text
-    readonly property var results: Apps.search(query)
+    readonly property bool clipMode: ShellState.launcherMode === "clipboard"
+    readonly property var results: clipMode ? Clipboard.search(query) : Apps.search(query)
     readonly property int rowHeight: 44
     readonly property string actionLabel: {
         const r = results[list.currentIndex];
-        return !r ? "OPEN" : r.kind === "calc" ? "COPY" : r.kind === "command" ? "RUN" : "OPEN";
+        return !r ? "OPEN" : r.kind === "calc" || r.kind === "clip" ? "COPY" : r.kind === "command" ? "RUN" : "OPEN";
     }
 
     signal closeRequested()
 
     function reset() {
         openedAt = Date.now();
+        if (clipMode) Clipboard.refresh();
         input.text = "";
         list.currentIndex = 0;
         list.positionViewAtBeginning();
@@ -30,7 +32,26 @@ Rectangle {
     }
 
     function activateCurrent() {
-        if (Apps.activate(results[list.currentIndex])) root.closeRequested();
+        const row = results[list.currentIndex];
+        if (!row) return;
+        if (row.kind === "clip") {
+            Clipboard.copy(row);
+            root.closeRequested();
+        } else if (Apps.activate(row)) {
+            root.closeRequested();
+        }
+    }
+
+    // Switching mode while open (e.g. Super+V over the app launcher).
+    onClipModeChanged: {
+        input.text = "";
+        list.currentIndex = 0;
+        if (clipMode) Clipboard.refresh();
+    }
+
+    function deleteCurrent() {
+        const row = results[list.currentIndex];
+        if (row && row.kind === "clip") Clipboard.remove(row);
     }
 
     function move(delta) {
@@ -104,6 +125,7 @@ Rectangle {
                 const ctrl = event.modifiers & Qt.ControlModifier;
                 switch (event.key) {
                 case Qt.Key_Escape: root.closeRequested(); break;
+                case Qt.Key_Delete: if (event.modifiers & Qt.ShiftModifier) { root.deleteCurrent(); break; } return;
                 case Qt.Key_Return:
                 case Qt.Key_Enter: root.activateCurrent(); break;
                 case Qt.Key_Down: root.move(1); break;
@@ -124,7 +146,7 @@ Rectangle {
             Txt {
                 anchors.fill: parent
                 visible: input.text === ""
-                text: "Search apps  ·  2+2  ·  >command"
+                text: root.clipMode ? "Search clipboard history" : "Search apps  ·  2+2  ·  >command"
                 color: Theme.color.textMuted
                 font.pixelSize: Theme.size.label
             }
@@ -133,7 +155,8 @@ Rectangle {
         Txt {
             id: count
             anchors { right: parent.right; rightMargin: Theme.space.xl; verticalCenter: parent.verticalCenter }
-            text: root.query === "" ? Apps.count + " APPS" : list.count + " / " + Apps.count
+            text: root.clipMode ? (Clipboard.loading ? "LOADING" : list.count + " ITEMS")
+                : root.query === "" ? Apps.count + " APPS" : list.count + " / " + Apps.count
             color: Theme.color.textMuted
             font.pixelSize: Theme.size.tiny
             font.letterSpacing: 1.2
@@ -196,7 +219,8 @@ Rectangle {
         Txt {
             anchors.centerIn: parent
             visible: list.count === 0
-            text: root.query.startsWith(">") ? "TYPE A COMMAND" : "NO MATCHES"
+            text: root.clipMode ? (Clipboard.available ? (root.query === "" ? "CLIPBOARD IS EMPTY" : "NO MATCHES") : "CLIPHIST NOT AVAILABLE")
+                : root.query.startsWith(">") ? "TYPE A COMMAND" : "NO MATCHES"
             color: Theme.color.textMuted
             font.pixelSize: Theme.size.small
             font.letterSpacing: 1.5
@@ -247,8 +271,9 @@ Rectangle {
         Txt {
             anchors { right: parent.right; rightMargin: Theme.space.xl; verticalCenter: parent.verticalCenter }
             readonly property var current: root.results[list.currentIndex] ?? null
-            visible: current !== null && current.kind === "app" && current.entry.runInTerminal
-            text: "IN TERMINAL"
+            visible: root.clipMode ? list.count > 0
+                   : current !== null && current.kind === "app" && current.entry.runInTerminal
+            text: root.clipMode ? "\u21E7DEL  DELETE" : "IN TERMINAL"
             color: Theme.color.textMuted
             font.pixelSize: Theme.size.tiny
             font.letterSpacing: 1.2

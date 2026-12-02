@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Widgets
 import qs.core
 import qs.components
+import qs.services
 
 // One result row: icon · name · detail. Selection is drawn by the list's
 // highlight; this item only tints its text.
@@ -44,6 +45,17 @@ Item {
         width: 24
         height: 24
 
+        // Clipboard image: decoded thumbnail (requested lazily per row).
+        Image {
+            anchors.fill: parent
+            visible: root.modelData.kind === "clip" && root.modelData.image && status === Image.Ready
+            source: root.modelData.kind === "clip" && root.modelData.image ? (Clipboard.thumbs[root.modelData.id] || "") : ""
+            fillMode: Image.PreserveAspectCrop
+            sourceSize: Qt.size(48, 48)
+            asynchronous: true
+            Component.onCompleted: if (root.modelData.kind === "clip" && root.modelData.image) Clipboard.requestThumb(root.modelData)
+        }
+
         IconImage {
             anchors.fill: parent
             visible: root.modelData.kind === "app"
@@ -52,9 +64,17 @@ Item {
             implicitSize: 24
         }
 
+        Glyph {
+            anchors.centerIn: parent
+            visible: root.modelData.kind === "clip" && !(root.modelData.image && Clipboard.thumbs[root.modelData.id])
+            text: root.modelData.image ? Icons.image : root.modelData.link ? Icons.link : Icons.clipboard
+            color: root.selected ? Theme.color.text : Theme.color.textMuted
+            font.pixelSize: Theme.size.title
+        }
+
         Txt {
             anchors.centerIn: parent
-            visible: root.modelData.kind !== "app"
+            visible: root.modelData.kind === "calc" || root.modelData.kind === "command"
             text: root.modelData.kind === "calc" ? "=" : ">"
             font.pixelSize: Theme.size.title
             font.weight: Font.Medium
@@ -72,7 +92,7 @@ Item {
 
         Txt {
             width: parent.width
-            role: root.modelData.kind === "app" ? "sans" : "mono"
+            role: root.modelData.kind === "app" || root.modelData.kind === "clip" ? "sans" : "mono"
             text: root.modelData.name
             font.pixelSize: root.modelData.kind === "calc" ? Theme.size.title : Theme.size.label
             color: root.selected ? Theme.color.text : Theme.color.textSecondary

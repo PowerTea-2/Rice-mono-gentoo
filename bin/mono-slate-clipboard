@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# MONO SLATE — clipboard history entry point (Super + V).
+# Opens the launcher in clipboard mode; falls back to the previous wofi
+# picker when the shell isn't running.
+set -u
+
+if command -v qs >/dev/null 2>&1 &&
+   timeout 2 qs -c mono-slate ipc call launcher clipboard >/dev/null 2>&1; then
+    exit 0
+fi
+
+exec "$HOME/.local/bin/mono-slate/clipboard-picker"

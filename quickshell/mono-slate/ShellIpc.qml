@@ -12,7 +12,9 @@ Scope {
     IpcHandler {
         target: "launcher"
 
-        function toggle(): void { ShellState.toggleOverlay("launcher"); }
+        function toggle(): void { ShellState.openLauncher("apps"); }
+        // Clipboard history (Super+V).
+        function clipboard(): void { ShellState.openLauncher("clipboard"); }
         function open(): void { ShellState.overlay = "launcher"; }
         function close(): void { if (ShellState.overlay === "launcher") ShellState.closeOverlay(); }
     }

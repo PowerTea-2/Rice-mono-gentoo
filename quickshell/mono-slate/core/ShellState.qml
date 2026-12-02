@@ -18,6 +18,15 @@ Singleton {
 
     property string settingsCategory: "appearance"
 
+    // Launcher content: "apps" (default) or "clipboard" (Super+V).
+    property string launcherMode: "apps"
+
+    function openLauncher(mode: string) {
+        if (overlay === "launcher" && launcherMode === mode) { closeOverlay(); return; }
+        launcherMode = mode;
+        overlay = "launcher";
+    }
+
     readonly property bool dashboardOpen: overlay === "dashboard"
     readonly property bool notificationsOpen: overlay === "notifications"
 

@@ -37,6 +37,12 @@ Singleton {
     readonly property string close: g(0xF0156)         // md-close
     readonly property string settings: g(0xF08BB)      // md-cog_outline
     readonly property string calendar: g(0xF0B66)      // md-calendar_blank_outline
+    readonly property string clipboard: g(0xF0A38)     // md-clipboard_text_outline
+    readonly property string image: g(0xF0976)         // md-image_outline
+    readonly property string link: g(0xF0339)          // md-link_variant
+    readonly property string record: g(0xF044A)        // md-record
+    readonly property string capsLock: g(0xF0632)      // md-apple_keyboard_caps
+    readonly property string event: g(0xF09D3)         // md-calendar_star
 
     function volume(level, muted) {
         if (muted || level <= 0) return volumeOff;
