@@ -1,5 +1,32 @@
 # Development log
 
+## 2026-12-03: 1.0 sweep
+
+Rendered and reviewed all 34 views, re-read the services for polling and animation cost, ran shellcheck over every script.
+
+**Fixed**
+- Recording indicator could miss a recording started after login. Quickshell's FileView watches the file *and its folder*, and inotify can't watch a folder that doesn't exist yet, so a missing `~/.local/state/mono-slate` meant no watch. The folder is now created first. Verified against `src/io/fileview.cpp`.
+- Window title crossfaded on every title change (terminals and browsers retitle constantly). It now crossfades only when focus moves to another window.
+- Reverse-DNS window classes are shortened (`com.mitchellh.ghostty` → `GHOSTTY`).
+
+**Optimised**
+- Caffeine: the status script was forked every 10 s for the shell's lifetime. The shell now watches the script's PID file and re-checks only on change, plus a 60 s fallback.
+- Recording dot: the continuous 60 fps pulse is now a 1 Hz REC blink on the seconds tick.
+- No infinite animations remain. Canvases repaint only on data change while visible.
+
+**Polish**
+- The night-light slider is warm only while night light is on, and its colour change is animated.
+- Settings → About shows the version. `ShellState.version` is 1.0.0.
+- Comments in `polish.lua` now cover the cost of the looping border animation and the `"once"` alternative. Also removed an unused local.
+
+**Tooling and docs**
+- `tools/preview/calendar-test.js` holds the iCalendar/holiday unit tests, run by `check.sh`. The check's file loops no longer split paths.
+- Shellcheck reports no warnings for `bin/`, the install scripts or `tools/`.
+- Added `CHANGELOG.md`. Updated the README status and install table, and `FEATURE-GAPS.md`.
+
+Left for after 1.0: a recordings list in the dashboard and a wallpaper picker mode.
+
+
 ## 2026-12-02: Hyprland polish, clipboard, recording/Caps Lock, calendar events
 
 - `dotfiles/hypr/mono_slate/polish.lua` (opt-in via `tools/hypr/apply-polish.sh`, `--check`/`--revert`): graphite gradient border with a looping `borderangle`, named beziers plus a spring, per-leaf animations, `no_anim` layer rule for `mono-slate-*`, and binds only on free combos. Syntax was taken from the Hyprland 0.57.2 source; `tools/hypr/validate-lua.py` runs the module against a stub `hl` that enforces those rules (colour format, speed range, styles per leaf, curve kinds).

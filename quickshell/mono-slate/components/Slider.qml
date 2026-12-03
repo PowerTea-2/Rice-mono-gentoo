@@ -41,6 +41,7 @@ Item {
             height: parent.height
             radius: 1
             color: root.fillColor
+            Behavior on color { ColorAnimation { duration: Motion.small } }
         }
     }
 

@@ -38,9 +38,18 @@ Singleton {
         return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime() : Date.now();
     }
 
+    // The watch needs the folder to exist (inotify can't watch a missing
+    // directory), so create it before pointing the FileView at it.
+    property bool dirReady: false
+    Process {
+        running: true
+        command: ["mkdir", "-p", root.stateDir]
+        onExited: root.dirReady = true
+    }
+
     FileView {
         id: pidFile
-        path: root.stateDir + "/wf-recorder.pid"
+        path: root.dirReady ? root.stateDir + "/wf-recorder.pid" : ""
         watchChanges: true
         printErrors: false
         onFileChanged: reload()

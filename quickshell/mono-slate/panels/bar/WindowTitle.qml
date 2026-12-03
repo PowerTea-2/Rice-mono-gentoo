@@ -12,7 +12,10 @@ Item {
 
     readonly property var toplevel: Hyprland.activeToplevel
     readonly property bool onThisMonitor: toplevel !== null && toplevel.monitor === monitor
-    readonly property string appClass: onThisMonitor && toplevel.lastIpcObject ? (toplevel.lastIpcObject.class ?? "") : ""
+    // Reverse-DNS app ids read better as their last part
+    // (com.mitchellh.ghostty → GHOSTTY, org.gnome.Nautilus → NAUTILUS).
+    readonly property string rawClass: onThisMonitor && toplevel.lastIpcObject ? (toplevel.lastIpcObject.class ?? "") : ""
+    readonly property string appClass: /^[\w-]+(\.[\w-]+)+$/.test(rawClass) ? rawClass.slice(rawClass.lastIndexOf(".") + 1) : rawClass
     readonly property string title: onThisMonitor ? toplevel.title : ""
 
     // Widths are derived from implicit sizes only (no binding through the
@@ -24,8 +27,9 @@ Item {
 
     implicitHeight: Theme.barHeight
 
-    // Crossfade-in when focus moves to another window.
-    onTitleChanged: if (Motion.enabled && title !== "") swap.restart()
+    // Crossfade-in when focus moves to another window (not on every title
+    // update: terminals and browsers retitle constantly).
+    onToplevelChanged: if (Motion.enabled && toplevel !== null) swap.restart()
     SequentialAnimation {
         id: swap
         PropertyAction { target: root; property: "opacity"; value: 0.25 }

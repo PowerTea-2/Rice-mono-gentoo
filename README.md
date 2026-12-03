@@ -5,9 +5,9 @@
 A Quickshell desktop shell for Gentoo + Hyprland: layered charcoal surfaces, dot-matrix
 details, restrained red accent.
 
-**Status:** complete through Phase 7. Bar, launcher, unified dashboard, notifications, OSD,
-session menu, settings, lock screen theme and terminal theme are all built and live-tested, and the
-shell starts at login with an automatic fallback. Full undo: [`docs/ROLLBACK.md`](docs/ROLLBACK.md). Waybar, Wofi, SwayNC, SwayOSD and Wlogout
+**Version 1.0.0** ([changelog](CHANGELOG.md)). Bar, launcher with clipboard history, unified
+dashboard with calendar, notifications, OSD, session menu, settings, lock screen theme, terminal
+theme and an opt-in Hyprland polish module. The shell starts at login with an automatic fallback. Full undo: [`docs/ROLLBACK.md`](docs/ROLLBACK.md). Waybar, Wofi, SwayNC, SwayOSD and Wlogout
 remain in place. See [`docs/PHASE0.md`](docs/PHASE0.md) for the audit, plan and roadmap, and
 [`docs/DEVLOG.md`](docs/DEVLOG.md) for what was built and tested.
 
@@ -46,8 +46,11 @@ git clone https://github.com/PowerTea-2/rice-mono-gentoo ~/src/rice-mono-gentoo
 | `~/.config/quickshell/mono-slate` | `quickshell/mono-slate/` |
 | `~/.local/bin/mono-slate-shell` | `bin/mono-slate-shell` |
 | `~/.local/bin/mono-slate-launcher` | `bin/mono-slate-launcher` |
+| `~/.local/bin/mono-slate-clipboard` | `bin/mono-slate-clipboard` |
+| `~/.local/bin/mono-slate-notify`, `-media`, `-session`, `-lockinfo` | `bin/…` (keybind and hyprlock helpers) |
 
-It does not edit Hyprland config, stop Waybar or install packages.
+`~/.local/bin` isn't on PATH by default; call the scripts by full path or add it to your shell
+profile. `install.sh` does not edit Hyprland config, stop Waybar or install packages.
 
 ## Try it
 

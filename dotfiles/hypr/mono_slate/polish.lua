@@ -6,7 +6,6 @@
 -- example/hyprland.lua.
 -- ============================================================
 
-local home = os.getenv("HOME")
 local qs = "qs -c mono-slate ipc call "
 
 -- ── Borders: animated graphite ──────────────────────────────
@@ -62,7 +61,10 @@ hl.animation({ leaf = "fadeDim",            enabled = true, speed = 2.4, bezier 
 hl.animation({ leaf = "workspaces",         enabled = true, speed = 3.4, bezier = "ms_standard", style = "slide" })
 hl.animation({ leaf = "specialWorkspace",   enabled = true, speed = 3.0, bezier = "ms_enter",    style = "slidevert" })
 hl.animation({ leaf = "border",             enabled = true, speed = 3.0, bezier = "ms_standard" })
--- One full rotation of the gradient every 8 s.
+-- One full rotation of the gradient every 8 s. A looping border makes
+-- Hyprland redraw the focused window's border every frame (a little GPU
+-- time, even when idle). For a sweep only when focus changes, use
+-- style = "once" with speed = 12.
 hl.animation({ leaf = "borderangle",        enabled = true, speed = 80,  bezier = "ms_linear",   style = "loop" })
 hl.animation({ leaf = "layersIn",           enabled = true, speed = 2.4, bezier = "ms_enter",    style = "fade" })
 hl.animation({ leaf = "layersOut",          enabled = true, speed = 1.6, bezier = "ms_exit",     style = "fade" })

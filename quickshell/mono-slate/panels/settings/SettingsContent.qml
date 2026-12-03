@@ -590,6 +590,7 @@ Rectangle {
                     Column {
                         width: parent.width
                         spacing: 2
+                        KeyValue { label: "VERSION"; value: ShellState.version }
                         KeyValue { label: "SETTINGS FILE"; value: Config.path }
                         KeyValue { label: "SHELL DIRECTORY"; value: Quickshell.shellDir }
                         KeyValue { label: "APPS INDEXED"; value: String(Apps.count) }

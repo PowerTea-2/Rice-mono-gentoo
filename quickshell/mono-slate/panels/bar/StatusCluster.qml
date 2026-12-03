@@ -22,12 +22,10 @@ Row {
             anchors.verticalCenter: parent.verticalCenter
             width: 8; height: 8; radius: 4
             color: Theme.color.accent
-            SequentialAnimation on opacity {
-                running: Recording.active && Motion.enabled
-                loops: Animation.Infinite
-                NumberAnimation { to: 0.25; duration: 700; easing.type: Easing.InOutSine }
-                NumberAnimation { to: 1; duration: 700; easing.type: Easing.InOutSine }
-            }
+            // REC blink on the seconds tick: one repaint a second instead
+            // of a continuous animation for the whole recording.
+            opacity: Recording.elapsed % 2 === 0 ? 1 : 0.3
+            Behavior on opacity { NumberAnimation { duration: Motion.small; easing.type: Easing.OutCubic } }
         }
         Txt {
             text: Recording.format(Recording.elapsed)

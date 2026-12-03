@@ -40,7 +40,8 @@ Column {
                 step: 100 / (Display.maxTemperature - Display.minTemperature)
                 // Left = warm. Mapped so the warm end is on the left.
                 value: (Display.temperature - Display.minTemperature) / (Display.maxTemperature - Display.minTemperature)
-                fillColor: Theme.color.warning
+                // Warm only while night light is actually on.
+                fillColor: Display.nightLight ? Theme.color.warning : Theme.color.textSecondary
                 onMoved: v => Display.setTemperature(Display.minTemperature + v * (Display.maxTemperature - Display.minTemperature))
             }
 

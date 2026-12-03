@@ -52,10 +52,19 @@ Singleton {
         onExited: root.refresh()
     }
 
-    // The inhibitor can also be toggled from Waybar during migration, and it
-    // can die externally, so re-sync occasionally. The script is cheap.
+    // The script's PID file changes whenever the inhibitor starts or stops
+    // (from here, Waybar or a terminal): re-check right away. A slow timer
+    // catches a supervisor killed without cleanup.
+    FileView {
+        // Same location the script uses; without XDG_RUNTIME_DIR the timer covers it.
+        path: Quickshell.env("XDG_RUNTIME_DIR") ? Quickshell.env("XDG_RUNTIME_DIR") + "/waybar-caffeine.pid" : ""
+        watchChanges: true
+        printErrors: false
+        onFileChanged: root.refresh()
+    }
+
     Timer {
-        interval: 10000
+        interval: 60000
         running: true
         repeat: true
         triggeredOnStart: true

@@ -2,20 +2,22 @@
 # Development check: lint all shell QML and load every preview offscreen.
 # Fails on QML syntax errors or any runtime QML warning. Needs PySide6 ≥ 6.8.
 set -uo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")" || exit 1
 OUT="${TMPDIR:-/tmp}/mono-slate-check"
 mkdir -p "$OUT"
 fail=0
 
+mapfile -t qmlfiles < <(find ../../quickshell -name '*.qml')
+
 # Name clashes with framework types (see reserved-names.txt).
-for f in $(find ../../quickshell -name '*.qml'); do
+for f in "${qmlfiles[@]}"; do
     n="$(basename "$f" .qml)"
     if grep -qx -- "$n" reserved-names.txt; then
         echo "CLASH   $n ($f) shadows a Quickshell/Qt type"; fail=1
     fi
 done
 
-for f in $(find ../../quickshell -name '*.qml'); do
+for f in "${qmlfiles[@]}"; do
     if pyside6-qmllint "$f" 2>&1 | grep -q '\[syntax\]'; then
         echo "SYNTAX  $f"; fail=1
     fi
@@ -31,6 +33,12 @@ run() {  # name file [QUERY]
         echo "ok      $1"
     fi
 }
+
+if command -v node >/dev/null; then
+    TZ=Europe/Zagreb node calendar-test.js || fail=1
+else
+    echo "skip    calendar tests (node not installed)"
+fi
 
 run state state_check.qml
 run bar bar.qml
