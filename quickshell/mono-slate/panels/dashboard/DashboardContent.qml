@@ -107,47 +107,64 @@ Rectangle {
             font.weight: Font.Bold
         }
 
+        // Day + date fill the space between the clock and the right-hand
+        // block; the month shortens (DECEMBER → DEC) when it wouldn't fit.
         Column {
-            anchors { left: time.right; leftMargin: Theme.space.l; verticalCenter: time.verticalCenter }
+            id: dateCol
+            anchors { left: time.right; leftMargin: Theme.space.l; right: info.left; rightMargin: Theme.space.m; verticalCenter: time.verticalCenter }
             spacing: 2
             Txt {
+                width: parent.width
+                elide: Text.ElideRight
                 text: Qt.formatDateTime(clock.date, "dddd").toUpperCase()
                 color: Theme.color.textSecondary
                 font.pixelSize: Theme.size.tiny
                 font.letterSpacing: 1.4
             }
             Txt {
-                text: Qt.formatDateTime(clock.date, "dd MMMM yyyy").toUpperCase()
+                id: dateLine
+                readonly property string full: Qt.formatDateTime(clock.date, "dd MMMM yyyy").toUpperCase()
+                width: parent.width
+                elide: Text.ElideRight
+                text: fullMetrics.advanceWidth + 0.8 * full.length <= width ? full : Qt.formatDateTime(clock.date, "dd MMM yyyy").toUpperCase()
                 font.pixelSize: Theme.size.small
                 font.letterSpacing: 0.8
+                TextMetrics { id: fullMetrics; font: dateLine.font; text: dateLine.full }
             }
         }
 
-        Chip {
-            id: gear
-            anchors { right: info.left; rightMargin: Theme.space.m; verticalCenter: time.verticalCenter }
-            implicitHeight: 28
-            onClicked: ShellState.overlay = "settings"
-            Glyph { text: Icons.settings; color: Theme.color.textSecondary }
-        }
-
-        Column {
+        Row {
             id: info
             anchors { right: parent.right; verticalCenter: time.verticalCenter }
-            spacing: 2
-            Txt {
-                anchors.right: parent.right
-                text: "UP " + SystemInfo.formatUptime(SystemInfo.uptime).toUpperCase()
-                color: Theme.color.textSecondary
-                font.pixelSize: Theme.size.tiny
-                font.letterSpacing: 1.2
+            spacing: Theme.space.m
+
+            Column {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 2
+                Txt {
+                    anchors.right: parent.right
+                    text: "UP " + SystemInfo.formatUptime(SystemInfo.uptime).toUpperCase()
+                    color: Theme.color.textSecondary
+                    font.pixelSize: Theme.size.tiny
+                    font.letterSpacing: 1.2
+                }
+                Txt {
+                    anchors.right: parent.right
+                    width: Math.min(implicitWidth, 140)
+                    elide: Text.ElideRight
+                    text: SystemInfo.hostname.toUpperCase()
+                    color: Theme.color.textMuted
+                    font.pixelSize: Theme.size.tiny
+                    font.letterSpacing: 1.2
+                }
             }
-            Txt {
-                anchors.right: parent.right
-                text: SystemInfo.hostname.toUpperCase()
-                color: Theme.color.textMuted
-                font.pixelSize: Theme.size.tiny
-                font.letterSpacing: 1.2
+
+            Chip {
+                id: gear
+                anchors.verticalCenter: parent.verticalCenter
+                implicitHeight: 28
+                onClicked: ShellState.overlay = "settings"
+                Glyph { text: Icons.settings; color: Theme.color.textSecondary }
             }
         }
     }

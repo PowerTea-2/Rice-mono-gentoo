@@ -299,6 +299,20 @@ Rectangle {
                     value: Config.bar.workspaceCount; from: 1; to: 20; step: 1
                     onChanged: v => Config.bar.workspaceCount = Math.round(v)
                 }
+                SettingRow {
+                    kind: "text"; label: "Scratchpad workspace"
+                    description: "Special workspace for the bar's terminal chip. Empty hides the chip."
+                    text: Config.bar.scratchpad
+                    placeholder: "mono-slate-terminal"
+                    onCommitted: t => Config.bar.scratchpad = t.trim().replace(/^special:/, "")
+                }
+                SettingRow {
+                    kind: "text"; label: "Scratchpad command"
+                    description: "Runs when the scratchpad isn't open yet. Space-separated."
+                    text: Config.bar.scratchpadCommand.join(" ")
+                    placeholder: "ghostty --class=com.monoslate.scratchpad"
+                    onCommitted: t => { const parts = t.trim().split(/\s+/).filter(x => x); if (parts.length) Config.bar.scratchpadCommand = parts; }
+                }
                 SettingRow { kind: "switch"; label: "Window title"; checked: Config.bar.showWindowTitle; onToggled: Config.bar.showWindowTitle = !checked }
                 SettingRow { kind: "switch"; label: "CPU readout"; checked: Config.bar.showCpu; onToggled: Config.bar.showCpu = !checked }
                 SettingRow { kind: "switch"; label: "RAM readout"; checked: Config.bar.showRam; onToggled: Config.bar.showRam = !checked }

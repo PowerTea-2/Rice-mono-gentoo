@@ -202,7 +202,7 @@ This follows the Quickshell log.
 | Clock | Dashboard: Overview |
 | Network | Dashboard: Network |
 | Workspace dot | Click to focus. Scroll to cycle through existing workspaces. |
-| Console glyph | One per special workspace (e.g. the scratchpad). Bright while shown. Click toggles it. |
+| Console glyph | Scratchpad terminal, always shown: click toggles it, or launches it if it isn't open (`bar.scratchpad`, `bar.scratchpadCommand`). Other special workspaces get a glyph while they exist. Bright while shown. |
 | Tray icon | Left: activate. Right: menu. Middle: secondary. Scroll: forwarded to the app. |
 | Red dot + timer | Shown while recording (Caps Lock script). Click stops it. |
 | CAPS | Shown while Caps Lock is on; toggling it also shows an OSD |

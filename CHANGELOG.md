@@ -11,10 +11,13 @@
   fallback). Super+B, `ipc call launcher wallpapers`.
 - Per-app volume and mute in Dashboard → Audio.
 - Recordings list in Dashboard → Media: open, move to trash, open folder.
-- Special-workspace indicator in the bar (scratchpad), click toggles it.
+- Scratchpad chip in the bar, always shown: toggles the scratchpad or launches it. Other special
+  workspaces get a chip while they exist.
 - Do Not Disturb tile in the Overview.
 
 **Fixed**
+- Dashboard header: the settings gear could overlap the date. Gear moved to the far right; the
+  month shortens when space is tight.
 - Power → Lock now used `loginctl lock-session`, which did nothing without hypridle running. It now
   runs the session lock command.
 

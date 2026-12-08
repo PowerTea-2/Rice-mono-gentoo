@@ -109,6 +109,10 @@ Singleton {
                 property bool showTray: true
                 // Workspace slots always drawn, even if empty.
                 property int workspaceCount: 10
+                // Scratchpad chip, always shown: toggles special:<name>, or runs
+                // the command when that workspace doesn't exist yet. Empty hides it.
+                property string scratchpad: "mono-slate-terminal"
+                property list<string> scratchpadCommand: ["ghostty", "--class=com.monoslate.scratchpad"]
                 property list<string> audioClickCommand: ["pavucontrol"]
                 property list<string> notificationsCommand: ["swaync-client", "-t"]
             }

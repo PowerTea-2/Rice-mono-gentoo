@@ -30,7 +30,16 @@ Item {
     // Special workspaces (scratchpads) that exist, and the one shown on this
     // monitor, tracked from Hyprland's activespecial event
     // ("special:name,MONITOR", or ",MONITOR" when hidden).
-    readonly property var specials: Hyprland.workspaces.values.filter(ws => ws.id < 0 && ws.name.startsWith("special:"))
+    // The configured scratchpad is always listed (null workspace until its
+    // first window opens); any other special workspace appears while it exists.
+    readonly property string scratchName: Config.bar.scratchpad ? "special:" + Config.bar.scratchpad : ""
+    readonly property var specials: {
+        const live = Hyprland.workspaces.values.filter(ws => ws.id < 0 && ws.name.startsWith("special:"));
+        const out = live.map(ws => ({ name: ws.name, ws }));
+        if (scratchName && !live.some(ws => ws.name === scratchName))
+            out.unshift({ name: scratchName, ws: null });
+        return out;
+    }
     property string shownSpecial: ""
     Connections {
         target: Hyprland
@@ -39,6 +48,14 @@ Item {
             const comma = event.data.lastIndexOf(",");
             if (event.data.slice(comma + 1) === root.monitor.name) root.shownSpecial = event.data.slice(0, comma);
         }
+    }
+
+    function openSpecial(entry) {
+        if (entry.ws === null && entry.name === scratchName) {
+            Quickshell.execDetached(Config.bar.scratchpadCommand);
+            return;
+        }
+        toggleSpecial(entry.name);
     }
 
     function toggleSpecial(name: string) {
@@ -129,7 +146,8 @@ Item {
                     anchors.centerIn: parent
                     text: Icons.scratchpad
                     font.pixelSize: Theme.size.small
-                    color: sp.shown ? Theme.color.text : spHover.containsMouse ? Theme.color.textSecondary : Theme.color.textMuted
+                    color: sp.shown || spHover.containsMouse ? Theme.color.text
+                         : sp.modelData.ws ? Theme.color.textSecondary : Theme.color.textMuted
                     Behavior on color { ColorAnimation { duration: Motion.hover } }
                 }
 
@@ -138,7 +156,7 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.toggleSpecial(sp.modelData.name)
+                    onClicked: root.openSpecial(sp.modelData)
                 }
             }
         }
