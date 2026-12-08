@@ -15,6 +15,8 @@ Scope {
         function toggle(): void { ShellState.openLauncher("apps"); }
         // Clipboard history (Super+V).
         function clipboard(): void { ShellState.openLauncher("clipboard"); }
+        // Wallpaper picker.
+        function wallpapers(): void { ShellState.openLauncher("wallpapers"); }
         function open(): void { ShellState.overlay = "launcher"; }
         function close(): void { if (ShellState.overlay === "launcher") ShellState.closeOverlay(); }
     }
@@ -65,6 +67,15 @@ Scope {
     }
 
     IpcHandler {
+        target: "gamemode"
+
+        function toggle(): void { GameMode.toggle(); }
+        function enable(): void { GameMode.set(true); }
+        function disable(): void { GameMode.set(false); }
+        function active(): bool { return GameMode.active; }
+    }
+
+    IpcHandler {
         target: "shell"
 
         function reload(): void { Quickshell.reload(false); }
@@ -85,6 +96,7 @@ Scope {
                 `gpu sample age    ${age(SystemStats.lastGpuSample)}`,
                 `audio             ${Audio.ready ? Audio.nodeName(Audio.sink) : "unavailable"}`,
                 `network           ${NetworkStatus.label}`,
+                `game mode         ${GameMode.active ? "on" : "off"}${GameMode.error ? " (" + GameMode.error + ")" : ""}`,
                 `caffeine          ${Caffeine.available ? (Caffeine.active ? "on" : "off") : "script unavailable"}`,
                 `animations        ${Motion.enabled ? "on x" + Motion.speed : "off"}`,
                 `launcher apps     ${Apps.count}`,

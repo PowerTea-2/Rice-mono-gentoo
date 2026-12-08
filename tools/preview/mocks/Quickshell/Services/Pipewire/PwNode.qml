@@ -4,5 +4,6 @@ QtObject {
     property bool ready: true
     property bool isSink: true
     property bool isStream: false
+    property var properties: ({})
     property QtObject audio: QtObject { property real volume: 0.42; property bool muted: false }
 }

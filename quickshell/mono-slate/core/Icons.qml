@@ -43,6 +43,14 @@ Singleton {
     readonly property string record: g(0xF044A)        // md-record
     readonly property string capsLock: g(0xF0632)      // md-apple_keyboard_caps
     readonly property string event: g(0xF09D3)         // md-calendar_star
+    readonly property string gamepad: g(0xF0EB7)       // md-gamepad_variant_outline
+    readonly property string wallpaper: g(0xF02EF)     // md-image_multiple_outline
+    readonly property string film: g(0xF0FCF)          // md-movie_open_outline
+    readonly property string trash: g(0xF09E7)         // md-delete_outline
+    readonly property string folder: g(0xF0DCF)        // md-folder_open_outline
+    readonly property string action: g(0xF140C)        // md-lightning_bolt_outline
+    readonly property string dashboard: g(0xF0A1D)     // md-view_dashboard_outline
+    readonly property string scratchpad: g(0xF018D)    // md-console
 
     function volume(level, muted) {
         if (muted || level <= 0) return volumeOff;

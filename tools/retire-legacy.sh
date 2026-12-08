@@ -86,7 +86,7 @@ fi
 dest="$ARCHIVE_ROOT/$(date +%Y%m%d-%H%M%S)"
 for f in "${items[@]}"; do
     case "$f" in "$HOME"/*) ;; *) echo "skip (outside \$HOME): $f"; continue ;; esac
-    rel="${f#$HOME/}"
+    rel="${f#"$HOME"/}"
     mkdir -p -- "$dest/$(dirname -- "$rel")"
     mv -- "$f" "$dest/$rel"
     echo "retired ${f/#$HOME/\~}"

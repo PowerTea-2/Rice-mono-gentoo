@@ -34,6 +34,69 @@ Column {
         onSelect: n => Audio.setDefaultSource(n)
     }
 
+    // Per-application volume, only while something is playing audio.
+    Card {
+        width: parent.width
+        visible: Audio.streams.length > 0
+        title: "APPLICATIONS"
+        trailing: Audio.streams.length + (Audio.streams.length === 1 ? " STREAM" : " STREAMS")
+
+        Repeater {
+            model: Audio.streams
+
+            Column {
+                id: app
+                required property var modelData
+                readonly property bool bound: modelData.ready && modelData.audio
+                readonly property bool muted: bound && modelData.audio.muted
+                readonly property real volume: bound ? modelData.audio.volume : 0
+                width: parent.width
+                spacing: 2
+
+                Item {
+                    width: parent.width
+                    height: name.implicitHeight
+                    Txt {
+                        id: name
+                        width: parent.width - pct.implicitWidth - Theme.space.m
+                        role: "sans"
+                        text: Audio.streamName(app.modelData) + (Audio.streamDetail(app.modelData) !== "" ? "  ·  " + Audio.streamDetail(app.modelData) : "")
+                        elide: Text.ElideRight
+                        font.pixelSize: Theme.size.body
+                        color: app.muted ? Theme.color.textMuted : Theme.color.text
+                    }
+                    Txt {
+                        id: pct
+                        anchors.right: parent.right
+                        text: app.muted ? "MUTED" : Math.round(app.volume * 100) + "%"
+                        color: Theme.color.textSecondary
+                        font.pixelSize: Theme.size.tiny
+                    }
+                }
+
+                Row {
+                    width: parent.width
+                    spacing: Theme.space.m
+                    Chip {
+                        anchors.verticalCenter: parent.verticalCenter
+                        implicitHeight: 24
+                        highlighted: app.muted
+                        onClicked: Audio.toggleStreamMute(app.modelData)
+                        Glyph { text: Icons.volume(app.volume, app.muted); color: app.muted ? Theme.color.accent : Theme.color.textSecondary }
+                    }
+                    Slider {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - 40 - Theme.space.m
+                        value: app.volume
+                        opacity: app.muted ? 0.45 : 1
+                        interactive: app.bound
+                        onMoved: v => Audio.setStreamVolume(app.modelData, v)
+                    }
+                }
+            }
+        }
+    }
+
     Chip {
         anchors.right: parent.right
         implicitHeight: 28

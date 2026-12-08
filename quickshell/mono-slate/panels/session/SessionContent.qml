@@ -17,7 +17,8 @@ Item {
 
     function reset() {
         Qt.callLater(() => { cascade.target = tiles; cascade.play(); });
-        current = 0;
+        current = Math.max(0, Session.actions.findIndex(a => a.id === ShellState.sessionFocus));
+        ShellState.sessionFocus = "";
         armed = "";
         Qt.callLater(() => keys.forceActiveFocus());
     }

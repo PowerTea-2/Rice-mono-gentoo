@@ -83,6 +83,8 @@ local mod = "SUPER"
 -- Shell surfaces
 hl.bind(mod .. " + SPACE", hl.dsp.exec_cmd(qs .. "dashboard toggle"))
 hl.bind(mod .. " + I",     hl.dsp.exec_cmd(qs .. "settings toggle"))
+hl.bind(mod .. " + B",     hl.dsp.exec_cmd(qs .. "launcher wallpapers"))
+hl.bind(mod .. " + G",     hl.dsp.exec_cmd(qs .. "gamemode toggle"))
 
 -- Move windows: Super + Shift + W/A/S/D
 hl.bind(mod .. " + SHIFT + W", hl.dsp.window.move({ direction = "up" }))

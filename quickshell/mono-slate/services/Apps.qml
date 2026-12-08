@@ -62,6 +62,55 @@ Singleton {
         store.apps = data;
     }
 
+    // ── Shell actions ──────────────────────────────────────────────────────
+    // Matched by name and keywords, listed after apps. Power actions open
+    // the session menu on that tile, so they still need confirming there.
+    readonly property var actions: [
+        { id: "lock",       name: "Lock screen",         keys: "lock hyprlock away",              glyph: Icons.lock },
+        { id: "suspend",    name: "Suspend",             keys: "sleep suspend",                   glyph: Icons.sleep },
+        { id: "logout",     name: "Log out",             keys: "logout exit session quit",        glyph: Icons.logout },
+        { id: "reboot",     name: "Restart",             keys: "reboot restart",                  glyph: Icons.restart },
+        { id: "shutdown",   name: "Shut down",           keys: "shutdown poweroff power off",     glyph: Icons.power },
+        { id: "caffeine",   name: "Caffeine",            keys: "caffeine awake inhibit idle",     glyph: Icons.coffee },
+        { id: "nightlight", name: "Night light",         keys: "night light warm hyprsunset",     glyph: Icons.nightLight },
+        { id: "gamemode",   name: "Game mode",           keys: "game mode gaming performance",    glyph: Icons.gamepad },
+        { id: "dnd",        name: "Do not disturb",      keys: "dnd do not disturb quiet",        glyph: Icons.bellOff },
+        { id: "wallpaper",  name: "Wallpaper",           keys: "wallpaper background awww",       glyph: Icons.wallpaper },
+        { id: "clipboard",  name: "Clipboard history",   keys: "clipboard cliphist paste copy",   glyph: Icons.clipboard },
+        { id: "dashboard",  name: "Dashboard",           keys: "dashboard overview system stats", glyph: Icons.dashboard },
+        { id: "settings",   name: "Shell settings",      keys: "settings preferences mono slate", glyph: Icons.settings },
+    ]
+
+    function actionDetail(id: string): string {
+        switch (id) {
+        case "caffeine": return Caffeine.active ? "On · turn off" : "Off · keep awake";
+        case "nightlight": return Display.nightLight ? "On · turn off" : "Off · turn on";
+        case "gamemode": return GameMode.active ? "On · restore effects" : "Off · drop animations and blur";
+        case "dnd": return Notifications.dnd ? "On · turn off" : "Off · silence popups";
+        case "logout": case "reboot": case "shutdown": return "Confirm in the session menu";
+        case "wallpaper": return "Pick from your wallpaper folder";
+        default: return "Action";
+        }
+    }
+
+    // Returns true when the launcher should close. Opening another overlay
+    // or switching launcher mode replaces the launcher by itself.
+    function runAction(id: string): bool {
+        switch (id) {
+        case "lock": case "suspend": Qt.callLater(() => Session.run(id)); return true;
+        case "logout": case "reboot": case "shutdown": ShellState.openSession(id); return false;
+        case "caffeine": Caffeine.toggle(); return true;
+        case "nightlight": Display.setNightLight(!Display.nightLight); return true;
+        case "gamemode": GameMode.toggle(); return true;
+        case "dnd": Notifications.toggleDnd(); return true;
+        case "wallpaper": ShellState.openLauncher("wallpapers"); return false;
+        case "clipboard": ShellState.openLauncher("clipboard"); return false;
+        case "dashboard": ShellState.showDashboard("overview"); return false;
+        case "settings": ShellState.overlay = "settings"; return false;
+        }
+        return false;
+    }
+
     // ── Rows ───────────────────────────────────────────────────────────────
     function appRow(item, recent) {
         const e = item.entry;
@@ -118,6 +167,18 @@ Singleton {
         }
         scored.sort((a, b) => b.s - a.s || a.it.name.localeCompare(b.it.name));
         for (const x of scored.slice(0, limit)) rows.push(appRow(x.it, false));
+
+        // Actions after apps, best match first (a 2-letter query is too
+        // vague to offer "Shut down" for).
+        if (q.length >= 2) {
+            const acts = actions
+                .map(a => ({ a, s: Math.max(Fuzzy.score(q, a.name.toLowerCase()), Fuzzy.score(q, a.keys, true) * 0.8) }))
+                .filter(x => x.s > 0)
+                .sort((x, y) => y.s - x.s)
+                .slice(0, 4);
+            for (const x of acts)
+                rows.push({ kind: "action", id: x.a.id, name: x.a.name, detail: actionDetail(x.a.id), glyph: x.a.glyph });
+        }
         return rows;
     }
 
@@ -147,6 +208,7 @@ Singleton {
             Quickshell.execDetached(["sh", "-c", row.command]);
             return true;
         }
+        if (row.kind === "action") return runAction(row.id);
         return false;
     }
 

@@ -29,6 +29,9 @@ Singleton {
     property alias launcher: adapter.launcher
     property alias dashboard: adapter.dashboard
     property alias calendar: adapter.calendar
+    property alias gameMode: adapter.gameMode
+    property alias wallpaper: adapter.wallpaper
+    property alias recording: adapter.recording
     property alias display: adapter.display
     property alias notifications: adapter.notifications
     property alias osd: adapter.osd
@@ -125,6 +128,23 @@ Singleton {
             property JsonObject dashboard: JsonObject {
                 property int width: 460
                 property int weekStart: 1          // 0 Sunday, 1 Monday
+            }
+
+            property JsonObject recording: JsonObject {
+                // Where recording-toggle saves (its OUT folder).
+                property string folder: "~/Videos/Recordings"
+                property int listCount: 5
+            }
+
+            property JsonObject wallpaper: JsonObject {
+                // Empty: use waypaper's folder.
+                property string folder: ""
+            }
+
+            property JsonObject gameMode: JsonObject {
+                property bool enabled: false
+                property bool noGaps: true                // also drop gaps
+                property bool silenceNotifications: true  // only critical popups
             }
 
             property JsonObject calendar: JsonObject {

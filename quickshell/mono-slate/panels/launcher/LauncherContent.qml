@@ -13,11 +13,16 @@ Rectangle {
     property string query: ""
     property alias text: input.text
     readonly property bool clipMode: ShellState.launcherMode === "clipboard"
-    readonly property var results: clipMode ? Clipboard.search(query) : Apps.search(query)
+    readonly property bool wallMode: ShellState.launcherMode === "wallpapers"
+    readonly property var results: clipMode ? Clipboard.search(query)
+                                  : wallMode ? Wallpapers.search(query) : Apps.search(query)
     readonly property int rowHeight: 44
+    // The active result view: thumbnail grid for wallpapers, list otherwise.
+    readonly property var view: wallMode ? grid : list
     readonly property string actionLabel: {
-        const r = results[list.currentIndex];
-        return !r ? "OPEN" : r.kind === "calc" || r.kind === "clip" ? "COPY" : r.kind === "command" ? "RUN" : "OPEN";
+        const r = results[view.currentIndex];
+        return !r ? "OPEN" : r.kind === "calc" || r.kind === "clip" ? "COPY"
+             : r.kind === "command" || r.kind === "action" ? "RUN" : r.kind === "wallpaper" ? "SET" : "OPEN";
     }
 
     signal closeRequested()
@@ -25,38 +30,50 @@ Rectangle {
     function reset() {
         openedAt = Date.now();
         if (clipMode) Clipboard.refresh();
+        if (wallMode) Wallpapers.refresh();
         input.text = "";
-        list.currentIndex = 0;
-        list.positionViewAtBeginning();
+        view.currentIndex = wallMode ? Math.max(0, results.findIndex(w => w.path === Wallpapers.current)) : 0;
+        view.positionViewAtIndex(view.currentIndex, ListView.Contain);
         input.forceActiveFocus();
     }
 
     function activateCurrent() {
-        const row = results[list.currentIndex];
+        const row = results[view.currentIndex];
         if (!row) return;
         if (row.kind === "clip") {
             Clipboard.copy(row);
             root.closeRequested();
+        } else if (row.kind === "wallpaper") {
+            // Stays open: try a few, Esc when happy.
+            Wallpapers.apply(row);
         } else if (Apps.activate(row)) {
             root.closeRequested();
         }
     }
 
     // Switching mode while open (e.g. Super+V over the app launcher).
-    onClipModeChanged: {
-        input.text = "";
-        list.currentIndex = 0;
-        if (clipMode) Clipboard.refresh();
+    Connections {
+        target: ShellState
+        function onLauncherModeChanged() { if (ShellState.overlay === "launcher") root.reset(); }
+    }
+    // The list arrives after opening: select the wallpaper in use.
+    Connections {
+        target: Wallpapers
+        function onEntriesChanged() {
+            if (!root.wallMode || root.query !== "") return;
+            grid.currentIndex = Math.max(0, root.results.findIndex(w => w.path === Wallpapers.current));
+            grid.positionViewAtIndex(grid.currentIndex, GridView.Contain);
+        }
     }
 
     function deleteCurrent() {
-        const row = results[list.currentIndex];
+        const row = results[view.currentIndex];
         if (row && row.kind === "clip") Clipboard.remove(row);
     }
 
     function move(delta) {
-        if (list.count === 0) return;
-        list.currentIndex = Math.max(0, Math.min(list.count - 1, list.currentIndex + delta));
+        if (view.count === 0) return;
+        view.currentIndex = Math.max(0, Math.min(view.count - 1, view.currentIndex + delta));
     }
 
     width: Math.max(360, Config.launcher.width)
@@ -118,22 +135,26 @@ Rectangle {
             onTextChanged: {
                 if (Motion.enabled) pulse.restart();
                 root.query = text;
-                list.currentIndex = 0;
+                root.view.currentIndex = 0;
             }
 
             Keys.onPressed: event => {
                 const ctrl = event.modifiers & Qt.ControlModifier;
+                // The wallpaper grid moves by rows on ↑/↓ and by one on ←/→.
+                const row = root.wallMode ? grid.columns : 1;
                 switch (event.key) {
                 case Qt.Key_Escape: root.closeRequested(); break;
                 case Qt.Key_Delete: if (event.modifiers & Qt.ShiftModifier) { root.deleteCurrent(); break; } return;
                 case Qt.Key_Return:
                 case Qt.Key_Enter: root.activateCurrent(); break;
-                case Qt.Key_Down: root.move(1); break;
-                case Qt.Key_Up: root.move(-1); break;
+                case Qt.Key_Down: root.move(row); break;
+                case Qt.Key_Up: root.move(-row); break;
+                case Qt.Key_Right: if (root.wallMode) { root.move(1); break; } return;
+                case Qt.Key_Left: if (root.wallMode) { root.move(-1); break; } return;
                 case Qt.Key_Tab: root.move(1); break;
                 case Qt.Key_Backtab: root.move(-1); break;
-                case Qt.Key_PageDown: root.move(Config.launcher.visibleRows); break;
-                case Qt.Key_PageUp: root.move(-Config.launcher.visibleRows); break;
+                case Qt.Key_PageDown: root.move(root.wallMode ? row * 3 : Config.launcher.visibleRows); break;
+                case Qt.Key_PageUp: root.move(root.wallMode ? -row * 3 : -Config.launcher.visibleRows); break;
                 case Qt.Key_N: if (ctrl) { root.move(1); break; } return;
                 case Qt.Key_P: if (ctrl) { root.move(-1); break; } return;
                 case Qt.Key_J: if (ctrl) { root.move(1); break; } return;
@@ -146,7 +167,9 @@ Rectangle {
             Txt {
                 anchors.fill: parent
                 visible: input.text === ""
-                text: root.clipMode ? "Search clipboard history" : "Search apps  ·  2+2  ·  >command"
+                text: root.clipMode ? "Search clipboard history"
+                    : root.wallMode ? "Search wallpapers  ·  ↵ applies, Esc keeps it"
+                    : "Search apps, actions  ·  2+2  ·  >command"
                 color: Theme.color.textMuted
                 font.pixelSize: Theme.size.label
             }
@@ -156,6 +179,7 @@ Rectangle {
             id: count
             anchors { right: parent.right; rightMargin: Theme.space.xl; verticalCenter: parent.verticalCenter }
             text: root.clipMode ? (Clipboard.loading ? "LOADING" : list.count + " ITEMS")
+                : root.wallMode ? (Wallpapers.loading ? "LOADING" : grid.count + " WALLPAPERS")
                 : root.query === "" ? Apps.count + " APPS" : list.count + " / " + Apps.count
             color: Theme.color.textMuted
             font.pixelSize: Theme.size.tiny
@@ -182,7 +206,8 @@ Rectangle {
         bottomMargin: Theme.space.s
         clip: true
         boundsBehavior: Flickable.StopAtBounds
-        model: root.results
+        visible: !root.wallMode
+        model: root.wallMode ? [] : root.results
         currentIndex: 0
         keyNavigationEnabled: false
         highlightMoveDuration: Motion.hover
@@ -221,6 +246,95 @@ Rectangle {
             visible: list.count === 0
             text: root.clipMode ? (Clipboard.available ? (root.query === "" ? "CLIPBOARD IS EMPTY" : "NO MATCHES") : "CLIPHIST NOT AVAILABLE")
                 : root.query.startsWith(">") ? "TYPE A COMMAND" : "NO MATCHES"
+            color: Theme.color.textMuted
+            font.pixelSize: Theme.size.small
+            font.letterSpacing: 1.5
+        }
+    }
+
+    // ── Wallpapers ─────────────────────────────────────────────────────────
+    GridView {
+        id: grid
+
+        readonly property int columns: 3
+        anchors { top: list.top; left: list.left; right: list.right; bottom: list.bottom
+                  leftMargin: Theme.space.s; rightMargin: Theme.space.s }
+        topMargin: Theme.space.s
+        bottomMargin: Theme.space.s
+        visible: root.wallMode
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        cellWidth: Math.floor(width / columns)
+        cellHeight: Math.round((cellWidth - Theme.space.s * 2) * 9 / 16) + 30
+        model: root.wallMode ? root.results : []
+        currentIndex: 0
+        keyNavigationEnabled: false
+        highlightFollowsCurrentItem: true
+        highlightMoveDuration: Motion.hover
+
+        delegate: Item {
+            id: wp
+            required property var modelData
+            required property int index
+            readonly property bool selected: GridView.isCurrentItem
+            readonly property bool isCurrent: modelData.path === Wallpapers.current
+            width: grid.cellWidth
+            height: grid.cellHeight
+
+            Rectangle {
+                id: frame
+                x: Theme.space.s; y: Theme.space.s
+                width: parent.width - Theme.space.s * 2
+                height: Math.round(width * 9 / 16)
+                radius: Theme.radiusSmall
+                color: Theme.color.elevated
+                border.width: wp.selected ? 2 : Theme.hairline
+                border.color: wp.selected ? Theme.color.text : Theme.color.border
+                clip: true
+
+                Image {
+                    anchors.fill: parent
+                    anchors.margins: wp.selected ? 2 : Theme.hairline
+                    source: "file://" + wp.modelData.path
+                    // Decoded at thumbnail size, off the UI thread, and kept
+                    // in Qt's image cache between openings.
+                    sourceSize: Qt.size(320, 180)
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    opacity: status === Image.Ready ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: Motion.small } }
+                }
+
+                // The wallpaper in use: a small accent square, top-right.
+                Rectangle {
+                    visible: wp.isCurrent
+                    anchors { top: parent.top; right: parent.right; margins: 6 }
+                    width: 6; height: 6; radius: 1
+                    color: Theme.color.accent
+                }
+            }
+
+            Txt {
+                anchors { left: frame.left; right: frame.right; top: frame.bottom; topMargin: 4 }
+                text: wp.modelData.name
+                elide: Text.ElideMiddle
+                font.pixelSize: Theme.size.tiny
+                color: wp.selected ? Theme.color.text : Theme.color.textMuted
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onEntered: grid.currentIndex = wp.index
+                onClicked: { grid.currentIndex = wp.index; root.activateCurrent(); }
+            }
+        }
+
+        Txt {
+            anchors.centerIn: parent
+            visible: grid.count === 0 && !Wallpapers.loading
+            text: "NO IMAGES IN " + Wallpapers.folder.replace(Wallpapers.home, "~").toUpperCase()
             color: Theme.color.textMuted
             font.pixelSize: Theme.size.small
             font.letterSpacing: 1.5
@@ -270,8 +384,8 @@ Rectangle {
 
         Txt {
             anchors { right: parent.right; rightMargin: Theme.space.xl; verticalCenter: parent.verticalCenter }
-            readonly property var current: root.results[list.currentIndex] ?? null
-            visible: root.clipMode ? list.count > 0
+            readonly property var current: root.results[root.view.currentIndex] ?? null
+            visible: root.wallMode ? false : root.clipMode ? list.count > 0
                    : current !== null && current.kind === "app" && current.entry.runInTerminal
             text: root.clipMode ? "\u21E7DEL  DELETE" : "IN TERMINAL"
             color: Theme.color.textMuted

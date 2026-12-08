@@ -202,9 +202,11 @@ This follows the Quickshell log.
 | Clock | Dashboard: Overview |
 | Network | Dashboard: Network |
 | Workspace dot | Click to focus. Scroll to cycle through existing workspaces. |
+| Console glyph | One per special workspace (e.g. the scratchpad). Bright while shown. Click toggles it. |
 | Tray icon | Left: activate. Right: menu. Middle: secondary. Scroll: forwarded to the app. |
 | Red dot + timer | Shown while recording (Caps Lock script). Click stops it. |
 | CAPS | Shown while Caps Lock is on; toggling it also shows an OSD |
+| Gamepad | Shown while game mode is on. Click turns it off. |
 | Coffee | Caffeine toggle (existing elogind script) |
 | Volume | Click: Dashboard (Audio). Middle-click: pavucontrol. Right-click: mute. Scroll: ±5 %. |
 | Bell | Notification center (SwayNC until switched). Right-click: Do Not Disturb. Shows unread count. |
@@ -219,6 +221,7 @@ Super + E change below.
 | Text | Fuzzy search over app names, then generic names, keywords, ids and descriptions (word starts only) |
 | `2^10*3`, `sqrt(2)`, `pi*2` | Calculator row. Enter copies the result to the clipboard. |
 | `>command` | Runs `sh -c command` |
+| `game`, `lock`, `dnd`, `wall`… (2+ letters) | Up to 4 **action** rows after the apps: lock, suspend, log out, restart, shut down, caffeine, night light, game mode, Do Not Disturb, wallpapers, clipboard, dashboard, settings. Log out / restart / shut down open the session menu on that item, so they still need confirming. |
 | Empty query | Recently used apps first, then A–Z |
 
 Keys: ↑/↓, Tab/Shift+Tab, Ctrl+N/P, Ctrl+J/K, PgUp/PgDn, Enter, Esc. Click outside to close.
@@ -235,6 +238,14 @@ as the fallback when the shell isn't running; backup `keybinds.lua.bak-clipboard
 ```bash
 ~/src/rice-mono-gentoo/tools/hypr/clipboard-keybind.sh
 ```
+
+### Wallpapers (Super + B)
+
+A 3-column thumbnail grid of the images in your waypaper folder
+(`~/.config/waypaper/config.ini`, or `wallpaper.folder` in settings). Type to filter, arrows move,
+Enter or click applies it through `waypaper --wallpaper` (so waypaper restores it at login),
+falling back to `awww img`. The launcher stays open so you can try several; Esc closes.
+`qs -c mono-slate ipc call launcher wallpapers`.
 
 ## Calendar
 
@@ -301,7 +312,7 @@ instances. Times with a time zone are shown as local wall time.
   animation since they animate themselves.
 - New binds (all were free): Super+Space dashboard, Super+I settings, Super+Shift+WASD move
   window, Super+Ctrl+WASD resize (hold to repeat), Super+LMB drag, Super+RMB resize, Super+J
-  toggle split, Super+C center.
+  toggle split, Super+C center, Super+B wallpapers, Super+G game mode.
 
 ```bash
 ~/src/rice-mono-gentoo/tools/hypr/apply-polish.sh --check
@@ -332,6 +343,20 @@ sensors your hardware doesn't expose are hidden.
 
 IPC: `qs -c mono-slate ipc call dashboard toggle`, or `… dashboard show <section>`
 (`show` closes the panel if that section is already showing).
+
+### Game mode
+
+Turns off animations, blur and shadows (and gaps, unless `gameMode.noGaps` is off) through
+`hyprctl eval`, and holds notification popups (critical ones still show). Turning it off runs
+`hyprctl reload`, which restores your config exactly. It survives config reloads and shell
+restarts. Super+G (polish module), the Overview tile, the launcher (`game`), or
+`qs -c mono-slate ipc call gamemode toggle`.
+
+### Per-app volume and recordings
+
+Dashboard → Audio lists every app playing sound with its own slider and mute. Dashboard → Media
+lists the last recordings from `~/Videos/Recordings` (`recording.folder`): click opens one, the
+bin icon moves it to the trash (second click within 3 s confirms).
 
 ## Dot, the visualiser and weather
 

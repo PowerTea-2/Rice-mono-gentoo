@@ -65,6 +65,27 @@ Column {
             detail: Audio.sourceMuted ? "MUTED" : "LIVE"
             onToggled: Audio.toggleSourceMute()
         }
+
+        Toggle {
+            width: parent.cell
+            implicitHeight: 46
+            glyph: Icons.gamepad
+            label: "Game mode"
+            checked: GameMode.active
+            detail: GameMode.error !== "" ? "ERROR" : checked ? "NO EFFECTS" : "OFF"
+            onToggled: GameMode.toggle()
+        }
+
+        Toggle {
+            width: parent.cell
+            implicitHeight: 46
+            glyph: Notifications.dnd ? Icons.bellOff : Icons.bell
+            label: "Do not disturb"
+            checked: Notifications.dnd
+            available: Notifications.serverActive
+            detail: !Notifications.serverActive ? "SWAYNC" : checked ? "ON" : "OFF"
+            onToggled: Notifications.toggleDnd()
+        }
     }
 
     // ── Headline readouts ──────────────────────────────────────────────────

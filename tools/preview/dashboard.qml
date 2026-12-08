@@ -38,6 +38,11 @@ Window {
         SystemInfo.kernel = "7.3.5-p1-gentoo-dist-bin";
         SystemStats.gpuDevice = Qt.resolvedUrl("fakegpu").toString().replace("file://", "");
         Caffeine.active = true;
+        const t0 = new Date(2026, 10, 30, 21, 40).getTime();
+        Recordings.items = [
+            { path: "/r/a.mp4", name: "Recording_2026-11-30_21-40-12_418.mp4", size: 48e6, time: t0 },
+            { path: "/r/b.mp4", name: "Recording_2026-11-28_18-02-55_902.mp4", size: 1.3e9, time: t0 - 2.8 * 86400e3 },
+        ];
         // Calendar: two vdir calendars around the mock clock date (30 Nov 2026).
         const d = n => { const t = new Date(2026, 10, 30); t.setDate(t.getDate() + n); return Qt.formatDate(t, "yyyyMMdd"); };
         Events.ingest(["X-MONO-FILE:" + Events.folder + "/personal/a.ics",

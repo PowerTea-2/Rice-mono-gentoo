@@ -31,6 +31,8 @@ Singleton {
 
     function checkConflict() { if (!swayncCheck.running) swayncCheck.running = true; }
     readonly property bool dnd: Config.notifications.dnd
+    // Popups held back: Do Not Disturb, or game mode with silencing on.
+    readonly property bool quiet: dnd || (GameMode.active && Config.gameMode.silenceNotifications)
 
     // Newest first. A `var` array on purpose: the JS garbage collector traces
     // it (it does not trace list<QtObject>), which keeps parentless entries
@@ -107,11 +109,11 @@ Singleton {
         const entry = entryComponent.createObject(null, { notification: n });
         entry.popupChanged.connect(() => root._rev++);
         entry.replaced.connect(() => {
-            entry.popup = !root.dnd || entry.critical;
+            entry.popup = !root.quiet || entry.critical;
             root.entries = [entry].concat(root.entries.filter(e => e !== entry));   // move to top
         });
         entry.withdrawn.connect(() => { if (root.entries.indexOf(entry) >= 0) root.remove(entry); });
-        entry.popup = !dnd || entry.critical;
+        entry.popup = !quiet || entry.critical;
         let list = [entry].concat(entries);
 
         // Cap history; drop the oldest non-critical entries first.

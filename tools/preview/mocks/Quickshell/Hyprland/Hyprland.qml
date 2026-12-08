@@ -13,5 +13,6 @@ QtObject {
         hardwareDetails: { hdr: true, bt2020: true, vrrCapable: true } } }] })
     function monitorFor(s) { return monitor; }
     function refreshMonitors() {}
+    signal rawEvent(var event)
     function dispatch(r) { console.log("[mock] dispatch", r); }
 }

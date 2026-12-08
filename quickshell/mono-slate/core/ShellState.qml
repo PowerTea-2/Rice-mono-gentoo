@@ -8,7 +8,7 @@ import Quickshell.Hyprland
 Singleton {
     id: root
 
-    readonly property string version: "1.0.0"
+    readonly property string version: "1.1.0"
 
     // Name of the open overlay ("" when none): "launcher", "dashboard",
     // "notifications", "session", "settings".
@@ -19,6 +19,14 @@ Singleton {
     property string dashboardSection: "overview"
 
     property string settingsCategory: "appearance"
+
+    // Session action to focus when the session menu next opens ("" = first).
+    property string sessionFocus: ""
+
+    function openSession(focus: string) {
+        sessionFocus = focus;
+        overlay = "session";
+    }
 
     // Launcher content: "apps" (default) or "clipboard" (Super+V).
     property string launcherMode: "apps"

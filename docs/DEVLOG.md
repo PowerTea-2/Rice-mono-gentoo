@@ -1,5 +1,25 @@
 # Development log
 
+## 2026-12-08: 1.1 sweep
+
+Compared against Caelestia again and added what fits without new dependencies.
+
+**Added**
+- Game mode. Verified in Hyprland 0.57.2 source: `hyprctl eval` runs Lua, `hl.config` takes nested
+  tables, `configreloaded` fires only on reload. Turning off runs `hyprctl reload` rather than
+  restoring saved values, so the user's config stays the source of truth. Re-applied after a reload
+  and at shell start.
+- Launcher actions, wallpaper grid (GridView, 320×180 async thumbnails), per-app volume
+  (PipeWire streams bound only while Dashboard → Audio is open), recordings list (`find -printf`,
+  refreshed on open and after a recording stops), special-workspace chips (`activespecial` event).
+
+**Fixed**
+- Power → Lock now: `loginctl lock-session` relies on hypridle; it now uses the session lock command.
+
+**Checked**
+- `check.sh`: lint, name clashes, calendar tests, 37 renders, no QML warnings. shellcheck clean.
+  `validate-lua.py` ok with the new Super+B / Super+G binds (both free in the audited keybinds).
+
 ## 2026-12-03: 1.0 sweep
 
 Rendered and reviewed all 34 views, re-read the services for polling and animation cost, ran shellcheck over every script.

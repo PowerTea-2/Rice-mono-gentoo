@@ -447,6 +447,13 @@ Rectangle {
                     onChanged: v => Config.osd.bottomMargin = Math.round(v)
                 }
                 SettingRow { kind: "switch"; label: "Night light"; checked: Display.nightLight; onToggled: Display.setNightLight(!checked) }
+                SettingRow { kind: "switch"; label: "Game mode"
+                             description: "Turns off Hyprland animations, blur and shadows until you switch it off. Your config is not edited."
+                             checked: GameMode.active; onToggled: GameMode.toggle() }
+                SettingRow { kind: "switch"; label: "Game mode: no gaps"; description: "Also remove gaps between windows."
+                             checked: Config.gameMode.noGaps; onToggled: Config.gameMode.noGaps = !checked }
+                SettingRow { kind: "switch"; label: "Game mode: silence popups"; description: "Only critical notifications pop up while it's on."
+                             checked: Config.gameMode.silenceNotifications; onToggled: Config.gameMode.silenceNotifications = !checked }
                 SettingRow {
                     kind: "range"; label: "Night light temperature"
                     value: Display.temperature; from: Display.minTemperature; to: Display.maxTemperature; step: 100; unit: " K"

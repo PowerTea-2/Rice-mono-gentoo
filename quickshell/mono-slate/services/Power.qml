@@ -44,7 +44,9 @@ Singleton {
         return step.seconds < 60 ? step.seconds + " s" : Math.round(step.seconds / 60) + " min";
     }
 
-    function lockNow() { Quickshell.execDetached(["loginctl", "lock-session"]); }
+    // Same path as the session menu: runs hyprlock directly, so it works
+    // whether or not hypridle is running (loginctl lock-session needs it).
+    function lockNow() { Session.run("lock"); }
 
     FileView {
         path: "/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor"

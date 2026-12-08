@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import qs.core
+import qs.components
 
 // Dot-matrix workspace strip for one monitor.
 //   empty     · hollow dot
@@ -24,6 +25,28 @@ Item {
         for (const ws of Hyprland.workspaces.values)
             if (ws.id > 0) map[ws.id] = ws;
         return map;
+    }
+
+    // Special workspaces (scratchpads) that exist, and the one shown on this
+    // monitor, tracked from Hyprland's activespecial event
+    // ("special:name,MONITOR", or ",MONITOR" when hidden).
+    readonly property var specials: Hyprland.workspaces.values.filter(ws => ws.id < 0 && ws.name.startsWith("special:"))
+    property string shownSpecial: ""
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (event.name !== "activespecial" || !root.monitor) return;
+            const comma = event.data.lastIndexOf(",");
+            if (event.data.slice(comma + 1) === root.monitor.name) root.shownSpecial = event.data.slice(0, comma);
+        }
+    }
+
+    function toggleSpecial(name: string) {
+        const bare = name.replace(/^special:/, "");
+        if (Hyprland.usingLua)
+            Hyprland.dispatch(`hl.dsp.workspace.toggle_special("${bare}")`);
+        else
+            Hyprland.dispatch(`togglespecialworkspace ${bare}`);
     }
 
     function dispatchFocus(target: string) {
@@ -86,6 +109,36 @@ Item {
                         if (slot.ws) slot.ws.activate();
                         else root.dispatchFocus(String(slot.wsId));
                     }
+                }
+            }
+        }
+
+        // Scratchpads: a small console glyph each, bright while shown.
+        Repeater {
+            model: root.specials
+
+            Item {
+                id: sp
+                required property var modelData
+                readonly property bool shown: root.shownSpecial === modelData.name
+                width: glyph.implicitWidth + Theme.space.s * 2
+                height: root.implicitHeight
+
+                Glyph {
+                    id: glyph
+                    anchors.centerIn: parent
+                    text: Icons.scratchpad
+                    font.pixelSize: Theme.size.small
+                    color: sp.shown ? Theme.color.text : spHover.containsMouse ? Theme.color.textSecondary : Theme.color.textMuted
+                    Behavior on color { ColorAnimation { duration: Motion.hover } }
+                }
+
+                MouseArea {
+                    id: spHover
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.toggleSpecial(sp.modelData.name)
                 }
             }
         }

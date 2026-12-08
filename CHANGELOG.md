@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.1.0 (2026-12-08)
+
+**New**
+- Game mode: animations, blur, shadows and gaps off via `hyprctl eval`, popups held; restored
+  with `hyprctl reload`. Overview tile, bar chip, Super+G, `ipc call gamemode toggle`.
+- Launcher actions: type 2+ letters to get lock, suspend, power, toggles, wallpapers, clipboard,
+  dashboard and settings rows alongside apps. Power actions go through the session menu.
+- Wallpaper picker: launcher thumbnail grid of the waypaper folder, applied via waypaper (awww
+  fallback). Super+B, `ipc call launcher wallpapers`.
+- Per-app volume and mute in Dashboard → Audio.
+- Recordings list in Dashboard → Media: open, move to trash, open folder.
+- Special-workspace indicator in the bar (scratchpad), click toggles it.
+- Do Not Disturb tile in the Overview.
+
+**Fixed**
+- Power → Lock now used `loginctl lock-session`, which did nothing without hypridle running. It now
+  runs the session lock command.
+
+**Tooling**
+- Preview harness renders the wallpaper grid and launcher action rows (37 views).
+
 ## 1.0.0 (2026-12-03)
 
 First complete release for Gentoo + Hyprland 0.57 (Lua config) + Quickshell 0.3.2.

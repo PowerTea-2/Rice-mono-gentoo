@@ -42,6 +42,14 @@ Row {
         Txt { text: "CAPS"; font.pixelSize: Theme.size.tiny; font.letterSpacing: 1.2; color: Theme.color.warning }
     }
 
+    // ── Game mode (only while on) ──────────────────────────────────────────
+    Chip {
+        visible: GameMode.active
+        highlighted: true
+        onClicked: GameMode.toggle()
+        Glyph { text: Icons.gamepad; color: Theme.color.accent }
+    }
+
     // ── Caffeine ───────────────────────────────────────────────────────────
     Chip {
         visible: Caffeine.available

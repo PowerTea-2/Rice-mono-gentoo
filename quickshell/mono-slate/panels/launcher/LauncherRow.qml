@@ -72,6 +72,14 @@ Item {
             font.pixelSize: Theme.size.title
         }
 
+        Glyph {
+            anchors.centerIn: parent
+            visible: root.modelData.kind === "action"
+            text: root.modelData.glyph ?? ""
+            color: root.selected ? Theme.color.text : Theme.color.textMuted
+            font.pixelSize: Theme.size.title
+        }
+
         Txt {
             anchors.centerIn: parent
             visible: root.modelData.kind === "calc" || root.modelData.kind === "command"
@@ -92,7 +100,7 @@ Item {
 
         Txt {
             width: parent.width
-            role: root.modelData.kind === "app" || root.modelData.kind === "clip" ? "sans" : "mono"
+            role: root.modelData.kind === "app" || root.modelData.kind === "clip" || root.modelData.kind === "action" ? "sans" : "mono"
             text: root.modelData.name
             font.pixelSize: root.modelData.kind === "calc" ? Theme.size.title : Theme.size.label
             color: root.selected ? Theme.color.text : Theme.color.textSecondary
