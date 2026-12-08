@@ -17,7 +17,7 @@ Compared against Caelestia again and added what fits without new dependencies.
 - Power → Lock now: `loginctl lock-session` relies on hypridle; it now uses the session lock command.
 
 **Checked**
-- `check.sh`: lint, name clashes, calendar tests, 37 renders, no QML warnings. shellcheck clean.
+- `check.sh`: lint, name clashes, calendar tests, 33 renders, no QML warnings. shellcheck clean.
   `validate-lua.py` ok with the new Super+B / Super+G binds (both free in the audited keybinds).
 
 ## 2026-12-03: 1.0 sweep

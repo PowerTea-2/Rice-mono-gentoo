@@ -19,7 +19,7 @@
   runs the session lock command.
 
 **Tooling**
-- Preview harness renders the wallpaper grid and launcher action rows (37 views).
+- Preview harness renders the wallpaper grid and launcher action rows (33 views).
 
 ## 1.0.0 (2026-12-03)
 
