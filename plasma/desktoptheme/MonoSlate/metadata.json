@@ -1,0 +1,17 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "MONO SLATE"
+            }
+        ],
+        "Category": "",
+        "Description": "MONO SLATE: charcoal surfaces, hairlines, dot-matrix details",
+        "EnabledByDefault": true,
+        "Id": "MonoSlate",
+        "Name": "MONO SLATE",
+        "Version": "1.1.0",
+        "Website": "https://github.com/PowerTea-2/rice-mono-gentoo"
+    },
+    "X-Plasma-API": "5.0"
+}

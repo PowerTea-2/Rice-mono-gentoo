@@ -13,7 +13,7 @@ Target: Gentoo, OpenRC + elogind, Plasma 6.7 (stable), KDE Gear 26.08.
 | 1 | Colour scheme, fonts, Konsole | ✅ `plasma/install.sh` |
 | 2 | Kvantum app style: every QMenu and dialog | ✅ `plasma/install.sh` |
 | 3 | Window frames: Klassy preset, border colours | ✅ `plasma/install.sh` |
-| 4 | Plasma Style: panel, popups, tooltips, widgets | |
+| 4 | Plasma Style: panel, popups, tooltips, widgets | ✅ `plasma/install.sh` |
 | 5 | Panel layout mirroring the bar | |
 | 6 | Menus and launchers: Super key, KRunner, right-click menus, Alt+Tab | |
 | 7 | Global theme: splash, lock screen, logout screen, OSD, SDDM | |
@@ -81,9 +81,27 @@ The animated gradient border can't be reproduced in KWin.
 
 ## 4. Plasma Style (`MonoSlate`)
 
-SVGs: `widgets/panel-background`, `dialogs/background`, `widgets/tooltip`, `button`, `lineedit`,
-`scrollbar`, `slider`, `frame`, `tasks`, `pager`, `viewitem`, `tabbar`, `actionbutton`,
-`listitem`, `busywidget`, `monitor`, monochrome `icons/*`, plus `colors` following the scheme.
+![Plasma Style preview: top panel, popup, desktop widget, tooltip, task states](preview-plasmastyle.png)
+
+`plasma/tools/gen-plasmastyle.py` writes `plasma/desktoptheme/MonoSlate/` from `Theme.qml`. It
+has no `colors` file, so it follows the MonoSlate colour scheme. `plasma/tools/ps-preview.sh`
+renders the frames offscreen the way KSvg draws them.
+
+- Panel: `background` with a hairline. A top panel shows only the hairline underneath, like the
+  Quickshell bar; a floating panel gets the full outline and 6 px corners. 88 % opaque when KWin
+  blur is on and the panel is set to Adaptive or Translucent, like the bar's `panelOpacity`.
+- Popups: `surface`, hairline border, 6 px corners, soft shadow; the heading is `background`
+  with a hairline under it.
+- Tooltips: `elevated` with a `borderStrong` outline, 4 px corners.
+- List highlights (Kickoff, KRunner, tray): a translucent text-coloured tint with a faint
+  outline. Plasma keeps the normal text colour on hover, so the inverted bar from the launcher
+  isn't possible here.
+- Buttons and text fields match the Kvantum ones; focus is an accent outline.
+- Task manager: a dotted line on the screen edge marks open windows: grey when running, light
+  when focused, red when asking for attention, dim when minimised. Grouped tasks get three dots.
+- Pager: outlined desktops, the current one in light grey.
+- Everything else (sliders, progress bars, switches, tabs, spinners) comes from Breeze, recoloured
+  by the scheme: light fills, accent tab underline.
 
 ## 5. Panel (32 px, top, not floating)
 

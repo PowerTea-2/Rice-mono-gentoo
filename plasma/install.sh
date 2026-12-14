@@ -9,6 +9,7 @@
 #   konsole  MONO SLATE colours + profile, set as default
 #   kvantum  MonoSlate Kvantum style: every menu, dialog and widget in Qt apps
 #   klassy   window frames: Klassy decoration with the "MONO SLATE" preset
+#   plasma   MonoSlate Plasma Style: panels, popups, tooltips, task manager
 #
 # Every file it touches is copied to
 # ~/.local/state/mono-slate/plasma-backups/<timestamp>/ first.
@@ -56,7 +57,14 @@ TOUCHED=(
     "$CONFIG_HOME/kwinrc"
     "$CONFIG_HOME/klassy/klassyrc"
     "$CONFIG_HOME/klassy/windecopresetsrc"
+    "$CONFIG_HOME/plasmarc"
 )
+
+# Plasma Style: every generated file, installed under the same relative path.
+STYLE_SRC="$PLASMA/desktoptheme/MonoSlate"
+STYLE_DST="$DATA_HOME/plasma/desktoptheme/MonoSlate"
+mapfile -t STYLE_FILES < <(cd "$STYLE_SRC" && find . -type f | sed 's#^\./##' | sort)
+for f in "${STYLE_FILES[@]}"; do TOUCHED+=("$STYLE_DST/$f"); done
 
 KLASSY_PRESET="MONO SLATE"
 DECO_GROUP=org.kde.kdecoration2
@@ -97,7 +105,7 @@ if [[ $MODE == revert ]]; then
 fi
 
 # ── Preflight ────────────────────────────────────────────────────────────
-for gen in gen-colors.py gen-kvantum.py gen-klassy.py; do
+for gen in gen-colors.py gen-kvantum.py gen-klassy.py gen-plasmastyle.py; do
     python3 "$PLASMA/tools/$gen" --check >/dev/null || {
         say "error: generated files are stale. Run: python3 plasma/tools/$gen"
         exit 1
@@ -167,6 +175,8 @@ if [[ $MODE == check ]]; then
         now="$(kreadconfig6 --file kwinrc --group "$DECO_GROUP" --key BorderSize 2>/dev/null || true)"
         say "border size  ${now:-Normal} -> None (2 px outline, resize area kept)"
     fi
+    now="$(kreadconfig6 --file plasmarc --group Theme --key name 2>/dev/null || true)"
+    say "Plasma Style  ${now:-default} -> MonoSlate"
     exit 0
 fi
 
@@ -235,6 +245,22 @@ if ((have_klassy)); then
     kwin_reload
     say "frames   Klassy, preset $KLASSY_PRESET"
 fi
+
+for f in "${STYLE_FILES[@]}"; do
+    install -Dm644 "$STYLE_SRC/$f" "$STYLE_DST/$f"
+done
+style_now="$(kreadconfig6 --file plasmarc --group Theme --key name 2>/dev/null || true)"
+if command -v plasma-apply-desktoptheme >/dev/null 2>&1; then
+    # Like the colour scheme: re-selecting the active style is a no-op, so go
+    # through the default one to make Plasma reload regenerated SVGs.
+    if [[ $style_now == MonoSlate ]]; then
+        plasma-apply-desktoptheme default >/dev/null 2>&1 || true
+    fi
+    plasma-apply-desktoptheme MonoSlate >/dev/null
+else
+    kwriteconfig6 --file plasmarc --group Theme --key name --notify MonoSlate
+fi
+say "plasma   Plasma Style MonoSlate"
 
 say ""
 say "Done. Open apps pick up colours now; fonts and the widget style apply to"

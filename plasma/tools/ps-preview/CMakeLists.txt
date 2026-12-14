@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.16)
+project(ps-preview CXX)
+set(CMAKE_CXX_STANDARD 17)
+find_package(Qt6 REQUIRED COMPONENTS Gui Svg)
+add_executable(ps-preview main.cpp)
+target_link_libraries(ps-preview Qt6::Gui Qt6::Svg)
