@@ -1,0 +1,114 @@
+# MONO SLATE for Plasma 6
+
+A re-skin of the stock Plasma desktop. Layouts and behaviour stay as Plasma ships them; every
+surface gets the MONO SLATE look. Where Plasma has nothing like a MONO SLATE tool, an existing
+Plasma plugin or built-in feature fills the gap. `Theme.qml` stays the single source of truth:
+generated files are rebuilt from it, so one change updates both desktops.
+
+Target: Gentoo, OpenRC + elogind, Plasma 6.7 (stable), KDE Gear 26.08.
+
+| # | Phase | Status |
+|---|---|---|
+| 0 | Packages, profile, backups | ✅ |
+| 1 | Colour scheme, fonts, Konsole | ✅ `plasma/install.sh` |
+| 2 | Kvantum app style: every QMenu and dialog | |
+| 3 | Window frames: Klassy preset, border colours | |
+| 4 | Plasma Style: panel, popups, tooltips, widgets | |
+| 5 | Panel layout mirroring the bar | |
+| 6 | Menus and launchers: Super key, KRunner, right-click menus, Alt+Tab | |
+| 7 | Global theme: splash, lock screen, logout screen, OSD, SDDM | |
+| 8 | Motion: KWin effects and speed | |
+| 9 | Tool replacements | |
+| 10 | Shortcuts | |
+| 11 | Packaging: global theme, `--check` / `--revert` for each part | |
+| 12 | Final screenshot pass over every surface | |
+
+## 1. Colours and fonts
+
+- `plasma/tools/gen-colors.py` writes `plasma/color-schemes/MonoSlate.colors` from `Theme.qml`
+  and the Konsole scheme from the Ghostty theme. `tools/preview/check.sh` fails if they're stale.
+- Window `surface`, views and headers `background`, buttons and tooltips `elevated`.
+- Selection is inverted (light bar, dark text), like the launcher's selected row.
+- Focus rings and "active" text use the accent. Links use a lighter accent. Negative, neutral and
+  positive text use the shell's error, warning and success tokens.
+- The accent comes from the scheme. A custom or wallpaper accent is cleared, because Plasma would
+  tint the selection with it.
+- Fonts: Noto Sans 10 (small 8), Space Mono 10 fixed-width, Doto only in the clock, splash and
+  lock screen.
+- `~/.config/kdeglobals` is shared with the Hyprland session (hyprqt6engine), and Plasma's GTK
+  module regenerates `gtk-3.0/colors.css` and `gtk-4.0/colors.css`. Both sessions end up with the
+  same colours.
+
+## 2. Kvantum (`MonoSlate`)
+
+Styles every QMenu: desktop, panel, widget and taskbar right-click; the window menu; Dolphin; tray
+app menus; Kickoff's right-click menus. It also styles file dialogs, polkit, KWallet, System
+Settings, Spectacle and Info Center. 6 px radius, 1 px `border` lines, no gradients, inverted
+pressed and selected states.
+
+## 3. Window frames
+
+Klassy preset: square minimal buttons, close button red on hover, charcoal title bar, muted
+inactive title, 2 px border, 6 px corners. KDE Rounded Corners effect (built from source) for
+active/inactive outline colours. The animated gradient border can't be reproduced in KWin.
+
+## 4. Plasma Style (`MonoSlate`)
+
+SVGs: `widgets/panel-background`, `dialogs/background`, `widgets/tooltip`, `button`, `lineedit`,
+`scrollbar`, `slider`, `frame`, `tasks`, `pager`, `viewitem`, `tabbar`, `actionbutton`,
+`listitem`, `busywidget`, `monitor`, monochrome `icons/*`, plus `colors` following the scheme.
+
+## 5. Panel (32 px, top, not floating)
+
+| MONO SLATE | Plasma |
+|---|---|
+| Dot-matrix launcher button | Kickoff button with a custom icon |
+| Dot workspaces | Pager (dot SVGs) or Virtual Desktop Bar |
+| Window class + title | Window Title applet |
+| Doto clock | Digital Clock with font Doto, Croatian holidays |
+| CPU / RAM / GPU | System Monitor sensors, text only |
+| Tray, caffeine, network, volume, bell | System Tray with the built-in applets |
+| CAPS | Keyboard Indicator |
+| Recording dot | Spectacle's tray indicator |
+
+## 6. Menus and launchers
+
+- Super key opens KRunner (apps, calculator, commands, clipboard, power, windows); Kickoff stays
+  on the panel button.
+- Desktop right-click: Mouse Actions → Standard Menu trimmed to wallpaper, terminal, run command,
+  lock, leave, edit mode.
+- Dolphin and desktop file menus: service menus "Set as wallpaper", "Open in Ghostty".
+- Alt+Tab: custom KWin task switcher (dot-grid thumbnails, light selection).
+- Overview and Desktop Grid: colours and blur only.
+
+## 7. Global theme `org.monoslate.desktop`
+
+Splash (Doto dot-matrix logo), lock screen (port of the hyprlock design), logout screen (port of
+the session menu, L E U R S keys), OSD (port of the OSD card), default panel layout. SDDM theme
+from the same lock-screen QML.
+
+## 8. Motion
+
+Animation speed matched to the Motion tokens. Scale for window open/close, Sliding popups, Slide
+for desktop switching, light blur. Wobbly, Magic Lamp and Dim Inactive off.
+
+## 9. Tool replacements
+
+| MONO SLATE | Plasma |
+|---|---|
+| Launcher, calculator, actions | KRunner |
+| Clipboard history | Klipper |
+| Wallpaper picker | Wallpaper settings, slideshow, "Next wallpaper" |
+| Night light | Night Light |
+| Caffeine | Battery applet "block sleep" |
+| hypridle | PowerDevil |
+| Game mode | gamemode; fullscreen games bypass compositing on Wayland; DND |
+| Scratchpad | Ghostty quick terminal or Yakuake |
+| Dashboard | Desktop or panel widgets: sensors, weather, media, calendar |
+| Dot mascot / visualiser | Small widget reusing `Mascot.qml` (the only new code) |
+| Session menu, lock | Themed logout screen, kscreenlocker |
+
+## Limits
+
+No animated gradient border. The Overview layout is fixed. libadwaita apps only partly follow
+the colours. System Settings and Discover change style, not layout.

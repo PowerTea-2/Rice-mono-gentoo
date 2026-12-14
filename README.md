@@ -142,6 +142,23 @@ if you want them.
 Nothing is added to Hyprland autostart in Phase 1. After a reboot the session comes up
 with Waybar exactly as before.
 
+## Plasma 6 (in progress)
+
+MONO SLATE as a theme for the stock Plasma desktop, for a floating-window session next to
+Hyprland. Plan and status: [docs/PLASMA-PLAN.md](docs/PLASMA-PLAN.md). Phase 1 (colour scheme,
+fonts, Konsole) is ready:
+
+```bash
+~/src/rice-mono-gentoo/plasma/install.sh --check
+```
+
+```bash
+~/src/rice-mono-gentoo/plasma/install.sh
+```
+
+`--revert` restores the backup. `~/.config/kdeglobals` is shared with Qt apps in the Hyprland
+session, so they get the same colours.
+
 ## Terminal (Ghostty + Starship)
 
 `dotfiles/ghostty/themes/mono-slate` uses the shell's colour tokens: charcoal `#101010`

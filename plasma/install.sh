@@ -1,0 +1,157 @@
+#!/usr/bin/env bash
+# MONO SLATE for Plasma: installer.
+#
+# Themes the existing Plasma desktop; it doesn't change layouts or behaviour.
+# Applies the parts built so far:
+#
+#   colors   MonoSlate colour scheme (generated from Theme.qml)
+#   fonts    Noto Sans UI, Space Mono fixed-width
+#   konsole  MONO SLATE colours + profile, set as default
+#
+# Every file it touches is copied to
+# ~/.local/state/mono-slate/plasma-backups/<timestamp>/ first.
+#
+#   plasma/install.sh            apply
+#   plasma/install.sh --check    show what would change, change nothing
+#   plasma/install.sh --revert   restore the most recent backup
+#
+# Note: ~/.config/kdeglobals is also read by Qt apps in the Hyprland session
+# (hyprqt6engine), so those pick up the same colours. That's intended.
+set -Eeuo pipefail
+
+REPO="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+PLASMA="$REPO/plasma"
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+BACKUPS="${XDG_STATE_HOME:-$HOME/.local/state}/mono-slate/plasma-backups"
+STAMP="$(date +%Y%m%d-%H%M%S)"
+
+MODE=apply
+case "${1:-}" in
+    --check) MODE=check ;;
+    --revert) MODE=revert ;;
+    "") ;;
+    *) echo "usage: plasma/install.sh [--check|--revert]"; exit 2 ;;
+esac
+
+say() { printf '%s\n' "$*"; }
+
+# Files this script may create or change.
+TOUCHED=(
+    "$CONFIG_HOME/kdeglobals"
+    "$CONFIG_HOME/konsolerc"
+    "$DATA_HOME/color-schemes/MonoSlate.colors"
+    "$DATA_HOME/konsole/MonoSlate.colorscheme"
+    "$DATA_HOME/konsole/MonoSlate.profile"
+)
+
+# Qt 6 font strings: family,size,-1,5,weight,0,…,1
+font() { printf '%s,%s,-1,5,%s,0,0,0,0,0,0,0,0,0,0,1' "$1" "$2" "${3:-400}"; }
+FONTS=(
+    "General|font|$(font 'Noto Sans' 10)"
+    "General|menuFont|$(font 'Noto Sans' 10)"
+    "General|toolBarFont|$(font 'Noto Sans' 10)"
+    "General|smallestReadableFont|$(font 'Noto Sans' 8)"
+    "General|fixed|$(font 'Space Mono' 10)"
+    "WM|activeFont|$(font 'Noto Sans' 10 500)"
+)
+
+# ── Revert ───────────────────────────────────────────────────────────────
+if [[ $MODE == revert ]]; then
+    last="$(find "$BACKUPS" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort | tail -1)"
+    [[ -n "$last" && -f "$last/manifest" ]] || { say "No backup found in $BACKUPS."; exit 1; }
+    say "Restoring $last"
+    while IFS='|' read -r state path; do
+        if [[ $state == present ]]; then
+            install -Dm644 -- "$last/files$path" "$path"
+            say "restored $path"
+        elif [[ -e "$path" ]]; then
+            rm -f -- "$path"
+            say "removed  $path"
+        fi
+    done < "$last/manifest"
+    say "Done. Log out and back in so every app rereads its settings."
+    exit 0
+fi
+
+# ── Preflight ────────────────────────────────────────────────────────────
+python3 "$PLASMA/tools/gen-colors.py" --check >/dev/null || {
+    say "error: generated files are stale. Run: python3 plasma/tools/gen-colors.py"
+    exit 1
+}
+
+missing=()
+for cmd in kwriteconfig6 kreadconfig6 plasma-apply-colorscheme; do
+    command -v "$cmd" >/dev/null 2>&1 || missing+=("$cmd")
+done
+if ((${#missing[@]})); then
+    say "error: missing ${missing[*]} (installed with kde-plasma/plasma-meta)."
+    exit 1
+fi
+
+families="$(fc-list : family 2>/dev/null || true)"
+for f in "Noto Sans" "Space Mono"; do
+    grep -qiF -- "$f" <<<"$families" || say "warning: font '$f' not found; Plasma will substitute."
+done
+
+current="$(kreadconfig6 --file kdeglobals --group General --key ColorScheme 2>/dev/null || true)"
+
+# ── Check ────────────────────────────────────────────────────────────────
+if [[ $MODE == check ]]; then
+    say "Would back up to $BACKUPS/$STAMP:"
+    for p in "${TOUCHED[@]}"; do
+        if [[ -e "$p" ]]; then say "  $p"; else say "  $p (new)"; fi
+    done
+    say ""
+    say "colour scheme  ${current:-none} -> MonoSlate"
+    for entry in "${FONTS[@]}"; do
+        IFS='|' read -r group key value <<<"$entry"
+        now="$(kreadconfig6 --file kdeglobals --group "$group" --key "$key" 2>/dev/null || true)"
+        say "font $group/$key  ${now:-default} -> ${value%%,-1*}"
+    done
+    say "accent colour  follows the scheme (custom/wallpaper accent cleared)"
+    now="$(kreadconfig6 --file konsolerc --group 'Desktop Entry' --key DefaultProfile 2>/dev/null || true)"
+    say "Konsole profile  ${now:-default} -> MonoSlate.profile"
+    exit 0
+fi
+
+# ── Apply ────────────────────────────────────────────────────────────────
+backup="$BACKUPS/$STAMP"
+mkdir -p "$backup/files"
+: > "$backup/manifest"
+for p in "${TOUCHED[@]}"; do
+    if [[ -e "$p" ]]; then
+        install -Dm644 -- "$p" "$backup/files$p"
+        echo "present|$p" >> "$backup/manifest"
+    else
+        echo "absent|$p" >> "$backup/manifest"
+    fi
+done
+say "backup   $backup"
+
+install -Dm644 "$PLASMA/color-schemes/MonoSlate.colors" "$DATA_HOME/color-schemes/MonoSlate.colors"
+install -Dm644 "$PLASMA/konsole/MonoSlate.colorscheme" "$DATA_HOME/konsole/MonoSlate.colorscheme"
+install -Dm644 "$PLASMA/konsole/MonoSlate.profile" "$DATA_HOME/konsole/MonoSlate.profile"
+
+# Accent comes from the scheme: a custom or wallpaper accent would turn the
+# inverted (light) selection red everywhere.
+kwriteconfig6 --file kdeglobals --group General --key AccentColor --delete
+kwriteconfig6 --file kdeglobals --group General --key accentColorFromWallpaper false
+# plasma-apply-colorscheme skips the scheme that's already active, so force a
+# re-apply after regenerating by switching through BreezeDark.
+[[ $current == MonoSlate ]] && plasma-apply-colorscheme BreezeDark >/dev/null 2>&1 || true
+plasma-apply-colorscheme MonoSlate
+say "colours  MonoSlate"
+
+for entry in "${FONTS[@]}"; do
+    IFS='|' read -r group key value <<<"$entry"
+    kwriteconfig6 --file kdeglobals --group "$group" --key "$key" "$value"
+done
+say "fonts    Noto Sans 10 / Space Mono 10"
+
+kwriteconfig6 --file konsolerc --group 'Desktop Entry' --key DefaultProfile MonoSlate.profile
+say "konsole  MONO SLATE profile"
+
+say ""
+say "Done. Open apps pick up colours now; fonts apply to newly started apps."
+say "Undo: plasma/install.sh --revert"
