@@ -51,11 +51,16 @@ def colors_file(t: dict) -> str:
         "ForegroundNeutral": mix(t["warning"], black, 0.55),
         "ForegroundPositive": mix(t["success"], black, 0.6),
     }
+    # Inactive windows: KWin and Klassy take the title bar text and button
+    # icons from Header][Inactive, so the muted title marks the unfocused
+    # window (WM inactiveForeground below). Kirigami headers in inactive
+    # windows dim the same way.
+    fg_dim = {**fg, "ForegroundNormal": t["textMuted"]}
     sets = {
         "Button": (t["elevated"], t["subtle"], fg),
         "Complementary": (t["background"], t["surface"], fg),
         "Header": (t["background"], t["surface"], fg),
-        "Header][Inactive": (t["background"], t["surface"], fg),
+        "Header][Inactive": (t["background"], t["surface"], fg_dim),
         "Selection": (t["text"], (255, 255, 255), sel_fg),
         "Tooltip": (t["elevated"], t["subtle"], fg),
         "View": (t["background"], t["surface"], fg),

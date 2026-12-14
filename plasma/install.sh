@@ -8,6 +8,7 @@
 #   fonts    Noto Sans UI, Space Mono fixed-width
 #   konsole  MONO SLATE colours + profile, set as default
 #   kvantum  MonoSlate Kvantum style: every menu, dialog and widget in Qt apps
+#   klassy   window frames: Klassy decoration with the "MONO SLATE" preset
 #
 # Every file it touches is copied to
 # ~/.local/state/mono-slate/plasma-backups/<timestamp>/ first.
@@ -20,6 +21,8 @@
 # (hyprqt6engine), so those pick up the same colours. That's intended.
 # The Kvantum style only applies where the widget style is "kvantum": Plasma's
 # kdeglobals here, and whatever your Hyprland Qt settings choose there.
+# klassy-settings also regenerates its own "klassy" icon themes in
+# ~/.local/share/icons; they're only used if you pick them.
 set -Eeuo pipefail
 
 REPO="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -50,7 +53,16 @@ TOUCHED=(
     "$KVANTUM_HOME/kvantum.kvconfig"
     "$KVANTUM_HOME/MonoSlate/MonoSlate.kvconfig"
     "$KVANTUM_HOME/MonoSlate/MonoSlate.svg"
+    "$CONFIG_HOME/kwinrc"
+    "$CONFIG_HOME/klassy/klassyrc"
+    "$CONFIG_HOME/klassy/windecopresetsrc"
 )
+
+KLASSY_PRESET="MONO SLATE"
+DECO_GROUP=org.kde.kdecoration2
+
+# Tell KWin to reread kwinrc (decoration plugin, border size).
+kwin_reload() { dbus-send --session --type=signal /KWin org.kde.KWin.reloadConfig >/dev/null 2>&1 || true; }
 
 # Qt 6 font strings: family,size,-1,5,weight,0,…,1
 font() { printf '%s,%s,-1,5,%s,0,0,0,0,0,0,0,0,0,0,1' "$1" "$2" "${3:-400}"; }
@@ -77,6 +89,7 @@ if [[ $MODE == revert ]]; then
             say "removed  $path"
         fi
     done < "$last/manifest"
+    kwin_reload
     # Keep it, but out of the way, so the next --revert steps further back.
     mv -- "$last" "$BACKUPS/reverted-$(basename "$last")"
     say "Done. Log out and back in so every app rereads its settings."
@@ -84,7 +97,7 @@ if [[ $MODE == revert ]]; then
 fi
 
 # ── Preflight ────────────────────────────────────────────────────────────
-for gen in gen-colors.py gen-kvantum.py; do
+for gen in gen-colors.py gen-kvantum.py gen-klassy.py; do
     python3 "$PLASMA/tools/$gen" --check >/dev/null || {
         say "error: generated files are stale. Run: python3 plasma/tools/$gen"
         exit 1
@@ -104,6 +117,21 @@ have_kvantum=1
 command -v kvantummanager >/dev/null 2>&1 || {
     have_kvantum=0
     say "warning: Kvantum not installed (x11-themes/kvantum); skipping the widget style."
+}
+
+have_klassy=1
+command -v klassy-settings >/dev/null 2>&1 || {
+    have_klassy=0
+    say "warning: Klassy not installed (x11-themes/klassy); skipping window frames."
+}
+# klassy-settings is a Qt app even for its command-line options; without a
+# display (run from a TTY) it can still work offscreen.
+klassy() {
+    if [[ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]]; then
+        klassy-settings "$@"
+    else
+        QT_QPA_PLATFORM=offscreen klassy-settings "$@"
+    fi
 }
 
 families="$(fc-list : family 2>/dev/null || true)"
@@ -132,6 +160,12 @@ if [[ $MODE == check ]]; then
     if ((have_kvantum)); then
         now="$(kreadconfig6 --file kdeglobals --group KDE --key widgetStyle 2>/dev/null || true)"
         say "widget style  ${now:-Breeze} -> kvantum (theme MonoSlate)"
+    fi
+    if ((have_klassy)); then
+        now="$(kreadconfig6 --file kwinrc --group "$DECO_GROUP" --key library 2>/dev/null || true)"
+        say "window frames  ${now:-org.kde.breeze} -> org.kde.klassy (preset $KLASSY_PRESET)"
+        now="$(kreadconfig6 --file kwinrc --group "$DECO_GROUP" --key BorderSize 2>/dev/null || true)"
+        say "border size  ${now:-Normal} -> None (2 px outline, resize area kept)"
     fi
     exit 0
 fi
@@ -179,6 +213,27 @@ if ((have_kvantum)); then
     kwriteconfig6 --file "$KVANTUM_HOME/kvantum.kvconfig" --group General --key theme MonoSlate
     kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle kvantum
     say "style    Kvantum MonoSlate"
+fi
+
+if ((have_klassy)); then
+    # Presets carry the Klassy version; a different one needs --force (the
+    # keys are still validated on import).
+    preset="$PLASMA/klassy/MonoSlate.klpw"
+    want="$(sed -n 's/^version=//p' "$preset")"
+    have="$(klassy --version 2>/dev/null | awk '{print $NF}')"
+    force=()
+    if [[ "$have" != "$want" ]]; then
+        say "warning: Klassy ${have:-?} installed, preset made for $want; importing with --force."
+        force=(-f)
+    fi
+    # Load first, switch the plugin after: if the preset fails, KWin keeps
+    # the current decoration.
+    klassy "${force[@]}" -i "$preset" >/dev/null
+    klassy -w "$KLASSY_PRESET" >/dev/null
+    kwriteconfig6 --file kwinrc --group "$DECO_GROUP" --key library org.kde.klassy
+    kwriteconfig6 --file kwinrc --group "$DECO_GROUP" --key theme Klassy
+    kwin_reload
+    say "frames   Klassy, preset $KLASSY_PRESET"
 fi
 
 say ""

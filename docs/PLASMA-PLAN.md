@@ -12,7 +12,7 @@ Target: Gentoo, OpenRC + elogind, Plasma 6.7 (stable), KDE Gear 26.08.
 | 0 | Packages, profile, backups | ✅ |
 | 1 | Colour scheme, fonts, Konsole | ✅ `plasma/install.sh` |
 | 2 | Kvantum app style: every QMenu and dialog | ✅ `plasma/install.sh` |
-| 3 | Window frames: Klassy preset, border colours | |
+| 3 | Window frames: Klassy preset, border colours | ✅ `plasma/install.sh` |
 | 4 | Plasma Style: panel, popups, tooltips, widgets | |
 | 5 | Panel layout mirroring the bar | |
 | 6 | Menus and launchers: Super key, KRunner, right-click menus, Alt+Tab | |
@@ -62,9 +62,22 @@ pressed and selected states.
 
 ## 3. Window frames
 
-Klassy preset: square minimal buttons, close button red on hover, charcoal title bar, muted
-inactive title, 2 px border, 6 px corners. KDE Rounded Corners effect (built from source) for
-active/inactive outline colours. The animated gradient border can't be reproduced in KWin.
+`plasma/tools/gen-klassy.py` writes the Klassy preset `plasma/klassy/MonoSlate.klpw`
+("MONO SLATE"). The installer imports it with `klassy-settings -i`, loads it with `-w`, then
+switches KWin's decoration to Klassy. Klassy draws its own outline and clips the corners, so the
+KDE Rounded Corners effect isn't needed.
+
+- Title bar: `background`, from the scheme's Header colours. Title in Noto Sans 10 Medium,
+  centred. Inactive windows get a muted title and icons (`[Colors:Header][Inactive]`).
+- No side or bottom borders; KWin keeps an invisible resize area. A 2 px outline is the visible
+  edge: graphite (`textMuted`) when active, `border` when inactive, like the Hyprland borders.
+- 6 px corners on all four sides, also on the client area.
+- Buttons: small 3 px-radius squares, thin Kite glyphs in the title colour, a faint square on
+  hover. Close turns accent red with a white mark on hover and press.
+- Large soft shadow on the active window, medium on inactive ones.
+- The button layout isn't touched: the preset has no button keys, so System Settings keeps yours.
+
+The animated gradient border can't be reproduced in KWin.
 
 ## 4. Plasma Style (`MonoSlate`)
 
