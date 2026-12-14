@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd" >
+  <kcfgfile name=""/>
+
+  <group name="General">
+    <entry name="slots" type="Int">
+      <label>Dots always shown, like the bar's workspace count. Clicking a dot past the last desktop adds desktops up to it. More desktops than this are all shown.</label>
+      <default>10</default>
+      <min>1</min>
+      <max>20</max>
+    </entry>
+  </group>
+</kcfg>

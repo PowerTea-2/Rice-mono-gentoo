@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd" >
+  <kcfgfile name=""/>
+
+  <group name="General">
+    <entry name="timeFormat" type="String">
+      <label>Qt date format for the time.</label>
+      <default>HH:mm</default>
+    </entry>
+    <entry name="dateFormat" type="String">
+      <label>Qt date format for the date, shown upper-case.</label>
+      <default>ddd dd MMM</default>
+    </entry>
+    <entry name="showDate" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="showWeekNumbers" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="firstDayOfWeek" type="Int">
+      <label>-1 follows the region.</label>
+      <default>-1</default>
+    </entry>
+    <entry name="enabledCalendarPlugins" type="StringList">
+      <label>Calendar add-ons that supply events, holidays first.</label>
+      <default>holidaysevents</default>
+    </entry>
+    <entry name="pin" type="Bool">
+      <label>Keep the calendar open when it loses focus.</label>
+      <default>false</default>
+    </entry>
+  </group>
+</kcfg>

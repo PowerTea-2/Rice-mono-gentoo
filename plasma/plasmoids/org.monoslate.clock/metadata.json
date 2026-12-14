@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "MONO SLATE"
+            }
+        ],
+        "Category": "Date and Time",
+        "Description": "Dot-matrix time and a short date, with a month calendar",
+        "Icon": "preferences-system-time",
+        "Id": "org.monoslate.clock",
+        "Name": "MONO SLATE Clock",
+        "Version": "1.0",
+        "Website": "https://github.com/PowerTea-2/rice-mono-gentoo"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

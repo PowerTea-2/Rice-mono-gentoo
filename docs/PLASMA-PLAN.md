@@ -14,7 +14,7 @@ Target: Gentoo, OpenRC + elogind, Plasma 6.7 (stable), KDE Gear 26.08.
 | 2 | Kvantum app style: every QMenu and dialog | ✅ `plasma/install.sh` |
 | 3 | Window frames: Klassy preset, border colours | ✅ `plasma/install.sh` |
 | 4 | Plasma Style: panel, popups, tooltips, widgets | ✅ `plasma/install.sh` |
-| 5 | Panel layout mirroring the bar | |
+| 5 | Top bar and dock mirroring the bar | ✅ `plasma/panel.sh` |
 | 6 | Menus and launchers: Super key, KRunner, right-click menus, Alt+Tab | |
 | 7 | Global theme: splash, lock screen, logout screen, OSD, SDDM | |
 | 8 | Motion: KWin effects and speed | |
@@ -103,18 +103,55 @@ renders the frames offscreen the way KSvg draws them.
 - Everything else (sliders, progress bars, switches, tabs, spinners) comes from Breeze, recoloured
   by the scheme: light fills, accent tab underline.
 
-## 5. Panel (32 px, top, not floating)
+## 5. Top bar and dock
+
+![Top bar preview: launcher, desktop dots, window title, clock, stats, tray](preview-topbar.png)
+
+Four MONO SLATE widgets in `plasma/plasmoids/` (QML, no compiled code) plus stock Kickoff and
+System Tray. `plasma/tools/gen-plasmoids.py` writes each widget's `Tokens.qml` and the launcher
+icon from `Theme.qml`, `Config.qml` and `Motion.qml`.
 
 | MONO SLATE | Plasma |
 |---|---|
-| Dot-matrix launcher button | Kickoff button with a custom icon |
-| Dot workspaces | Pager (dot SVGs) or Virtual Desktop Bar |
-| Window class + title | Window Title applet |
-| Doto clock | Digital Clock with font Doto, Croatian holidays |
-| CPU / RAM / GPU | System Monitor sensors, text only |
-| Tray, caffeine, network, volume, bell | System Tray with the built-in applets |
-| CAPS | Keyboard Indicator |
-| Recording dot | Spectacle's tray indicator |
+| Dot-matrix launcher button | Kickoff with `plasma/icons/mono-slate-launcher.svg`; keeps its shortcut |
+| Dot workspaces | `org.monoslate.dots`: KWin virtual desktops |
+| Window class + title | `org.monoslate.windowtitle`: active window on this screen |
+| Doto clock | `org.monoslate.clock`: Doto time, mono date, Plasma calendar popup |
+| CPU / RAM / GPU | `org.monoslate.stats`: 5-cell meters, red at 90 % |
+| Tray, network, volume, bell, caffeine | System Tray with its built-in applets |
+| CAPS, recording dot | Keyboard Indicator and Spectacle in the tray |
+
+- Bar: top, 32 px, full width, not floating, 88 % (Translucent), always visible. Two spacers keep
+  the clock centred.
+- Dots: one per desktop, at least 10 (setting). Wide light bar for the current desktop, grey for
+  desktops with windows, hollow for empty ones, red when a window asks for attention. Click
+  switches, creating missing desktops up to the one clicked. Scroll steps. Right-click: add,
+  remove last, configure.
+- Window title: upper-case class, then the title, cut at 420 px (setting); fades on window
+  switch, hidden when nothing is focused.
+- Clock: time and date formats, week numbers, first weekday and calendar add-ons in its
+  settings. Croatian holidays (`hr_hr`) are switched on when no region is set.
+- Stats: KSystemStats sensors `cpu/all/usage`, `memory/physical/usedPercent`, `gpu/all/usage`.
+  GPU hides itself when there is no sensor; each meter can be turned off.
+- Dock: the existing bottom panel keeps only its task manager; it floats, centred, sized to its
+  icons, and moves out of the way of windows. Other widgets on it are removed (Kickoff moves to
+  the bar).
+
+```bash
+plasma/panel.sh --check    # what would change
+plasma/panel.sh            # back up, install widgets, build the bar and dock
+plasma/panel.sh --revert   # restore the last backup (repeat to step back further)
+```
+
+Backups go to `~/.local/state/mono-slate/plasma-backups/panel-*`: the panel layout files, the
+holiday region file, the icon and the widgets. The script stops before changing anything if
+another panel already sits at the top of the main screen. Plasma's shell restarts once when the
+widgets are new or changed. Re-running replaces the earlier MONO SLATE bar.
+
+Tests: `plasma/tools/plasmoid-preview/preview.py` loads each widget offscreen against mocked
+Plasma modules (fails on any QML warning) and draws the preview; `plasma/tools/layout-test.js`
+runs the layout script against a mock of Plasma's scripting API. Both run in
+`tools/preview/check.sh`.
 
 ## 6. Menus and launchers
 
@@ -150,7 +187,7 @@ for desktop switching, light blur. Wobbly, Magic Lamp and Dim Inactive off.
 | Game mode | gamemode; fullscreen games bypass compositing on Wayland; DND |
 | Scratchpad | Ghostty quick terminal or Yakuake |
 | Dashboard | Desktop or panel widgets: sensors, weather, media, calendar |
-| Dot mascot / visualiser | Small widget reusing `Mascot.qml` (the only new code) |
+| Dot mascot / visualiser | Small widget reusing `Mascot.qml` |
 | Session menu, lock | Themed logout screen, kscreenlocker |
 
 ## Limits

@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "MONO SLATE"
+            }
+        ],
+        "Category": "Windows and Tasks",
+        "Description": "Virtual desktops as a strip of dots: hollow when empty, grey with windows, a light bar for the current one",
+        "Icon": "user-desktop",
+        "Id": "org.monoslate.dots",
+        "Name": "MONO SLATE Desktops",
+        "Version": "1.0",
+        "Website": "https://github.com/PowerTea-2/rice-mono-gentoo"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

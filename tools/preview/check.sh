@@ -38,11 +38,18 @@ python3 ../../plasma/tools/gen-colors.py --check || fail=1
 python3 ../../plasma/tools/gen-kvantum.py --check || fail=1
 python3 ../../plasma/tools/gen-klassy.py --check || fail=1
 python3 ../../plasma/tools/gen-plasmastyle.py --check || fail=1
+python3 ../../plasma/tools/gen-plasmoids.py --check || fail=1
+if ! log="$(timeout 300 python3 ../../plasma/tools/plasmoid-preview/preview.py --no-png 2>&1)"; then
+    echo "FAIL    plasmoids"; grep -v '^  ok' <<<"$log" | head -10; fail=1
+else
+    echo "ok      plasmoids"
+fi
 
 if command -v node >/dev/null; then
     TZ=Europe/Zagreb node calendar-test.js || fail=1
+    node ../../plasma/tools/layout-test.js >/dev/null || { echo "FAIL    panel layout"; fail=1; }
 else
-    echo "skip    calendar tests (node not installed)"
+    echo "skip    calendar and panel layout tests (node not installed)"
 fi
 
 run state state_check.qml

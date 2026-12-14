@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "MONO SLATE"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "CPU, RAM and GPU load as dot-matrix meters",
+        "Icon": "utilities-system-monitor",
+        "Id": "org.monoslate.stats",
+        "Name": "MONO SLATE Stats",
+        "Version": "1.0",
+        "Website": "https://github.com/PowerTea-2/rice-mono-gentoo"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

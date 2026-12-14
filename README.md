@@ -159,6 +159,19 @@ fonts, Konsole, Kvantum widget style, Klassy window frames, Plasma Style) are re
 `--revert` restores the backup. `~/.config/kdeglobals` is shared with Qt apps in the Hyprland
 session, so they get the same colours.
 
+Phase 5 adds the top bar (launcher, desktop dots, window title, Doto clock, CPU/RAM/GPU meters,
+tray) and turns the bottom panel into a floating dock. Run it inside the Plasma session:
+
+```bash
+~/src/rice-mono-gentoo/plasma/panel.sh --check
+```
+
+```bash
+~/src/rice-mono-gentoo/plasma/panel.sh
+```
+
+`plasma/panel.sh --revert` puts the panels back as they were.
+
 ## Terminal (Ghostty + Starship)
 
 `dotfiles/ghostty/themes/mono-slate` uses the shell's colour tokens: charcoal `#101010`
