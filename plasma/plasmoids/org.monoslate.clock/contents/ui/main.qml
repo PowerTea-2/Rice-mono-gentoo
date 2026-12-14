@@ -3,15 +3,11 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
-import org.kde.plasma.core as PlasmaCore
-import org.kde.plasma.extras as PlasmaExtras
-import org.kde.plasma.workspace.calendar as PlasmaCalendar
 import org.kde.plasma.clock
-import org.kde.kirigami as Kirigami
 
 // MONO SLATE clock, as in the bar: dot-matrix time, a hairline, then a short
-// upper-case date. Click for the month calendar (holidays come from the
-// Holidays add-on; pick the region in this widget's settings).
+// upper-case date. Click for the month calendar (CalendarView.qml; holidays
+// come from the Holidays add-on, region in this widget's settings).
 PlasmoidItem {
     id: root
 
@@ -24,7 +20,7 @@ PlasmoidItem {
     }
 
     preferredRepresentation: compactRepresentation
-    hideOnWindowDeactivate: !Plasmoid.configuration.pin
+    hideOnWindowDeactivate: true
 
     toolTipMainText: Qt.locale().toString(now, "dddd")
     toolTipSubText: Qt.locale().toString(now, Qt.locale().dateFormat(Locale.LongFormat))
@@ -110,56 +106,26 @@ PlasmoidItem {
         }
     }
 
-    fullRepresentation: PlasmaExtras.Representation {
-        id: popup
+    fullRepresentation: CalendarView {
+        id: calendar
 
-        Kirigami.Theme.colorSet: Kirigami.Theme.Window
-        Kirigami.Theme.inherit: false
+        tk: root.tk
+        now: root.now
 
-        Layout.minimumWidth: Kirigami.Units.gridUnit * 22
-        Layout.maximumWidth: Kirigami.Units.gridUnit * 80
-        Layout.minimumHeight: Kirigami.Units.gridUnit * 25
-        Layout.maximumHeight: Kirigami.Units.gridUnit * 40
+        Layout.minimumWidth: implicitWidth
+        Layout.preferredWidth: implicitWidth
+        Layout.maximumWidth: implicitWidth
+        Layout.minimumHeight: implicitHeight
+        Layout.preferredHeight: implicitHeight
+        Layout.maximumHeight: implicitHeight
 
-        collapseMarginsHint: true
-
-        // The month view brings its own heading.
-        header: Item {}
-
-        PlasmaCalendar.EventPluginsManager {
-            id: eventPlugins
-            enabledPlugins: Plasmoid.configuration.enabledCalendarPlugins
-        }
-
+        // Open on today, not where the calendar was left.
         Connections {
             target: root
-            // Open on today, not where the calendar was left.
             function onExpandedChanged() {
-                monthView.resetToToday();
+                if (root.expanded)
+                    calendar.reset();
             }
-        }
-
-        PlasmaCalendar.MonthView {
-            id: monthView
-
-            anchors {
-                fill: parent
-                leftMargin: Kirigami.Units.smallSpacing
-                rightMargin: Kirigami.Units.smallSpacing
-                bottomMargin: Kirigami.Units.smallSpacing
-            }
-
-            borderOpacity: 0.25
-            eventPluginsManager: eventPlugins
-            today: root.now
-            firstDayOfWeek: Plasmoid.configuration.firstDayOfWeek > -1
-                ? Plasmoid.configuration.firstDayOfWeek
-                : Qt.locale().firstDayOfWeek
-            showWeekNumbers: Plasmoid.configuration.showWeekNumbers
-
-            // Heading with the pin and configure buttons, as in the stock clock.
-            showDigitalClockHeader: true
-            digitalClock: Plasmoid
         }
     }
 }

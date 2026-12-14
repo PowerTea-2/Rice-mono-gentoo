@@ -8,8 +8,8 @@ attached properties, models or enums are here.
 from enum import IntEnum
 from pathlib import Path
 
-from PySide6.QtCore import (Property, QAbstractListModel, QEnum, QModelIndex, QObject, QRect, Qt,
-                            QUrl, Signal, Slot)
+from PySide6.QtCore import (Property, QAbstractListModel, QDate, QEnum, QModelIndex, QObject, QRect,
+                            Qt, QUrl, Signal, Slot)
 from PySide6.QtGui import QColor, QFont
 from PySide6.QtQml import (ListProperty, QmlAttached, QmlUncreatable, QQmlPropertyMap,
                            qmlRegisterSingletonInstance, qmlRegisterSingletonType, qmlRegisterType,
@@ -247,6 +247,15 @@ class TasksModel(QAbstractListModel):
         if "IsActive" in values:
             self.activeTaskChanged.emit()
 
+    def remove(self, row):
+        was_active = self._rows[row].get("IsActive")
+        self.beginRemoveRows(ROOT, row, row)
+        del self._rows[row]
+        self.endRemoveRows()
+        self.countChanged.emit()
+        if was_active:
+            self.activeTaskChanged.emit()
+
     @Property(int, notify=countChanged)
     def count(self):
         return len(self._rows)
@@ -260,7 +269,7 @@ class TasksModel(QAbstractListModel):
 
     def _setting(name, kind, notify):
         def get(self):
-            return self._settings.get(name, kind())
+            return self._settings.get(name, kind() if callable(kind) else None)
 
         def put(self, v):
             self._settings[name] = v
@@ -273,6 +282,8 @@ class TasksModel(QAbstractListModel):
     filterByScreen = _setting("filterByScreen", bool, settingsChanged)
     filterByActivity = _setting("filterByActivity", bool, settingsChanged)
     screenGeometry = _setting("screenGeometry", QRect, settingsChanged)
+    filterMinimized = _setting("filterMinimized", bool, settingsChanged)
+    virtualDesktop = _setting("virtualDesktop", "QVariant", settingsChanged)
 
 
 INSTANCES = []
@@ -304,6 +315,99 @@ class VirtualDesktopInfo(QObject):
     @Property("QStringList", notify=changed)
     def desktopNames(self):
         return list(VirtualDesktopInfo.STATE["names"])
+
+
+# ── org.kde.plasma.workspace.calendar ────────────────────────────────────
+HOLIDAYS = "Holidays"   # EventDataDecorator.eventType for holidays (English)
+EVENTS = {}             # "yyyy-mm-dd" → [event dicts], set by the scene
+
+
+class DaysModel(QObject):
+    """Just the parts the clock uses: eventsForDate and the change signals.
+    Caches the last day asked for, as the real model does."""
+    dataChanged = Signal()
+    modelReset = Signal()
+    agendaUpdated = Signal(QDate)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.manager = None
+        self.events = {}
+        self._last = None
+        self._cached = []
+        self.lookups = 0
+
+    @Slot(QObject)
+    def setPluginsManager(self, manager):
+        self.manager = manager
+
+    @Slot(QDate, result="QVariantList")
+    def eventsForDate(self, date):
+        if date == self._last:
+            return self._cached
+        self._last = date
+        self.lookups += 1
+        self._cached = [dict(e) for e in self.events.get(date.toString("yyyy-MM-dd"), [])]
+        return self._cached
+
+    def deliver(self, events):
+        """Add-on data arriving; like the real model, the cached day is only
+        refreshed when today's events change."""
+        self.events = events
+        self.dataChanged.emit()
+        self.agendaUpdated.emit(QDate.currentDate())
+
+
+class Calendar(QObject):
+    changed = Signal()
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._model = DaysModel(self)
+        self._model.events = dict(EVENTS)
+        self._shown = QDate()
+        self._vals = {"days": 0, "weeks": 0, "firstDayOfWeek": 0, "today": None}
+        self.moves = []
+        CALENDARS.append(self)
+
+    def _val(name, kind, notify):
+        def get(self):
+            return self._vals[name]
+
+        def put(self, v):
+            self._vals[name] = v
+            # Like the real one: the first `today` also sets the month shown.
+            if name == "today" and not self._shown.isValid() and hasattr(v, "date"):
+                d = v.date()
+                self._shown = QDate(d.year(), d.month(), 1)
+            self.changed.emit()
+        return Property(kind, get, put, notify=notify)
+
+    days = _val("days", int, changed)
+    weeks = _val("weeks", int, changed)
+    firstDayOfWeek = _val("firstDayOfWeek", int, changed)
+    today = _val("today", "QVariant", changed)
+
+    @Property(QObject, constant=True)
+    def daysModel(self):
+        return self._model
+
+    @Property(int, notify=changed)
+    def year(self):
+        return self._shown.year() if self._shown.isValid() else 0
+
+    @Property(int, notify=changed)
+    def month(self):
+        return self._shown.month() if self._shown.isValid() else 0
+
+    @Slot(int, int)
+    def goToYearAndMonth(self, year, month):
+        self._shown = QDate(year, month, 1)
+        self.moves.append((year, month))
+        self.changed.emit()
+
+
+CALENDARS = []
 
 
 # ── org.kde.plasma.workspace.dbus ────────────────────────────────────────
@@ -341,6 +445,10 @@ class Localized(QObject):
     def i18nc(self, context, text, *args):
         return _fill(text, args)
 
+    @Slot(str, str, str, result=str)
+    def i18ndc(self, domain, context, text):
+        return text
+
 
 LOCALIZED = Localized()
 
@@ -365,7 +473,7 @@ def register(engine_import_dir: Path = HERE / "mocks"):
     qml("org.kde.plasma.core", "Action")
     qml("org.kde.plasma.extras", "Representation")
     qml("org.kde.plasma.workspace.calendar", "EventPluginsManager")
-    qml("org.kde.plasma.workspace.calendar", "MonthView")
+    qmlRegisterType(Calendar, "org.kde.plasma.workspace.calendar", 1, 0, "Calendar")
     qml("org.kde.plasma.clock", "Clock")
     qml("org.kde.ksysguard.sensors", "Sensor")
     qmlRegisterSingletonType(QUrl.fromLocalFile(str(engine_import_dir / "KCMLauncher.qml")),

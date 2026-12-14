@@ -32,6 +32,7 @@ REPO = Path(__file__).resolve().parents[3]
 PKGS = REPO / "plasma/plasmoids"
 ICON = REPO / "plasma/icons/mono-slate-launcher.svg"
 OUT = REPO / "docs/preview-topbar.png"
+OUT_CALENDAR = REPO / "docs/preview-calendar.png"
 
 APPLET_H = 22      # applet height in a 32 px panel (Panel.qml paddings of 5)
 PANEL_H = 32
@@ -89,6 +90,7 @@ class Harness:
         self.applet = mocks.Applet(pid, cfg)
         mocks.CURRENT_APPLET = self.applet
         mocks.INSTANCES.clear()
+        mocks.CALENDARS.clear()
         mocks.SESSION_BUS.calls.clear()
         self.engine = QQmlEngine()
         self.engine.rootContext().setContextObject(mocks.LOCALIZED)
@@ -153,28 +155,74 @@ class Harness:
             a.setProperty("hoverEnabled", True)
         return img
 
-    def each_item(self, fn):
+    def each_item(self, fn, window=None):
         def walk(item):
             for c in item.childItems():
                 fn(c)
                 walk(c)
-        walk(self.window.contentItem())
+        walk((window or self.window).contentItem())
 
-    def find_text(self, text):
+    def find_text(self, text, window=None):
         hits = []
-
-        def walk(item):
-            for c in item.childItems():
-                if c.property("text") == text and c.isVisible():
-                    hits.append(c)
-                walk(c)
-        walk(self.window.contentItem())
+        self.each_item(lambda c: hits.append(c) if c.property("text") == text and c.isVisible() else None,
+                       window)
         return hits
+
+    def popup(self):
+        """Build the full representation in its own window, sized to it."""
+        self.pwin = QQuickWindow()
+        self.pwin.setColor(QColor("#171717"))
+        self.pwin.resize(400, 400)
+        QMetaObject.invokeMethod(self.root, "createFull", Q_ARG("QVariant", self.pwin.contentItem()))
+        full = self.root.property("fullRepresentationItem")
+        if full is None:
+            return None
+        full.setWidth(full.implicitWidth())
+        full.setHeight(full.implicitHeight())
+        self.pwin.resize(int(full.implicitWidth()), int(full.implicitHeight()))
+        self.pwin.show()
+        QTest.qWait(50)
+        return full
+
+    def grab_popup(self) -> QImage:
+        areas = []
+        self.each_item(lambda i: areas.append(i) if i.metaObject().className().startswith("QQuickMouseArea")
+                       and i.property("hoverEnabled") else None, self.pwin)
+        for a in areas:
+            a.setProperty("hoverEnabled", False)
+        QTest.qWait(400)
+        img = self.pwin.grabWindow()
+        img.setDevicePixelRatio(self.pwin.devicePixelRatio())
+        for a in areas:
+            a.setProperty("hoverEnabled", True)
+        return img
+
+    def pclick(self, item):
+        pos = item.mapToScene(QPointF(item.width() / 2, item.height() / 2)).toPoint()
+        QTest.mouseClick(self.pwin, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, pos)
+        QTest.qWait(30)
+
+    def pwheel(self, item, dy):
+        pos = item.mapToScene(QPointF(item.width() / 2, item.height() / 2))
+        ev = QWheelEvent(pos, self.pwin.mapToGlobal(pos), QPoint(0, 0), QPoint(0, dy),
+                         Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier,
+                         Qt.ScrollPhase.NoScrollPhase, False)
+        QGuiApplication.sendEvent(self.pwin, ev)
+        QTest.qWait(30)
+
+    def texts(self, window=None):
+        out = []
+        self.each_item(lambda i: out.append(i) if i.metaObject().className().startswith("QQuickText")
+                       and i.isVisible() and i.property("text") else None, window)
+        return out
 
     def calls(self):
         return [(c["member"], c.get("arguments", [])) for c in mocks.SESSION_BUS.calls]
 
     def close(self):
+        if getattr(self, "pwin", None):
+            self.pwin.close()
+            self.pwin.deleteLater()
         self.window.close()
         self.root.deleteLater()
         self.window.deleteLater()
@@ -293,9 +341,21 @@ def test_windowtitle():
     check(h.rep().property("opacity") == 1, "no fade when only the title changes")
     tasks.update(0, IsActive=False)
     h.settle()
-    check(h.width() == 0, "nothing active → zero width")
-    tasks.update(1, IsActive=True, display="~ : nvim — Konsole")
+    check(h.root.property("appClass") == "dolphin" and h.width() > 0,
+          "popup or desktop focused → last window stays shown")
+    tasks.update(2, display="Chat (1)")
     h.settle()
+    check(h.root.property("title") == "Files — Dolphin (2)", "held window survives other rows changing")
+    QTest.qWait(30)
+    check(h.rep().property("opacity") == 1, "no fade when focus returns to the held window")
+    tasks.remove(0)
+    h.settle()
+    check(h.width() == 0, "held window closed, minimised or on another desktop → zero width")
+    tasks.update(0, IsActive=True, display="~ : nvim — Konsole")
+    h.settle()
+    check(h.root.property("appClass") == "konsole", "next active window shows again")
+    check(tasks.property("filterMinimized") is True and tasks.property("filterByVirtualDesktop") is True
+          and tasks.property("virtualDesktop") == "d2", "only this desktop's open windows")
     h.close()
 
     h = Harness("org.monoslate.windowtitle", {"showClass": False, "maxWidth": 200})
@@ -322,22 +382,131 @@ def test_clock():
     h.rep().forceActiveFocus()
     QTest.keyClick(h.window, Qt.Key.Key_Space)
     check(h.root.property("expanded") is True, "Space opens it from the keyboard")
+    check(h.root.property("hideOnWindowDeactivate") is True, "popup closes on focus loss")
     h.root.setProperty("expanded", False)
-    QMetaObject.invokeMethod(h.root, "createFull", Q_ARG("QVariant", h.window.contentItem()))
-    full = h.root.property("fullRepresentationItem")
-    check(full is not None, "calendar popup builds")
-    month = next((c for c in full.childItems() if c.property("resets") is not None), None)
-    plugins = month.property("eventPluginsManager").property("enabledPlugins") if month else None
-    check(plugins == ["holidaysevents"], "holidays add-on enabled by default")
-    h.root.setProperty("expanded", True)
-    QTest.qWait(10)
-    check(month.property("resets") >= 1, "calendar resets to today when opened")
-    check(h.root.property("hideOnWindowDeactivate") is True, "popup closes on focus loss unless pinned")
     h.close()
+
+    popup_img = test_calendar()
 
     h = Harness("org.monoslate.clock", {"showDate": False, "timeFormat": "h:mm AP"})
     check(len(h.find_text("4:25 PM")) == 1, "custom time format")
     check(not h.find_text("MON 14 DEC") and h.width() < w * 0.7, "date can be hidden")
+    h.close()
+    return img, popup_img
+
+
+def dt(text):
+    return QDateTime.fromString(text, Qt.DateFormat.ISODate)
+
+
+def ev(title, kind="Events", minor=False, start=None):
+    return {"title": title, "eventType": kind, "isMinor": minor, "isAllDay": start is None,
+            "startDateTime": dt(start or "2026-12-14T00:00:00"), "description": "", "eventColor": ""}
+
+
+EVENTS = {
+    "2026-12-05": [ev("Međunarodni dan volontera", mocks.HOLIDAYS)],
+    "2026-12-06": [ev("Sveti Nikola", mocks.HOLIDAYS)],
+    "2026-12-14": [ev("Dentist", start="2026-12-14T09:30:00"), ev("Backup", "Todo", minor=True)],
+    "2026-12-25": [ev("Božić", mocks.HOLIDAYS)],
+    "2026-12-26": [ev("Sveti Stjepan", mocks.HOLIDAYS)],
+    "2027-01-01": [ev("Nova godina", mocks.HOLIDAYS)],
+}
+
+
+def cell_dots(h, day):
+    """Colours of the event dots under the grid cell showing `day`."""
+    label = next(t for t in h.find_text(day, h.pwin) if t.property("font").pixelSize() == 11)
+    cell = label.parentItem()
+    row = next(c for c in cell.childItems() if c.metaObject().className().startswith("QQuickRow"))
+    return [d.property("color").name() for d in row.childItems()
+            if d.metaObject().className().startswith("QQuickRectangle")]
+
+
+def test_calendar():
+    print("org.monoslate.clock calendar")
+    mocks.EVENTS.clear()
+    mocks.EVENTS.update(EVENTS)
+    h = Harness("org.monoslate.clock", {"firstDayOfWeek": 1})
+    full = h.popup()
+    cal = mocks.CALENDARS[-1]
+    check(full is not None and cal._model.manager is not None, "popup builds, add-ons wired to the model")
+    plugins = cal._model.manager.property("enabledPlugins")
+    check(plugins == ["holidaysevents"], "holidays add-on on by default")
+    check(cal.property("year") == 2026 and cal.property("month") == 12, "backend on this month")
+    img = h.grab_popup()
+
+    check(len(h.find_text("DECEMBER 2026", h.pwin)) == 1, "caption MONTH YEAR")
+    heads = [t.property("text") for t in h.texts(h.pwin) if t.property("font").pixelSize() == 9
+             and len(t.property("text")) == 1]
+    check(heads[:7] == ["M", "T", "W", "T", "F", "S", "S"], f"weekdays from Monday ({''.join(heads[:7])})")
+    today = h.find_text("14", h.pwin)[0]
+    check(today.property("color").name() == "#101010" and today.property("font").bold(),
+          "today: dark bold numeral")
+    square = next(c for c in today.parentItem().childItems() if c.property("radius") == 4)
+    check(square.property("color").name() == "#eeeeee", "on a light square")
+    days = [t for t in h.texts(h.pwin)
+            if t.property("font").pixelSize() == 11 and t.property("text").isdigit()]
+    check(days[0].property("text") == "30" and days[0].property("color").name() == "#4a4a4a"
+          and days[-1].property("text") == "3" and len(days) == 35,
+          "5 weeks, Mon 30 Nov to Sun 3 Jan, other months muted")
+    check(cell_dots(h, "25") == ["#d71921"], "holiday: accent dot")
+    check(cell_dots(h, "14") == ["#eeeeee", "#707070"], "event white, minor grey")
+    check(cell_dots(h, "13") == [], "no events, no dots")
+    agenda = [t.property("text") for t in h.texts(h.pwin) if t.property("text") in ("Dentist", "Backup")]
+    check(agenda == ["Backup", "Dentist"], f"today's agenda, minor first ({agenda})")
+    check(len(h.find_text("09:30", h.pwin)) == 1 and len(h.find_text("TODAY  ·  MON 14 DEC", h.pwin)) == 1,
+          "agenda header and times")
+
+    h.pclick(h.find_text("25", h.pwin)[0])
+    check(len(h.find_text("FRI 25 DEC", h.pwin)) == 1 and len(h.find_text("Božić", h.pwin)) == 1
+          and len(h.find_text("HOLIDAY", h.pwin)) == 1 and len(h.find_text("ALL DAY", h.pwin)) == 1,
+          "click a day → its agenda")
+    h.pclick(h.find_text("2", h.pwin)[0])
+    check(len(h.find_text("Nothing scheduled", h.pwin)) == 1
+          and len(h.find_text("Sat 5 Dec  ·  Međunarodni dan volontera", h.pwin)) == 1,
+          "empty day → next item on screen")
+
+    h.pclick(h.find_text("1", h.pwin)[-1])
+    check(len(h.find_text("JANUARY 2027  ↺", h.pwin)) == 1 and (2027, 1) in cal.moves,
+          "next month's day → that month, backend follows")
+    check(len(h.find_text("Nova godina", h.pwin)) == 1, "with its agenda")
+    h.pclick(h.find_text("JANUARY 2027  ↺", h.pwin)[0])
+    check(len(h.find_text("DECEMBER 2026", h.pwin)) == 1 and full.property("selectedKey") == "",
+          "caption click → back to today")
+
+    h.pclick(h.find_text("→", h.pwin)[0])
+    check(full.property("offset") == 1, "→ next month")
+    h.pclick(h.find_text("←", h.pwin)[0])
+    h.pclick(h.find_text("←", h.pwin)[0])
+    check(full.property("offset") == -1 and len(h.find_text("NOVEMBER 2026  ↺", h.pwin)) == 1, "← previous")
+    full.forceActiveFocus()
+    QTest.keyClick(h.pwin, Qt.Key.Key_Right)
+    QTest.keyClick(h.pwin, Qt.Key.Key_Right)
+    check(full.property("offset") == 1, "→ key")
+    QTest.keyClick(h.pwin, Qt.Key.Key_Home)
+    check(full.property("offset") == 0, "Home → today")
+    h.pwheel(h.find_text("14", h.pwin)[0], -120)
+    check(full.property("offset") == 1, "wheel down → next month")
+    h.root.setProperty("expanded", True)
+    QTest.qWait(10)
+    check(full.property("offset") == 0, "opens on today")
+
+    standup = ev("Standup", start="2026-12-14T08:00:00")
+    cal._model.deliver({**EVENTS, "2026-12-14": EVENTS["2026-12-14"] + [standup],
+                        "2026-12-10": [ev("Gym", start="2026-12-10T18:00:00")]})
+    QTest.qWait(20)
+    check(cell_dots(h, "10") == ["#eeeeee"], "events arriving later show up")
+    agenda = [t.property("text") for t in h.texts(h.pwin)
+              if t.property("text") in ("Dentist", "Backup", "Standup")]
+    check(agenda == ["Backup", "Standup", "Dentist"], f"today's agenda refreshes, by time ({agenda})")
+    h.close()
+
+    h = Harness("org.monoslate.clock", {"showWeekNumbers": True, "firstDayOfWeek": 1})
+    h.popup()
+    weeks = [t.property("text") for t in h.texts(h.pwin) if t.property("color").name() == "#4a4a4a"
+             and t.property("font").pixelSize() == 9]
+    check(weeks == ["49", "50", "51", "52", "53"], f"ISO week numbers ({weeks})")
     h.close()
     return img
 
@@ -371,13 +540,34 @@ def test_config_pages():
     for pid in sorted(p.name for p in PKGS.iterdir()):
         keys = set(defaults(pid))
         used = config_keys_used(pid)
-        internal = {"pin", "enabledCalendarPlugins"}
+        internal = {"enabledCalendarPlugins"}
         check(used <= keys, f"{pid}: every cfg_ key is in main.xml")
         missing = sorted(keys - internal - used)
         check(not missing, f"{pid}: every main.xml key has a control {missing}")
         for f in sorted((PKGS / pid / "contents").rglob("*.qml")):
             text = f.read_text()
             check(text.count("{") == text.count("}"), f"{f.relative_to(PKGS)} braces balance")
+
+
+def popup_frame(content: QImage) -> QImage:
+    """The calendar inside a popup frame like the Plasma Style's: surface,
+    hairline border, 6 px corners, on the desktop background."""
+    dpr = 2
+    pad = 24
+    w = content.width() / dpr + 2 * pad
+    hgt = content.height() / dpr + 2 * pad
+    img = QImage(int(w * dpr), int(hgt * dpr), QImage.Format.Format_ARGB32_Premultiplied)
+    img.setDevicePixelRatio(dpr)
+    img.fill(QColor("#101010"))
+    p = QPainter(img)
+    p.setRenderHint(QPainter.RenderHint.Antialiasing)
+    frame = QRectF(pad - 6.5, pad - 6.5, content.width() / dpr + 13, content.height() / dpr + 13)
+    p.setPen(QColor("#333333"))
+    p.setBrush(QColor("#171717"))
+    p.drawRoundedRect(frame, 6, 6)
+    p.drawImage(QPointF(pad, pad), content)
+    p.end()
+    return img
 
 
 def panel(images):
@@ -424,9 +614,10 @@ def main():
     images = {
         "dots": test_dots(),
         "title": test_windowtitle(),
-        "clock": test_clock(),
+        "clock": None,
         "stats": test_stats(),
     }
+    images["clock"], calendar = test_clock()
     test_config_pages()
     if WARNINGS:
         print("QML warnings:")
@@ -439,6 +630,8 @@ def main():
     if "--no-png" not in sys.argv:
         panel(images).save(str(OUT))
         print(f"wrote {OUT.relative_to(REPO)}")
+        popup_frame(calendar).save(str(OUT_CALENDAR))
+        print(f"wrote {OUT_CALENDAR.relative_to(REPO)}")
 
 
 if __name__ == "__main__":

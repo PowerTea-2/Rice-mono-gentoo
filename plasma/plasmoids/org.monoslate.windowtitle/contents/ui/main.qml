@@ -7,12 +7,18 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.taskmanager as TaskManager
 
 // Class + title of the active window, as in the bar: a small upper-case mono
-// class name, then the title in the UI font. Only for windows on this screen;
-// empty (zero width) when the desktop has focus.
+// class name, then the title in the UI font. Only for windows on this screen
+// and desktop. While a panel popup or the desktop has focus, the last window
+// stays shown, as long as it's still open, here and not minimised; otherwise
+// the widget is empty (zero width).
 PlasmoidItem {
     id: root
 
     readonly property Tokens tk: Tokens {}
+
+    TaskManager.VirtualDesktopInfo {
+        id: desktops
+    }
 
     TaskManager.TasksModel {
         id: tasks
@@ -20,24 +26,54 @@ PlasmoidItem {
         sortMode: TaskManager.TasksModel.SortDisabled
         screenGeometry: Plasmoid.containment.screenGeometry
         filterByScreen: true
-        filterByVirtualDesktop: false
+        virtualDesktop: desktops.currentDesktop
+        filterByVirtualDesktop: true
         filterByActivity: false
+        filterMinimized: true
     }
 
-    // Bumped whenever the active task or its data changes; bindings below
-    // read it so they re-evaluate (QModelIndex data isn't notifiable).
+    // The window shown: the active one, else the last one that was.
+    property string heldKey: ""
+    property int shownRow: -1
+    // Bumped on every refresh; bindings below read it so they re-evaluate
+    // (QModelIndex data isn't notifiable).
     property int revision: 0
+
+    function winKey(row) {
+        return String(tasks.data(tasks.index(row, 0), TaskManager.AbstractTasksModel.WinIdList) ?? "");
+    }
+    function refresh() {
+        const active = tasks.activeTask;
+        if (active.valid) {
+            shownRow = active.row;
+            heldKey = winKey(shownRow);
+        } else {
+            shownRow = -1;
+            for (let i = 0; heldKey !== "" && i < tasks.count; i++) {
+                if (winKey(i) === heldKey) {
+                    shownRow = i;
+                    break;
+                }
+            }
+            if (shownRow < 0)
+                heldKey = "";
+        }
+        revision++;
+    }
     Connections {
         target: tasks
-        function onActiveTaskChanged() { root.revision++; }
-        function onDataChanged() { root.revision++; }
-        function onModelReset() { root.revision++; }
+        function onActiveTaskChanged() { root.refresh(); }
+        function onDataChanged() { root.refresh(); }
+        function onRowsInserted() { root.refresh(); }
+        function onRowsRemoved() { root.refresh(); }
+        function onModelReset() { root.refresh(); }
+        function onLayoutChanged() { root.refresh(); }
     }
+    Component.onCompleted: refresh()
 
     function role(r) {
         revision; // dependency
-        const idx = tasks.activeTask;
-        return idx.valid ? tasks.data(idx, r) : undefined;
+        return shownRow >= 0 && shownRow < tasks.count ? tasks.data(tasks.index(shownRow, 0), r) : undefined;
     }
 
     readonly property string title: role(Qt.DisplayRole) ?? ""

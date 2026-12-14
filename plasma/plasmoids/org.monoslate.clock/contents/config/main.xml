@@ -28,9 +28,5 @@
       <label>Calendar add-ons that supply events, holidays first.</label>
       <default>holidaysevents</default>
     </entry>
-    <entry name="pin" type="Bool">
-      <label>Keep the calendar open when it loses focus.</label>
-      <default>false</default>
-    </entry>
   </group>
 </kcfg>

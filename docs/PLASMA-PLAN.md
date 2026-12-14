@@ -107,6 +107,8 @@ renders the frames offscreen the way KSvg draws them.
 
 ![Top bar preview: launcher, desktop dots, window title, clock, stats, tray](preview-topbar.png)
 
+![Clock popup: month grid with today, holiday and event dots, agenda](preview-calendar.png)
+
 Four MONO SLATE widgets in `plasma/plasmoids/` (QML, no compiled code) plus stock Kickoff and
 System Tray. `plasma/tools/gen-plasmoids.py` writes each widget's `Tokens.qml` and the launcher
 icon from `Theme.qml`, `Config.qml` and `Motion.qml`.
@@ -116,7 +118,7 @@ icon from `Theme.qml`, `Config.qml` and `Motion.qml`.
 | Dot-matrix launcher button | Kickoff with `plasma/icons/mono-slate-launcher.svg`; keeps its shortcut |
 | Dot workspaces | `org.monoslate.dots`: KWin virtual desktops |
 | Window class + title | `org.monoslate.windowtitle`: active window on this screen |
-| Doto clock | `org.monoslate.clock`: Doto time, mono date, Plasma calendar popup |
+| Doto clock | `org.monoslate.clock`: Doto time, mono date, the dashboard's month calendar |
 | CPU / RAM / GPU | `org.monoslate.stats`: 5-cell meters, red at 90 % |
 | Tray, network, volume, bell, caffeine | System Tray with its built-in applets |
 | CAPS, recording dot | Keyboard Indicator and Spectacle in the tray |
@@ -128,9 +130,13 @@ icon from `Theme.qml`, `Config.qml` and `Motion.qml`.
   switches, creating missing desktops up to the one clicked. Scroll steps. Right-click: add,
   remove last, configure.
 - Window title: upper-case class, then the title, cut at 420 px (setting); fades on window
-  switch, hidden when nothing is focused.
+  switch. While a panel popup or the desktop has focus the last window stays shown, until it
+  closes, minimises or leaves this desktop.
 - Clock: time and date formats, week numbers, first weekday and calendar add-ons in its
-  settings. Croatian holidays (`hr_hr`) are switched on when no region is set.
+  settings. The popup is the dashboard's calendar card: today as a light square, dots for
+  holidays (red), events (white) and minor items (grey), the selected day's agenda below; arrows,
+  ←/→ or the wheel change month, the title or Home returns to today. Events come from Plasma's
+  calendar add-ons; Croatian holidays (`hr_hr`) are switched on when no region is set.
 - Stats: KSystemStats sensors `cpu/all/usage`, `memory/physical/usedPercent`, `gpu/all/usage`.
   GPU hides itself when there is no sensor; each meter can be turned off.
 - Dock: the existing bottom panel keeps only its task manager; it floats, centred, sized to its
