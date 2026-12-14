@@ -35,6 +35,7 @@ run() {  # name file [QUERY]
 }
 
 python3 ../../plasma/tools/gen-colors.py --check || fail=1
+python3 ../../plasma/tools/gen-kvantum.py --check || fail=1
 
 if command -v node >/dev/null; then
     TZ=Europe/Zagreb node calendar-test.js || fail=1

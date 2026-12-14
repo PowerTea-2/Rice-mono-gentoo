@@ -15,42 +15,12 @@ Outputs:
 """
 import re
 import sys
-from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
-THEME = REPO / "quickshell/mono-slate/core/Theme.qml"
-CONFIG = REPO / "quickshell/mono-slate/core/Config.qml"
+from monoslate_tokens import REPO, hex_rgb, load_tokens, mix, rgb, write_or_check
+
 GHOSTTY = REPO / "dotfiles/ghostty/themes/mono-slate"
 OUT_COLORS = REPO / "plasma/color-schemes/MonoSlate.colors"
 OUT_KONSOLE = REPO / "plasma/konsole/MonoSlate.colorscheme"
-
-
-def hex_rgb(h: str) -> tuple:
-    h = h.lstrip("#")
-    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
-
-
-def rgb(c) -> str:
-    return ",".join(str(v) for v in c)
-
-
-def load_tokens() -> dict:
-    t = {k: hex_rgb(v) for k, v in
-         re.findall(r'readonly property color (\w+): "(#[0-9A-Fa-f]{6})"', THEME.read_text())}
-    m = re.search(r'property string accent: "(#[0-9A-Fa-f]{6})"', CONFIG.read_text())
-    if not m:
-        sys.exit("gen-colors: default accent not found in Config.qml")
-    t["accent"] = hex_rgb(m.group(1))
-    need = ["background", "surface", "elevated", "subtle", "border", "borderStrong", "text",
-            "textSecondary", "textMuted", "textDisabled", "accent", "success", "warning", "error"]
-    missing = [k for k in need if k not in t]
-    if missing:
-        sys.exit(f"gen-colors: tokens missing from Theme.qml: {', '.join(missing)}")
-    return t
-
-
-def mix(a, b, f):
-    return tuple(round(x + (y - x) * f) for x, y in zip(a, b))
 
 
 def colors_file(t: dict) -> str:
@@ -96,7 +66,11 @@ def colors_file(t: dict) -> str:
            "# from quickshell/mono-slate/core/Theme.qml. Do not edit by hand.", ""]
     out += ["[ColorEffects:Disabled]", "Color=56,56,56", "ColorAmount=0", "ColorEffect=0",
             "ContrastAmount=0.65", "ContrastEffect=1", "IntensityAmount=0.1", "IntensityEffect=2", ""]
-    out += ["[ColorEffects:Inactive]", "ChangeSelectionColor=false", "Enable=false", ""]
+    # Inactive windows: no dimming, but the selection switches to a window
+    # colour tinted towards the selection (KColorScheme's ChangeSelectionColor).
+    # Some views (Dolphin's Places) draw inactive selected text with the
+    # normal text colour, which would vanish on the light selection bar.
+    out += ["[ColorEffects:Inactive]", "ChangeSelectionColor=true", "Enable=false", ""]
     for name, (bg, alt, f) in sets.items():
         out.append(f"[Colors:{name}]")
         rows = {"BackgroundAlternate": alt, "BackgroundNormal": bg, **deco, **f}
@@ -150,20 +124,9 @@ def konsole_file(t: dict) -> str:
 
 
 def main():
-    check = "--check" in sys.argv[1:]
     t = load_tokens()
-    stale = []
-    for path, text in ((OUT_COLORS, colors_file(t)), (OUT_KONSOLE, konsole_file(t))):
-        if check:
-            if not path.exists() or path.read_text() != text:
-                stale.append(path.relative_to(REPO))
-        else:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text)
-            print(f"wrote {path.relative_to(REPO)}")
-    if stale:
-        print("out of date (run plasma/tools/gen-colors.py):", *stale, sep="\n  ")
-        sys.exit(1)
+    write_or_check({OUT_COLORS: colors_file(t), OUT_KONSOLE: konsole_file(t)},
+                   "--check" in sys.argv[1:], "gen-colors.py")
 
 
 if __name__ == "__main__":

@@ -7,22 +7,26 @@
 #   colors   MonoSlate colour scheme (generated from Theme.qml)
 #   fonts    Noto Sans UI, Space Mono fixed-width
 #   konsole  MONO SLATE colours + profile, set as default
+#   kvantum  MonoSlate Kvantum style: every menu, dialog and widget in Qt apps
 #
 # Every file it touches is copied to
 # ~/.local/state/mono-slate/plasma-backups/<timestamp>/ first.
 #
 #   plasma/install.sh            apply
 #   plasma/install.sh --check    show what would change, change nothing
-#   plasma/install.sh --revert   restore the most recent backup
+#   plasma/install.sh --revert   undo the most recent run (repeat to go further back)
 #
 # Note: ~/.config/kdeglobals is also read by Qt apps in the Hyprland session
 # (hyprqt6engine), so those pick up the same colours. That's intended.
+# The Kvantum style only applies where the widget style is "kvantum": Plasma's
+# kdeglobals here, and whatever your Hyprland Qt settings choose there.
 set -Eeuo pipefail
 
 REPO="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 PLASMA="$REPO/plasma"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+KVANTUM_HOME="$CONFIG_HOME/Kvantum"
 BACKUPS="${XDG_STATE_HOME:-$HOME/.local/state}/mono-slate/plasma-backups"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 
@@ -43,6 +47,9 @@ TOUCHED=(
     "$DATA_HOME/color-schemes/MonoSlate.colors"
     "$DATA_HOME/konsole/MonoSlate.colorscheme"
     "$DATA_HOME/konsole/MonoSlate.profile"
+    "$KVANTUM_HOME/kvantum.kvconfig"
+    "$KVANTUM_HOME/MonoSlate/MonoSlate.kvconfig"
+    "$KVANTUM_HOME/MonoSlate/MonoSlate.svg"
 )
 
 # Qt 6 font strings: family,size,-1,5,weight,0,…,1
@@ -58,7 +65,7 @@ FONTS=(
 
 # ── Revert ───────────────────────────────────────────────────────────────
 if [[ $MODE == revert ]]; then
-    last="$(find "$BACKUPS" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort | tail -1)"
+    last="$(find "$BACKUPS" -mindepth 1 -maxdepth 1 -type d -name '2*' 2>/dev/null | sort | tail -1)"
     [[ -n "$last" && -f "$last/manifest" ]] || { say "No backup found in $BACKUPS."; exit 1; }
     say "Restoring $last"
     while IFS='|' read -r state path; do
@@ -70,15 +77,19 @@ if [[ $MODE == revert ]]; then
             say "removed  $path"
         fi
     done < "$last/manifest"
+    # Keep it, but out of the way, so the next --revert steps further back.
+    mv -- "$last" "$BACKUPS/reverted-$(basename "$last")"
     say "Done. Log out and back in so every app rereads its settings."
     exit 0
 fi
 
 # ── Preflight ────────────────────────────────────────────────────────────
-python3 "$PLASMA/tools/gen-colors.py" --check >/dev/null || {
-    say "error: generated files are stale. Run: python3 plasma/tools/gen-colors.py"
-    exit 1
-}
+for gen in gen-colors.py gen-kvantum.py; do
+    python3 "$PLASMA/tools/$gen" --check >/dev/null || {
+        say "error: generated files are stale. Run: python3 plasma/tools/$gen"
+        exit 1
+    }
+done
 
 missing=()
 for cmd in kwriteconfig6 kreadconfig6 plasma-apply-colorscheme; do
@@ -88,6 +99,12 @@ if ((${#missing[@]})); then
     say "error: missing ${missing[*]} (installed with kde-plasma/plasma-meta)."
     exit 1
 fi
+
+have_kvantum=1
+command -v kvantummanager >/dev/null 2>&1 || {
+    have_kvantum=0
+    say "warning: Kvantum not installed (x11-themes/kvantum); skipping the widget style."
+}
 
 families="$(fc-list : family 2>/dev/null || true)"
 for f in "Noto Sans" "Space Mono"; do
@@ -112,6 +129,10 @@ if [[ $MODE == check ]]; then
     say "accent colour  follows the scheme (custom/wallpaper accent cleared)"
     now="$(kreadconfig6 --file konsolerc --group 'Desktop Entry' --key DefaultProfile 2>/dev/null || true)"
     say "Konsole profile  ${now:-default} -> MonoSlate.profile"
+    if ((have_kvantum)); then
+        now="$(kreadconfig6 --file kdeglobals --group KDE --key widgetStyle 2>/dev/null || true)"
+        say "widget style  ${now:-Breeze} -> kvantum (theme MonoSlate)"
+    fi
     exit 0
 fi
 
@@ -152,6 +173,15 @@ say "fonts    Noto Sans 10 / Space Mono 10"
 kwriteconfig6 --file konsolerc --group 'Desktop Entry' --key DefaultProfile MonoSlate.profile
 say "konsole  MONO SLATE profile"
 
+if ((have_kvantum)); then
+    install -Dm644 "$PLASMA/kvantum/MonoSlate/MonoSlate.kvconfig" "$KVANTUM_HOME/MonoSlate/MonoSlate.kvconfig"
+    install -Dm644 "$PLASMA/kvantum/MonoSlate/MonoSlate.svg" "$KVANTUM_HOME/MonoSlate/MonoSlate.svg"
+    kwriteconfig6 --file "$KVANTUM_HOME/kvantum.kvconfig" --group General --key theme MonoSlate
+    kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle kvantum
+    say "style    Kvantum MonoSlate"
+fi
+
 say ""
-say "Done. Open apps pick up colours now; fonts apply to newly started apps."
+say "Done. Open apps pick up colours now; fonts and the widget style apply to"
+say "newly started apps (log out and in to restart Plasma itself)."
 say "Undo: plasma/install.sh --revert"

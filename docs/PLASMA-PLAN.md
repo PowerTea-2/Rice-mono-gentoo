@@ -11,7 +11,7 @@ Target: Gentoo, OpenRC + elogind, Plasma 6.7 (stable), KDE Gear 26.08.
 |---|---|---|
 | 0 | Packages, profile, backups | ✅ |
 | 1 | Colour scheme, fonts, Konsole | ✅ `plasma/install.sh` |
-| 2 | Kvantum app style: every QMenu and dialog | |
+| 2 | Kvantum app style: every QMenu and dialog | ✅ `plasma/install.sh` |
 | 3 | Window frames: Klassy preset, border colours | |
 | 4 | Plasma Style: panel, popups, tooltips, widgets | |
 | 5 | Panel layout mirroring the bar | |
@@ -40,6 +40,20 @@ Target: Gentoo, OpenRC + elogind, Plasma 6.7 (stable), KDE Gear 26.08.
   same colours.
 
 ## 2. Kvantum (`MonoSlate`)
+
+![Kvantum preview: active window, inactive window, menu](preview-kvantum.png)
+
+`plasma/tools/gen-kvantum.py` generates the kvconfig and every SVG object (nine-patch frames,
+check boxes, radios, arrows, slider knob) from `Theme.qml`. Objects it doesn't draw fall back to
+Kvantum's default theme, so it covers everything a desktop shows. `plasma/tools/kv-preview.sh`
+renders a widget gallery offscreen for review.
+
+- Buttons: elevated, hairline border, radius 4; pressed and toggled are inverted.
+- Tool buttons flat until hovered; text fields darkest with an accent border on focus.
+- Menus: surface, radius 6; the hovered item is the inverted bar with dark text and arrows.
+- Item views: translucent hover, inverted selection, grey selection in inactive windows.
+- Tabs: no box, accent underline on the active one. Scrollbars: 8 px pill, no groove.
+- Check boxes and radios: outlined off, filled light with a dark mark when on.
 
 Styles every QMenu: desktop, panel, widget and taskbar right-click; the window menu; Dolphin; tray
 app menus; Kickoff's right-click menus. It also styles file dialogs, polkit, KWallet, System

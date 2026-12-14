@@ -145,8 +145,8 @@ with Waybar exactly as before.
 ## Plasma 6 (in progress)
 
 MONO SLATE as a theme for the stock Plasma desktop, for a floating-window session next to
-Hyprland. Plan and status: [docs/PLASMA-PLAN.md](docs/PLASMA-PLAN.md). Phase 1 (colour scheme,
-fonts, Konsole) is ready:
+Hyprland. Plan and status: [docs/PLASMA-PLAN.md](docs/PLASMA-PLAN.md). Phases 1–2 (colour scheme,
+fonts, Konsole, Kvantum widget style) are ready:
 
 ```bash
 ~/src/rice-mono-gentoo/plasma/install.sh --check
