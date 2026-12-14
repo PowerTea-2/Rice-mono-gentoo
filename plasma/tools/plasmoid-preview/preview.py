@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Load each MONO SLATE plasmoid against mocked Plasma modules, check its
-behaviour, and render the top bar to docs/preview-topbar.png.
+"""Load each MONO SLATE plasmoid and the window switcher against mocked
+Plasma modules, check their behaviour, and render the top bar, the calendar
+and the switcher to docs/preview-{topbar,calendar,switcher}.png.
 
 Needs PySide6 (pip install PySide6-Essentials); runs offscreen. Any QML
 warning (type error, binding loop, missing property) fails the run.
@@ -18,10 +19,10 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ.setdefault("QT_QUICK_BACKEND", "software")
 os.environ.setdefault("QT_SCALE_FACTOR", "2")
 
-from PySide6.QtCore import (Q_ARG, QDateTime, QMetaObject, QPoint, QPointF, QRectF, Qt,  # noqa: E402
+from PySide6.QtCore import (Q_ARG, QDateTime, QMetaObject, QPoint, QPointF, QRect, QRectF, Qt,  # noqa: E402
                             QUrl, qInstallMessageHandler)
 from PySide6.QtGui import QColor, QGuiApplication, QImage, QPainter, QWheelEvent  # noqa: E402
-from PySide6.QtQml import QJSValue, QQmlComponent, QQmlEngine  # noqa: E402
+from PySide6.QtQml import QJSValue, QQmlComponent, QQmlEngine, QQmlProperty  # noqa: E402
 from PySide6.QtQuick import QQuickWindow  # noqa: E402
 from PySide6.QtSvg import QSvgRenderer  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
@@ -33,6 +34,8 @@ PKGS = REPO / "plasma/plasmoids"
 ICON = REPO / "plasma/icons/mono-slate-launcher.svg"
 OUT = REPO / "docs/preview-topbar.png"
 OUT_CALENDAR = REPO / "docs/preview-calendar.png"
+SWITCHER = REPO / "plasma/kwin/tabbox/org.monoslate.switcher"
+OUT_SWITCHER = REPO / "docs/preview-switcher.png"
 
 APPLET_H = 22      # applet height in a 32 px panel (Panel.qml paddings of 5)
 PANEL_H = 32
@@ -144,7 +147,7 @@ class Harness:
         # Resting state: no hover (the pointer from earlier tests may still
         # be over the window), then let colours settle.
         areas = []
-        self.each_item(lambda i: areas.append(i) if i.metaObject().className().startswith("QQuickMouseArea")
+        self.each_item(lambda i: areas.append(i) if i.inherits("QQuickMouseArea")
                        and i.property("hoverEnabled") else None)
         for a in areas:
             a.setProperty("hoverEnabled", False)
@@ -186,7 +189,7 @@ class Harness:
 
     def grab_popup(self) -> QImage:
         areas = []
-        self.each_item(lambda i: areas.append(i) if i.metaObject().className().startswith("QQuickMouseArea")
+        self.each_item(lambda i: areas.append(i) if i.inherits("QQuickMouseArea")
                        and i.property("hoverEnabled") else None, self.pwin)
         for a in areas:
             a.setProperty("hoverEnabled", False)
@@ -212,7 +215,7 @@ class Harness:
 
     def texts(self, window=None):
         out = []
-        self.each_item(lambda i: out.append(i) if i.metaObject().className().startswith("QQuickText")
+        self.each_item(lambda i: out.append(i) if i.inherits("QQuickText")
                        and i.isVisible() and i.property("text") else None, window)
         return out
 
@@ -418,9 +421,9 @@ def cell_dots(h, day):
     """Colours of the event dots under the grid cell showing `day`."""
     label = next(t for t in h.find_text(day, h.pwin) if t.property("font").pixelSize() == 11)
     cell = label.parentItem()
-    row = next(c for c in cell.childItems() if c.metaObject().className().startswith("QQuickRow"))
+    row = next(c for c in cell.childItems() if c.inherits("QQuickRow"))
     return [d.property("color").name() for d in row.childItems()
-            if d.metaObject().className().startswith("QQuickRectangle")]
+            if d.inherits("QQuickRectangle")]
 
 
 def test_calendar():
@@ -549,9 +552,199 @@ def test_config_pages():
             check(text.count("{") == text.count("}"), f"{f.relative_to(PKGS)} braces balance")
 
 
+WINDOWS = {"w1": {"kind": "terminal"}, "w2": {"kind": "files"}, "w3": {"kind": "web"},
+           "w4": {"kind": "media"}, "w5": {"kind": "terminal"}}
+CLIENTS = [
+    {"caption": "~ : nvim — Konsole", "windowId": "w1", "icon": "utilities-terminal", "closeable": True},
+    {"caption": "Documents — Dolphin", "windowId": "w2", "icon": "system-file-manager", "closeable": True},
+    {"caption": "Nothing OS design notes — Firefox", "windowId": "w3", "icon": "firefox", "closeable": True},
+    {"caption": "Music", "windowId": "w4", "icon": "multimedia-player", "closeable": True, "minimized": True},
+    {"caption": "htop — Konsole", "windowId": "w5", "icon": "utilities-terminal", "closeable": False},
+]
+
+
+class Switcher:
+    """Switcher.qml wired up as main.qml does: moved() writes the index back
+    like KWin's TabBoxSwitcher, activated() and closeRequested() go to the
+    model."""
+
+    def __init__(self, clients, current=0, screen=None):
+        self.engine = QQmlEngine()
+        self.engine.rootContext().setContextObject(mocks.LOCALIZED)
+        self.engine.rootContext().setContextProperty("mockWindows", WINDOWS)
+        self.model = mocks.ClientModel(clients)
+        self.moves = []
+        self.window = QQuickWindow()
+        self.window.setColor(QColor("#171717"))
+        # Kept: the item dies with its component.
+        qml = QUrl.fromLocalFile(str(SWITCHER / "contents/ui/Switcher.qml"))
+        self.comp = comp = QQmlComponent(self.engine, qml)
+        self.root = comp.createWithInitialProperties(
+            {"model": self.model, "currentIndex": current,
+             "screenGeometry": screen or QRect(0, 0, 1920, 1080)})
+        if comp.isError() or self.root is None:
+            for e in comp.errors():
+                print("  QML error:", e.toString())
+            sys.exit("switcher: failed to load")
+        QQmlEngine.setObjectOwnership(self.root, QQmlEngine.ObjectOwnership.CppOwnership)
+        self.root.moved.connect(self.on_moved)
+        self.root.activated.connect(self.model.activate)
+        self.root.closeRequested.connect(self.model.close)
+        self.root.setParentItem(self.window.contentItem())
+        self.fit()
+        self.window.show()
+        self.root.forceActiveFocus()
+        QTest.qWait(300)
+
+    def on_moved(self, index):
+        self.moves.append(index)
+        self.root.setProperty("currentIndex", index)
+
+    def fit(self):
+        self.window.resize(int(self.root.width()), int(self.root.height()))
+
+    def items(self, kind):
+        out = []
+
+        def walk(item):
+            for c in item.childItems():
+                if c.inherits(kind):
+                    out.append(c)
+                walk(c)
+        walk(self.window.contentItem())
+        return out
+
+    def tiles(self):
+        return sorted((t for t in self.items("QQuickMouseArea") if t.property("caption") is not None),
+                      key=lambda t: t.property("index"))
+
+    def texts(self):
+        return [t.property("text") for t in self.items("QQuickText") if t.isVisible() and visible(t)]
+
+    def dots(self):
+        row = next(r for r in self.items("QQuickRow") if r.property("height") == 6)
+        return row, [d for d in row.childItems() if d.inherits("QQuickRectangle")]
+
+    def key(self, key):
+        QTest.keyClick(self.window, key)
+        QTest.qWait(30)
+
+    def point(self, item, dx=None, dy=None):
+        return item.mapToScene(QPointF(item.width() / 2 if dx is None else dx,
+                                       item.height() / 2 if dy is None else dy)).toPoint()
+
+    def grab(self):
+        areas = [a for a in self.items("QQuickMouseArea") if a.property("hoverEnabled")]
+        for a in areas:
+            a.setProperty("hoverEnabled", False)
+        QTest.qWait(400)
+        img = self.window.grabWindow()
+        img.setDevicePixelRatio(self.window.devicePixelRatio())
+        for a in areas:
+            a.setProperty("hoverEnabled", True)
+        return img
+
+    def close(self):
+        self.window.close()
+        self.root.deleteLater()
+        self.window.deleteLater()
+        QTest.qWait(10)
+
+
+def visible(item):
+    while item is not None:
+        if not item.isVisible() or item.opacity() == 0:
+            return False
+        item = item.parentItem()
+    return True
+
+
+def test_switcher():
+    print("org.monoslate.switcher")
+    s = Switcher(CLIENTS, current=1)
+    texts = s.texts()
+    check("WINDOWS" in texts and "2 / 5" in texts, f"caption row WINDOWS · 2 / 5 {texts[:2]}")
+    grid = s.items("QQuickGridView")[0]
+    check(grid.property("count") == 5 and int(grid.width()) == 5 * 224, "5 windows in one row of 5")
+    check(abs(int(grid.height()) - (117 + 26 + 16)) <= 1, "thumbnails take the screen's 16:9 shape")
+    tiles = s.tiles()
+    current = [t.property("index") for t in tiles if t.property("current")]
+    check(current == [1], f"window 2 is current {current}")
+    QTest.qWait(200)
+    outlines = [QColor(QQmlProperty.read(t.childItems()[0], "border.color")).name(QColor.NameFormat.HexArgb)
+                for t in tiles]
+    check(outlines[1] == "#ffeeeeee" and outlines.count("#00000000") == 4,
+          f"light outline on the current window only {outlines}")
+    check([t.property("caption") for t in tiles][:2] == ["~ : nvim — Konsole", "Documents — Dolphin"],
+          "captions from the model")
+    frames = {t.property("index"): next(c for c in t.childItems() if c.property("radius") == 4)
+              for t in tiles}
+    check(frames[3].opacity() == 0.5 and frames[0].opacity() == 1, "minimised window dimmed")
+    thumbs = [t for t in s.items("QQuickItem") if t.property("wId") is not None]
+    check(sorted(t.property("wId") for t in thumbs) == ["w1", "w2", "w3", "w4", "w5"],
+          "a live thumbnail per window, by window id")
+    row, dots = s.dots()
+    check(row.isVisible() and len(dots) == 5, "a dot per window")
+    QTest.qWait(300)
+    check([int(d.width()) for d in dots] == [6, 18, 6, 6, 6], "current window's dot is the wide bar")
+
+    s.key(Qt.Key.Key_Right)
+    check(s.moves == [2] and "3 / 5" in s.texts(), f"→ moves to the next window {s.moves}")
+    s.key(Qt.Key.Key_Left)
+    s.key(Qt.Key.Key_Left)
+    s.key(Qt.Key.Key_Left)
+    check(s.moves == [2, 1, 0, 4], f"← wraps from the first to the last {s.moves}")
+    QTest.qWait(300)
+    check([int(d.width()) for d in s.dots()[1]] == [6, 6, 6, 6, 18], "dot follows the current window")
+
+    tile = s.tiles()[2]
+    QTest.mouseMove(s.window, s.point(tile))
+    QTest.qWait(50)
+    close = next(a for a in s.items("QQuickMouseArea") if a.parentItem() is tile and int(a.width()) == 20)
+    check(close.isVisible(), "hover shows the close button")
+    QTest.mouseClick(s.window, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, s.point(close))
+    QTest.qWait(30)
+    check(s.model.calls == [("close", 2)], f"close button closes that window {s.model.calls}")
+    QTest.mouseClick(s.window, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
+                     s.point(tile, dy=tile.height() - 10))
+    QTest.qWait(30)
+    check(s.model.calls[-1] == ("activate", 2), "click switches to the window")
+    unclosable = s.tiles()[4]
+    QTest.mouseMove(s.window, s.point(unclosable))
+    QTest.qWait(50)
+    close4 = next(a for a in s.items("QQuickMouseArea")
+                  if a.parentItem() is unclosable and int(a.width()) == 20)
+    check(not close4.isVisible(), "no close button on a window that can't close")
+    QTest.mouseMove(s.window, QPoint(1, 1))
+    s.root.setProperty("currentIndex", 1)
+    QTest.qWait(50)
+    image = s.grab()
+
+    s.model.set_rows([])
+    QTest.qWait(50)
+    check("No open windows" in s.texts() and not s.dots()[0].isVisible()
+          and not any("/" in t for t in s.texts()), "empty: placeholder, no dots, no count")
+    s.close()
+
+    many = [dict(CLIENTS[i % 5], caption=f"Window {i + 1}") for i in range(50)]
+    s = Switcher(many, current=49)
+    grid = s.items("QQuickGridView")[0]
+    rows = round(grid.height() / grid.property("cellHeight"))
+    check(rows == 4 and int(grid.width()) == 7 * 224, f"50 windows: 7 columns, 4 rows on screen ({rows})")
+    check(grid.property("contentY") > 0, "scrolled to keep the current window in view")
+    check(not s.dots()[0].isVisible(), "no dot strip past 40 windows")
+    s.close()
+
+    s = Switcher(CLIENTS[:2], screen=QRect(0, 0, 2560, 1080))
+    check(int(s.items("QQuickGridView")[0].height()) == round(208 * 1080 / 2560) + 26 + 16,
+          "ultrawide: flatter thumbnails")
+    s.close()
+    return image
+
+
 def popup_frame(content: QImage) -> QImage:
-    """The calendar inside a popup frame like the Plasma Style's: surface,
-    hairline border, 6 px corners, on the desktop background."""
+    """A popup or the switcher inside a frame like the Plasma Style's:
+    surface, hairline border, 6 px corners, on the desktop background."""
     dpr = 2
     pad = 24
     w = content.width() / dpr + 2 * pad
@@ -619,6 +812,7 @@ def main():
     }
     images["clock"], calendar = test_clock()
     test_config_pages()
+    switcher = test_switcher()
     if WARNINGS:
         print("QML warnings:")
         for w in WARNINGS:
@@ -632,6 +826,8 @@ def main():
         print(f"wrote {OUT.relative_to(REPO)}")
         popup_frame(calendar).save(str(OUT_CALENDAR))
         print(f"wrote {OUT_CALENDAR.relative_to(REPO)}")
+        popup_frame(switcher).save(str(OUT_SWITCHER))
+        print(f"wrote {OUT_SWITCHER.relative_to(REPO)}")
 
 
 if __name__ == "__main__":

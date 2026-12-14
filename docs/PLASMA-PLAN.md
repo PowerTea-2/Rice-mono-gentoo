@@ -15,7 +15,7 @@ Target: Gentoo, OpenRC + elogind, Plasma 6.7 (stable), KDE Gear 26.08.
 | 3 | Window frames: Klassy preset, border colours | ✅ `plasma/install.sh` |
 | 4 | Plasma Style: panel, popups, tooltips, widgets | ✅ `plasma/install.sh` |
 | 5 | Top bar and dock mirroring the bar | ✅ `plasma/panel.sh` |
-| 6 | Menus and launchers: Super key, KRunner, right-click menus, Alt+Tab | |
+| 6 | Menus and launchers: Super key, KRunner, Alt+Tab | ✅ `plasma/menus.sh` |
 | 7 | Global theme: splash, lock screen, logout screen, OSD, SDDM | |
 | 8 | Motion: KWin effects and speed | |
 | 9 | Tool replacements | |
@@ -161,13 +161,40 @@ runs the layout script against a mock of Plasma's scripting API. Both run in
 
 ## 6. Menus and launchers
 
-- Super key opens KRunner (apps, calculator, commands, clipboard, power, windows); Kickoff stays
-  on the panel button.
-- Desktop right-click: Mouse Actions → Standard Menu trimmed to wallpaper, terminal, run command,
-  lock, leave, edit mode.
-- Dolphin and desktop file menus: service menus "Set as wallpaper", "Open in Ghostty".
-- Alt+Tab: custom KWin task switcher (dot-grid thumbnails, light selection).
-- Overview and Desktop Grid: colours and blur only.
+![Window switcher: caption row, thumbnails, current window outlined, dot strip](preview-switcher.png)
+
+- Meta opens KRunner, centred on the screen like the MONO SLATE launcher
+  (`krunnerrc [General] FreeFloating=true`). It keeps Alt+Space, Alt+F2 and Search. Its list
+  uses the Plasma Style's highlight. The Application Launcher keeps Alt+F1 and the bar button.
+  Meta only moves when it's on the Application Launcher and that has another key; if
+  kglobalaccel doesn't give it to KRunner, the launcher keeps it.
+- Alt+Tab and Alt+\`: `org.monoslate.switcher`, a KWin window switcher
+  (`plasma/kwin/tabbox/`, QML, `Tokens.qml` generated like the widgets'). A card on the Plasma
+  Style popup frame: `WINDOWS` and `n / total` in mono caps, live thumbnails in the screen's
+  shape, the current window outlined in light grey, minimised ones dimmed, a close button on
+  hover (red when pointed at), and under them a dot strip like the bar's, the current window a
+  wide bar. Up to 85 % of the screen wide and 60 % high, scrolling past that. Arrow keys move,
+  a click switches.
+- Right-click menus get the Kvantum look (phase 2); what's in them stays as Plasma ships it. The
+  desktop-menu trim and Dolphin service menus planned here were dropped: they change behaviour,
+  not looks.
+- Overview and Desktop Grid follow the colour scheme and Plasma Style; nothing to add.
+
+```bash
+plasma/menus.sh --check    # current switcher, KRunner position and shortcuts, what would change
+plasma/menus.sh            # back up, install the switcher, centre KRunner, move Meta
+plasma/menus.sh --revert   # undo the last run (repeat to step back further)
+```
+
+Backups go to `~/.local/state/mono-slate/plasma-backups/menus-*`: the three settings and two
+shortcuts it changes, plus copies of `kwinrc` and `krunnerrc`. Undo puts back only those settings
+and shortcuts and removes the switcher, so other changes made since stay. KWin keeps a loaded
+switcher until it restarts, so an updated switcher shows after the next login.
+
+Tests: `preview.py` loads the switcher against a mocked KWin model (keys, wrap-around, dots,
+close, click, empty and 50-window cases) and draws the preview; `plasma/tools/menus-test.sh` runs
+`menus.sh` against stand-ins for KWin, kglobalaccel and the config tools. Both run in
+`tools/preview/check.sh`.
 
 ## 7. Global theme `org.monoslate.desktop`
 

@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "KWin/WindowSwitcher",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "MONO SLATE"
+            }
+        ],
+        "Description": "Window thumbnails on a MONO SLATE card, with a dot strip like the bar's desktop dots",
+        "Icon": "preferences-system-windows-switcher-thumbnail-grid",
+        "Id": "org.monoslate.switcher",
+        "License": "GPL",
+        "Name": "MONO SLATE"
+    },
+    "X-Plasma-API": "declarativeappletscript"
+}

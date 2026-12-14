@@ -17,7 +17,8 @@ for f in "${qmlfiles[@]}"; do
     fi
 done
 
-for f in "${qmlfiles[@]}"; do
+mapfile -t plasmaqml < <(find ../../plasma/plasmoids ../../plasma/kwin -name '*.qml')
+for f in "${qmlfiles[@]}" "${plasmaqml[@]}"; do
     if pyside6-qmllint "$f" 2>&1 | grep -q '\[syntax\]'; then
         echo "SYNTAX  $f"; fail=1
     fi
@@ -40,9 +41,14 @@ python3 ../../plasma/tools/gen-klassy.py --check || fail=1
 python3 ../../plasma/tools/gen-plasmastyle.py --check || fail=1
 python3 ../../plasma/tools/gen-plasmoids.py --check || fail=1
 if ! log="$(timeout 300 python3 ../../plasma/tools/plasmoid-preview/preview.py --no-png 2>&1)"; then
-    echo "FAIL    plasmoids"; grep -v '^  ok' <<<"$log" | head -10; fail=1
+    echo "FAIL    plasmoids and window switcher"; grep -v '^  ok' <<<"$log" | head -10; fail=1
 else
-    echo "ok      plasmoids"
+    echo "ok      plasmoids and window switcher"
+fi
+if ! log="$(timeout 120 ../../plasma/tools/menus-test.sh 2>&1)"; then
+    echo "FAIL    plasma/menus.sh"; grep -v '^  ok' <<<"$log" | head -10; fail=1
+else
+    echo "ok      plasma/menus.sh"
 fi
 
 if command -v node >/dev/null; then

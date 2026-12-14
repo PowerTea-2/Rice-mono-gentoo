@@ -3,9 +3,10 @@
 
 Outputs:
   plasma/plasmoids/<id>/contents/ui/Tokens.qml   palette, sizes, spacing, motion
+  plasma/kwin/tabbox/<id>/contents/ui/Tokens.qml the same, for the window switcher
   plasma/icons/mono-slate-launcher.svg           3x3 dot-matrix launcher icon
 
-Each plasmoid is its own package, so each gets a copy of Tokens.qml.
+Each package is installed on its own, so each gets a copy of Tokens.qml.
 
   gen-plasmoids.py           write the files
   gen-plasmoids.py --check   exit 1 if they are out of date
@@ -21,6 +22,7 @@ MOTION = REPO / "quickshell/mono-slate/core/Motion.qml"
 PLASMOIDS = REPO / "plasma/plasmoids"
 IDS = ["org.monoslate.dots", "org.monoslate.windowtitle", "org.monoslate.clock",
        "org.monoslate.stats"]
+SWITCHER = REPO / "plasma/kwin/tabbox/org.monoslate.switcher"
 ICON = REPO / "plasma/icons/mono-slate-launcher.svg"
 
 COLORS = ["background", "surface", "elevated", "subtle", "border", "borderStrong", "text",
@@ -113,6 +115,7 @@ def main() -> None:
     t, s = load_tokens(), scalars()
     qml = tokens_qml(t, s)
     outputs = {PLASMOIDS / pid / "contents/ui/Tokens.qml": qml for pid in IDS}
+    outputs[SWITCHER / "contents/ui/Tokens.qml"] = qml
     outputs[ICON] = icon_svg(t)
     write_or_check(outputs, check, "gen-plasmoids.py")
 

@@ -1,8 +1,9 @@
-"""Stand-ins for the Plasma QML modules the MONO SLATE plasmoids import.
+"""Stand-ins for the Plasma QML modules the MONO SLATE plasmoids and window
+switcher import.
 
-Only what the plasmoids use is mocked, with the same names, types and enum
-values as the real modules (plasma-workspace, libplasma, kirigami,
-libksysguard 6.7). Pure-QML mocks live in mocks/*.qml; the ones that need
+Only what they use is mocked, with the same names, types and enum values as
+the real modules (plasma-workspace, libplasma, kirigami, libksysguard, kwin
+6.7). Pure-QML mocks live in mocks/*.qml; the ones that need
 attached properties, models or enums are here.
 """
 from enum import IntEnum
@@ -424,6 +425,47 @@ class SessionBus(QObject):
 SESSION_BUS = SessionBus()
 
 
+# ── org.kde.kwin (window switcher) ───────────────────────────────────────
+class ClientModel(QAbstractListModel):
+    """KWin's TabBox ClientModel: rows are dicts with its role names;
+    activate() and close() are recorded in .calls."""
+    NAMES = ["caption", "desktopName", "minimized", "windowId", "closeable", "icon"]
+    ROLES = {int(Qt.ItemDataRole.UserRole) + 1 + i: n for i, n in enumerate(NAMES)}
+
+    def __init__(self, rows, parent=None):
+        super().__init__(parent)
+        self._rows = [dict(r) for r in rows]
+        self.calls = []
+
+    def rowCount(self, parent=ROOT):
+        return 0 if parent.isValid() else len(self._rows)
+
+    def roleNames(self):
+        return {k: v.encode() for k, v in self.ROLES.items()}
+
+    def data(self, index, role=Qt.ItemDataRole.DisplayRole):
+        if not index.isValid() or index.row() >= len(self._rows):
+            return None
+        row = self._rows[index.row()]
+        if role == Qt.ItemDataRole.DisplayRole:
+            return row.get("caption", "")
+        name = self.ROLES.get(role)
+        return row.get(name, False if name in ("minimized", "closeable") else "") if name else None
+
+    def set_rows(self, rows):
+        self.beginResetModel()
+        self._rows = [dict(r) for r in rows]
+        self.endResetModel()
+
+    @Slot(int)
+    def activate(self, index):
+        self.calls.append(("activate", index))
+
+    @Slot(int)
+    def close(self, index):
+        self.calls.append(("close", index))
+
+
 # ── KLocalizedContext (i18n functions) ───────────────────────────────────
 def _fill(text, args):
     for i, a in enumerate(args, 1):
@@ -445,6 +487,10 @@ class Localized(QObject):
     def i18nc(self, context, text, *args):
         return _fill(text, args)
 
+    @Slot(str, str, result=str)
+    def i18nd(self, domain, text):
+        return text
+
     @Slot(str, str, str, result=str)
     def i18ndc(self, domain, context, text):
         return text
@@ -461,6 +507,7 @@ def register(engine_import_dir: Path = HERE / "mocks"):
     qmlRegisterUncreatableType(Theme, "org.kde.kirigami", 2, 0, "Theme", "attached")
     qmlRegisterSingletonType(QUrl.fromLocalFile(str(engine_import_dir / "Units.qml")),
                              "org.kde.kirigami", 2, 0, "Units")
+    qmlRegisterType(QUrl.fromLocalFile(str(engine_import_dir / "Icon.qml")), "org.kde.kirigami", 2, 0, "Icon")
 
     qmlRegisterUncreatableType(AbstractTasksModel, "org.kde.taskmanager", 0, 1, "AbstractTasksModel",
                                "enums")
@@ -476,6 +523,7 @@ def register(engine_import_dir: Path = HERE / "mocks"):
     qmlRegisterType(Calendar, "org.kde.plasma.workspace.calendar", 1, 0, "Calendar")
     qml("org.kde.plasma.clock", "Clock")
     qml("org.kde.ksysguard.sensors", "Sensor")
+    qml("org.kde.kwin", "WindowThumbnail")
     qmlRegisterSingletonType(QUrl.fromLocalFile(str(engine_import_dir / "KCMLauncher.qml")),
                              "org.kde.kcmutils", 1, 0, "KCMLauncher")
 

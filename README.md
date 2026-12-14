@@ -172,6 +172,19 @@ tray) and turns the bottom panel into a floating dock. Run it inside the Plasma 
 
 `plasma/panel.sh --revert` puts the panels back as they were.
 
+Phase 6 makes Meta open KRunner, centred like the MONO SLATE launcher (the Application Launcher
+keeps Alt+F1 and the bar button), and installs the MONO SLATE Alt+Tab switcher:
+
+```bash
+~/src/rice-mono-gentoo/plasma/menus.sh --check
+```
+
+```bash
+~/src/rice-mono-gentoo/plasma/menus.sh
+```
+
+`plasma/menus.sh --revert` puts the shortcuts and switcher back.
+
 ## Terminal (Ghostty + Starship)
 
 `dotfiles/ghostty/themes/mono-slate` uses the shell's colour tokens: charcoal `#101010`
