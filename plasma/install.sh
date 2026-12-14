@@ -122,7 +122,7 @@ command -v kvantummanager >/dev/null 2>&1 || {
 have_klassy=1
 command -v klassy-settings >/dev/null 2>&1 || {
     have_klassy=0
-    say "warning: Klassy not installed (x11-themes/klassy); skipping window frames."
+    say "warning: Klassy not installed (gui-apps/klassy); skipping window frames."
 }
 # klassy-settings is a Qt app even for its command-line options; without a
 # display (run from a TTY) it can still work offscreen.
