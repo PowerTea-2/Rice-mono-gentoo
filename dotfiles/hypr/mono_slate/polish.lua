@@ -7,6 +7,7 @@
 -- ============================================================
 
 local qs = "qs -c mono-slate ipc call "
+local bin = os.getenv("HOME") .. "/.local/bin/"
 
 -- ── Borders: animated graphite ──────────────────────────────
 -- A polished-metal sweep: white highlight → greys → near-black and back,
@@ -85,6 +86,8 @@ hl.bind(mod .. " + SPACE", hl.dsp.exec_cmd(qs .. "dashboard toggle"))
 hl.bind(mod .. " + I",     hl.dsp.exec_cmd(qs .. "settings toggle"))
 hl.bind(mod .. " + B",     hl.dsp.exec_cmd(qs .. "launcher wallpapers"))
 hl.bind(mod .. " + G",     hl.dsp.exec_cmd(qs .. "gamemode toggle"))
+-- Hide notification popups (they stay in the center; SwayNC too)
+hl.bind(mod .. " + CTRL + N", hl.dsp.exec_cmd(bin .. "mono-slate-notify hide"))
 
 -- Move windows: Super + Shift + W/A/S/D
 hl.bind(mod .. " + SHIFT + W", hl.dsp.window.move({ direction = "up" }))

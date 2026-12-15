@@ -39,6 +39,8 @@ Scope {
         function server(enabled: bool): void { Config.notifications.server = enabled; }
         function toggle(): void { ShellState.toggleOverlay("notifications"); }
         function dnd(): void { Notifications.toggleDnd(); }
+        // Hide the popups; they stay in the center (Super+Ctrl+N).
+        function hidePopups(): void { Notifications.hideAll(); }
         function clear(): void { Notifications.clearAll(); }
         // Re-check whether SwayNC still holds the name (after stopping it).
         function refresh(): void { Notifications.checkConflict(); }

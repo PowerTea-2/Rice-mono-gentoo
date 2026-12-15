@@ -11,13 +11,14 @@ Rectangle {
 
     required property var entry
     // Placeholder used if the entry is gone before this delegate is.
-    readonly property var e: entry ?? ({ appName: "", summary: "", body: "", iconSource: "", time: 0,
+    readonly property var e: entry ?? ({ appName: "", summary: "", body: "", iconSource: "", time: 0, repeats: 1,
                                          critical: false, actions: [], defaultAction: null, hovered: false })
     property bool showApp: true
     property bool elevated: false       // popups float; center cards sit flat
 
-    // X button: remove the notification. Body click without a default
-    // action: just get it out of the way (popups hide, center ignores).
+    // X button or middle-click: remove the notification. Body click: the
+    // default action, or without one just get it out of the way (popups
+    // hide, center ignores). Right-click: out of the way, no action.
     // Popups: a hairline along the bottom that drains over the timeout.
     // Holds while hovered; restarts when the sender replaces the content.
     property bool countdown: false
@@ -36,11 +37,14 @@ Rectangle {
     }
 
     Component.onCompleted: restartDrain()
+    // A card can go away under the pointer (dismissed, replaced) without a
+    // leave event; don't leave its entry held.
+    Component.onDestruction: if (root.entry && root.countdown && area.containsMouse) root.entry.hovered = false
     onTimeoutChanged: restartDrain()
     Connections {
         target: root.entry
         ignoreUnknownSignals: true
-        function onTimeChanged() { if (!root.e.hovered) root.restartDrain(); }
+        function onPopupClockChanged() { if (!root.e.hovered) root.restartDrain(); }
         function onHoveredChanged() {
             if (root.e.hovered) { drain.stop(); root.remaining = 1; }
             else root.restartDrain();
@@ -82,16 +86,22 @@ Rectangle {
         return Qt.formatDateTime(new Date(t), "dd MMM").toUpperCase();
     }
 
+    function click(button) {
+        if (!root.entry) return;
+        if (button === Qt.MiddleButton) root.dismissRequested();
+        else if (button === Qt.RightButton || !root.e.defaultAction) root.hideRequested();
+        else Notifications.invoke(root.entry, root.e.defaultAction);
+    }
+
     MouseArea {
         id: area
         anchors.fill: parent
         hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         cursorShape: root.e.defaultAction ? Qt.PointingHandCursor : Qt.ArrowCursor
-        onContainsMouseChanged: if (root.entry) root.entry.hovered = containsMouse
-        onClicked: {
-            if (root.e.defaultAction) Notifications.invoke(root.entry, root.e.defaultAction);
-            else root.hideRequested();
-        }
+        // Only popups hold their timeout while pointed at.
+        onContainsMouseChanged: if (root.entry && root.countdown) root.entry.hovered = containsMouse
+        onClicked: mouse => root.click(mouse.button)
     }
 
     Column {
@@ -103,25 +113,26 @@ Rectangle {
         width: parent.width - Theme.space.l * 2 - (root.e.critical ? Theme.space.s : 0)
         spacing: Theme.space.s
 
-        // ── Header: icon, app, time, close ─────────────────────────────────
+        // ── Header: app (popups; the center groups by app), time, repeats ──
         Item {
             width: parent.width
             height: 16
-            visible: root.showApp
 
             Txt {
                 id: app
+                visible: root.showApp
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.e.appName.toUpperCase()
                 color: Theme.color.textMuted
                 font.pixelSize: Theme.size.tiny
                 font.letterSpacing: 1.4
-                width: Math.min(implicitWidth, parent.width - 80)
+                width: visible ? Math.min(implicitWidth, parent.width - 110) : 0
             }
 
             Txt {
-                anchors { left: app.right; leftMargin: Theme.space.m; verticalCenter: parent.verticalCenter }
-                text: root.relTime(root.e.time)
+                anchors { left: app.right; leftMargin: app.visible ? Theme.space.m : 0; verticalCenter: parent.verticalCenter }
+                // "×3": identical notifications folded into this one.
+                text: { Notifications.minute; return root.relTime(root.e.time) + (root.e.repeats > 1 ? "  ×" + root.e.repeats : ""); }
                 color: Theme.color.textMuted
                 font.pixelSize: Theme.size.tiny
             }

@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.2.0 (2026-12-15)
+
+**Fixed**
+- Notification popups stayed up until clicked whenever the app set its own timeout. Quickshell
+  hands over that timeout in milliseconds (its docs say seconds); it was multiplied by 1000, so
+  5 s became about 83 minutes. Popups now time out as the app asks, kept between 2 and 60 s
+  (5 s when the app doesn't say).
+- Songs changing one after another stacked a popup each. A new notification now replaces older ones
+  from the same app that say the same thing: same stack tag, a player's next track (matched
+  against MPRIS), or identical text (shown once, `×N`).
+- A popup removed under the pointer could stay "hovered" and never time out.
+- Popups waiting past the on-screen limit timed out unseen; they now wait for a slot.
+- The unread count counted every arrival, replacements included; it now counts the history. The
+  bell's count turned red for any critical notification in history; now only for an unread one.
+
+**New**
+- Settings → Notifications: **Use apps' timeouts**, **Track popups**.
+- Notification mouse: right-click hides a popup without its action, middle-click dismisses.
+  Middle-click on the bell, Super+Ctrl+N (polish module), `mono-slate-notify hide` or
+  `ipc call notifications hidePopups` hides all popups (SwayNC too). Cards show their age and
+  repeat count.
+- Launcher: web search as the last row (or `?query`), `launcher.webSearch`, default DuckDuckGo.
+- Night light schedule (Settings → OSD & Display): on/off at set times, manual changes hold
+  until the next switch time, missed switch times caught up at start.
+
+**Tooling**
+- Logic checks for notifications, launcher rows and the night light schedule.
+
 ## 1.1.0 (2026-12-08)
 
 **New**

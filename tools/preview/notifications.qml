@@ -35,6 +35,10 @@ Window {
         mk({ appName: "Discord", summary: "nyx", body: "the dot matrix graphs look sick", appIcon: "" });
         mk({ appName: "Battery Monitor", summary: "Disk almost full", body: "/ has 4% free space remaining.",
              urgency: NotificationUrgency.Critical, appIcon: "" });
+        // Folded repeats show a count; consecutive tracks replace each other.
+        for (let i = 0; i < 3; i++) mk({ appName: "Updates", summary: "3 updates available", body: "emerge -uDN @world", appIcon: "" });
+        mk({ appName: "Spotify", summary: "Angel", body: "Massive Attack", appIcon: "" });
+        mk({ appName: "Spotify", summary: "Teardrop", body: "Massive Attack", appIcon: "" });
     }
 
     // Regression: dismissing while cards are on screen must not leave

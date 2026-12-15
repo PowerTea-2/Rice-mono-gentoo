@@ -127,6 +127,9 @@ Singleton {
                 property int visibleRows: 8
                 // Dim the screen behind the launcher (0 disables).
                 property real scrim: 0.35
+                // Last row of a search, or "?query": open this URL with %s
+                // replaced by the query. Empty turns it off.
+                property string webSearch: "https://duckduckgo.com/?q=%s"
             }
 
             property JsonObject dashboard: JsonObject {
@@ -171,6 +174,12 @@ Singleton {
                 // Night light via hyprsunset; state persists across restarts.
                 property bool nightLight: false
                 property int nightLightTemperature: 4500
+                // On at `from`, off at `to` (24 h "HH:MM"; may cross midnight).
+                property bool nightLightSchedule: false
+                property string nightLightFrom: "20:00"
+                property string nightLightTo: "07:00"
+                // Bookkeeping: the last switch time the schedule acted on (ms).
+                property real nightLightScheduleApplied: 0
             }
 
             property JsonObject notifications: JsonObject {
@@ -178,8 +187,15 @@ Singleton {
                 // SwayNC (mono-slate-shell use-notifications).
                 property bool server: false
                 property bool dnd: false
-                // Popup timeout (ms) when the sender doesn't specify one.
+                // Popup timeout (ms) when the sender doesn't specify one, or
+                // for every popup with appTimeouts off.
                 property int timeout: 5000
+                // Honour the timeout an app asks for (2-60 s; "never" only
+                // with buttons to press). Critical ones stay either way.
+                property bool appTimeouts: true
+                // Players' "now playing" notifications pop up (the OSD shows
+                // track changes too); history keeps the latest either way.
+                property bool trackPopups: true
                 property int historyLimit: 50
                 property int maxPopups: 4
                 property int width: 380

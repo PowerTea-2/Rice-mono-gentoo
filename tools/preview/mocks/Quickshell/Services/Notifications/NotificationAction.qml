@@ -1,2 +1,3 @@
 import QtQml
-QtObject { property string identifier; property string text; function invoke() { console.log("[mock] invoke", identifier); } }
+QtObject { property string identifier; property string text; property int invoked: 0
+           function invoke() { invoked++; console.log("[mock] invoke", identifier); } }

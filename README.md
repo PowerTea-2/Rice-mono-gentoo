@@ -252,7 +252,7 @@ This follows the Quickshell log.
 | Gamepad | Shown while game mode is on. Click turns it off. |
 | Coffee | Caffeine toggle (existing elogind script) |
 | Volume | Click: Dashboard (Audio). Middle-click: pavucontrol. Right-click: mute. Scroll: ±5 %. |
-| Bell | Notification center (SwayNC until switched). Right-click: Do Not Disturb. Shows unread count. |
+| Bell | Notification center (SwayNC until switched). Right-click: Do Not Disturb. Middle-click: hide popups (they stay in the center). Shows the unread count, red while an unread one is critical. |
 
 Keyboard: all existing Hyprland binds are unchanged unless you apply the
 Super + E change below.
@@ -265,6 +265,8 @@ Super + E change below.
 | `2^10*3`, `sqrt(2)`, `pi*2` | Calculator row. Enter copies the result to the clipboard. |
 | `>command` | Runs `sh -c command` |
 | `game`, `lock`, `dnd`, `wall`… (2+ letters) | Up to 4 **action** rows after the apps: lock, suspend, log out, restart, shut down, caffeine, night light, game mode, Do Not Disturb, wallpapers, clipboard, dashboard, settings. Log out / restart / shut down open the session menu on that item, so they still need confirming. |
+| Anything (2+ characters) | Last row: **search the web** for it, opened with `xdg-open`. A query nothing else matches is one Enter away. Engine: `launcher.webSearch` (Settings → Launcher; default DuckDuckGo, `%s` is the query, empty turns it off). Nothing is sent until you pick the row. |
+| `?query` | Only the web search row |
 | Empty query | Recently used apps first, then A–Z |
 
 Keys: ↑/↓, Tab/Shift+Tab, Ctrl+N/P, Ctrl+J/K, PgUp/PgDn, Enter, Esc. Click outside to close.
@@ -355,7 +357,8 @@ instances. Times with a time zone are shown as local wall time.
   animation since they animate themselves.
 - New binds (all were free): Super+Space dashboard, Super+I settings, Super+Shift+WASD move
   window, Super+Ctrl+WASD resize (hold to repeat), Super+LMB drag, Super+RMB resize, Super+J
-  toggle split, Super+C center, Super+B wallpapers, Super+G game mode.
+  toggle split, Super+C center, Super+B wallpapers, Super+G game mode, Super+Ctrl+N hide
+  notification popups (shell or SwayNC).
 
 ```bash
 ~/src/rice-mono-gentoo/tools/hypr/apply-polish.sh --check
@@ -374,8 +377,8 @@ storage, volume, now playing), **Audio** (levels, mute, output/input device sele
 **Network** (connection, throughput graphs, Wi-Fi list when a Wi-Fi device exists),
 **Media** (MPRIS: art, seek, controls, player switcher), **Power** (caffeine, lock, idle
 timeline from hypridle.conf, power profile if a profiles daemon exists, CPU driver/governor/EPP,
-sched_ext scheduler), **Display** (night light via hyprsunset with colour temperature, monitor
-mode/scale/VRR/HDR info) and **System** (per-core CPU,
+sched_ext scheduler), **Display** (night light via hyprsunset with colour temperature and an
+optional schedule, monitor mode/scale/VRR/HDR info) and **System** (per-core CPU,
 temperatures, frequencies, GPU power/fan/clocks, memory/swap/zram, storage, kernel, uptime).
 
 Keys: ←/→ or Ctrl+Tab switch sections, 1–7 jump, Tab moves between controls, ←/→ adjust a
@@ -386,6 +389,14 @@ sensors your hardware doesn't expose are hidden.
 
 IPC: `qs -c mono-slate ipc call dashboard toggle`, or `… dashboard show <section>`
 (`show` closes the panel if that section is already showing).
+
+### Night light schedule
+
+Settings → OSD & Display → **Night light schedule**: on at one time, off at another (24 h,
+default 20:00–07:00; may cross midnight). It acts only at those two times, so switching night
+light by hand holds until the next one, across restarts too. A switch time missed while the shell
+wasn't running (machine off, suspended) is caught up when it starts. The Display card shows the
+next switch (`ON · OFF AT 07:00`).
 
 ### Game mode
 
@@ -428,6 +439,28 @@ All of it is in Settings → Media / Weather.
 A full freedesktop notification server: popups (top right, newest first, hover holds them),
 action buttons, critical urgency (no timeout, accent bar), history grouped by app, Do Not Disturb
 (critical still shows), clear per app or all. Apps that withdraw a notification remove it.
+
+**Timeouts.** A popup stays as long as its app asks, kept between 2 and 60 s; 5 s
+(`notifications.timeout`) when the app doesn't say. "Never expire" is honoured only when the
+notification has buttons to press (a call, a reminder). With **Use apps' timeouts** off, every
+popup uses the 5 s. Popups waiting for a free slot don't count down until they're shown.
+
+**Replacing instead of stacking.** A new notification takes the place of older ones from the same
+app that say the same thing, in the popups and in the center:
+- the same stack tag (`x-dunst-stack-tag`, `x-canonical-private-synchronous`), as volume and
+  brightness scripts send;
+- a player's "now playing" notification for the next track (matched against MPRIS);
+- identical text, shown once with a count (`×3`).
+
+**Track popups** off keeps now-playing notifications in the center only (the OSD shows track
+changes anyway).
+
+**Mouse.** Click runs the notification's default action, or hides the popup if it has none.
+Right-click hides it without the action. Middle-click or × dismisses it. Hidden popups stay in
+the center. Super+Ctrl+N (polish module), middle-click on the bell or
+`qs -c mono-slate ipc call notifications hidePopups` hides every popup;
+`~/.local/bin/mono-slate-notify hide` does the same and uses SwayNC (`--hide-all`) when it owns
+notifications.
 
 SwayNC keeps handling notifications until you switch. Only one daemon can own them:
 

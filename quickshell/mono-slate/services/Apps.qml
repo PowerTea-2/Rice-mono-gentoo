@@ -16,6 +16,8 @@ import "calc.js" as Calc
 //   { kind: "app",     entry, name, detail, icon, recent }
 //   { kind: "calc",    name, detail, value }
 //   { kind: "command", name, detail, command }
+//   { kind: "action",  id, name, detail, glyph }
+//   { kind: "web",     name, detail, url }
 Singleton {
     id: root
 
@@ -124,6 +126,21 @@ Singleton {
         };
     }
 
+    // Web search (Config.launcher.webSearch, %s = the query): on while the
+    // template is an http(s) URL. Nothing leaves the machine until the row
+    // is chosen.
+    readonly property bool webSearchOn: /^https?:\/\/\S+$/i.test(Config.launcher.webSearch.trim())
+
+    function webRow(query: string): var {
+        const tpl = Config.launcher.webSearch.trim();
+        const q = query.trim();
+        if (q === "" || !webSearchOn) return null;
+        const enc = encodeURIComponent(q);
+        const url = tpl.indexOf("%s") >= 0 ? tpl.split("%s").join(enc) : tpl + enc;
+        const host = tpl.replace(/^https?:\/\/(www\.)?/i, "").replace(/[\/?#].*$/, "");
+        return { kind: "web", name: q, detail: "Search the web · " + host, url };
+    }
+
     function search(query: string): var {
         const q = query.trim().toLowerCase();
         const limit = Math.max(5, Config.launcher.maxResults);
@@ -132,6 +149,12 @@ Singleton {
         if (q.startsWith(">")) {
             const cmd = query.trim().slice(1).trim();
             return cmd === "" ? [] : [{ kind: "command", name: cmd, detail: "Run command", command: cmd }];
+        }
+
+        // "?query" searches the web straight away.
+        if (q.startsWith("?")) {
+            const web = webRow(query.trim().slice(1));
+            return web ? [web] : [];
         }
 
         if (q === "") {
@@ -179,6 +202,10 @@ Singleton {
             for (const x of acts)
                 rows.push({ kind: "action", id: x.a.id, name: x.a.name, detail: actionDetail(x.a.id), glyph: x.a.glyph });
         }
+
+        // Last: the web, so a query nothing matched is one Enter away from it.
+        const web = q.length >= 2 ? webRow(query) : null;
+        if (web) rows.push(web);
         return rows;
     }
 
@@ -206,6 +233,10 @@ Singleton {
         }
         if (row.kind === "command") {
             Quickshell.execDetached(["sh", "-c", row.command]);
+            return true;
+        }
+        if (row.kind === "web") {
+            Quickshell.execDetached(["xdg-open", row.url]);
             return true;
         }
         if (row.kind === "action") return runAction(row.id);

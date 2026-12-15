@@ -10,8 +10,21 @@ QtObject {
 
     property Notification notification: null
     readonly property bool alive: notification !== null
+    // Arrival, or the last time the sender replaced the content.
     readonly property double time: _time
     property double _time: Date.now()
+    // Arrival; never changes (a replacement doesn't make it unread again).
+    // No binding to _time: that would follow every replacement.
+    readonly property double created: _created
+    property double _created: Date.now()
+    // Start of the popup's timeout, owned by the Notifications service: held
+    // at "now" while hovered or waiting for a free slot.
+    property double popupClock: _time
+
+    // Set by the Notifications service when the entry is added.
+    property string stackTag: ""        // stack-tag hint, "" if none
+    property bool nowPlaying: false     // names the track a player is on
+    property int repeats: 1             // identical notifications folded into this one
 
     signal replaced()
     // The sending app withdrew it (e.g. a finished download): drop from history.
@@ -64,6 +77,7 @@ QtObject {
     // The sender replaced the content (replaces_id): restart from "now".
     function touch() {
         _time = Date.now();
+        popupClock = _time;
         replaced();
     }
 

@@ -74,8 +74,8 @@ Item {
 
         Glyph {
             anchors.centerIn: parent
-            visible: root.modelData.kind === "action"
-            text: root.modelData.glyph ?? ""
+            visible: root.modelData.kind === "action" || root.modelData.kind === "web"
+            text: root.modelData.kind === "web" ? Icons.web : root.modelData.glyph ?? ""
             color: root.selected ? Theme.color.text : Theme.color.textMuted
             font.pixelSize: Theme.size.title
         }

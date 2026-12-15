@@ -1,5 +1,39 @@
 # Development log
 
+## 2026-12-15: 1.2: notification timeouts, replacing, small additions
+
+**Root cause: popups never timed out.** Quickshell 0.3.2's `Notification.expireTimeout` is
+documented as seconds, but `NotificationServer` stores the raw D-Bus value (`expire_timeout`,
+milliseconds) unchanged (`src/services/notifications/notification.cpp`, `updateProperties`). The
+shell multiplied it by 1000, so any app that set a timeout (`notify-send -t 5000`, players,
+scripts) got minutes or hours; only -1 (server default) used the 5 s. Now: ms as given (a value
+under 100 can only be seconds), clamped to 2–60 s; 0 ("never") is honoured only with action
+buttons, since web pages (`requireInteraction`) and Electron apps (`timeoutType: 'never'`) ask for
+it with nothing to press.
+
+**Stacked track notifications.** Players that don't reuse `replaces_id` send a new notification
+per track. A new entry now supersedes older entries from the same app when they share a stack tag
+hint, both name the track a player is on (summary/body vs `MprisPlayer.trackTitle`, rechecked for
+4 s since a player may notify before its MPRIS metadata changes), or have identical text (folded
+with a repeat count). Replaced notifications are closed with reason Expired.
+
+**Also fixed**: hover stuck on a card destroyed under the pointer; overflow popups timing out
+unseen; unread count counting replacements; `NotificationEntry.created` was a binding to `_time`,
+so it moved on every replacement.
+
+**Added**: right/middle-click on cards, hide-all (bell middle-click, Super+Ctrl+N via
+`mono-slate-notify hide`, IPC `hidePopups`), age and `×N` on center cards, launcher web search row
+(`xdg-open`, template must be http(s)), night light schedule (acts once per switch time, catches
+up after downtime; the last switch time acted on is kept in settings.json so a manual change holds
+across restarts; checks deferred with `Qt.callLater` so a settings file read in is seen whole:
+`FileView::updateState` emits `loaded` before the adapter is filled, and fills it one property
+at a time).
+
+**Checked**: `notify_check.qml`, `launcher_check.qml`, `schedule_check.qml` (the key assertions
+mutation-tested: timeout unit, slot wait, track replacement, repeats, arrival time, right-click,
+schedule guard and switch-time maths); `check.sh` green; shellcheck on `mono-slate-notify`;
+`validate-lua.py` on polish.lua (Super+Ctrl+N was free in the audited binds).
+
 ## 2026-12-08: 1.1 sweep
 
 Compared against Caelestia again and added what fits without new dependencies.

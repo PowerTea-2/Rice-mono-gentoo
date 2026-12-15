@@ -353,6 +353,14 @@ Rectangle {
                     placeholder: "ghostty -e"
                     onCommitted: t => { const parts = t.trim().split(/\s+/).filter(x => x); if (parts.length) Config.launcher.terminal = parts; }
                 }
+                SettingRow {
+                    kind: "text"; label: "Web search"
+                    description: "Last row of every search, or type ?query. %s stands for the query; empty turns it off."
+                    text: Config.launcher.webSearch
+                    placeholder: "Off"
+                    valid: Config.launcher.webSearch.trim() === "" || Apps.webSearchOn
+                    onCommitted: t => Config.launcher.webSearch = t.trim()
+                }
             }
 
             // ── Dashboard ──────────────────────────────────────────────────
@@ -420,12 +428,18 @@ Rectangle {
                 }
                 SettingRow { kind: "switch"; label: "Do Not Disturb"; description: "Only critical notifications pop up."
                              checked: Config.notifications.dnd; onToggled: Config.notifications.dnd = !checked }
+                SettingRow { kind: "switch"; label: "Use apps' timeouts"
+                             description: "Keep a popup up as long as its app asks (2–60 s). Off: every popup uses the timeout below."
+                             checked: Config.notifications.appTimeouts; onToggled: Config.notifications.appTimeouts = !checked }
                 SettingRow {
                     kind: "range"; label: "Popup timeout"
-                    description: "When the sending app doesn't set one."
+                    description: Config.notifications.appTimeouts ? "When the sending app doesn't set one." : "For every popup."
                     value: Config.notifications.timeout / 1000; from: 2; to: 15; step: 0.5; decimals: 1; unit: " s"
                     onChanged: v => Config.notifications.timeout = Math.round(v * 1000)
                 }
+                SettingRow { kind: "switch"; label: "Track popups"
+                             description: "Players' now-playing notifications pop up. Each new track replaces the last; the OSD shows track changes too."
+                             checked: Config.notifications.trackPopups; onToggled: Config.notifications.trackPopups = !checked }
                 SettingRow {
                     kind: "range"; label: "Popups on screen"
                     value: Config.notifications.maxPopups; from: 1; to: 8; step: 1
@@ -461,6 +475,30 @@ Rectangle {
                     onChanged: v => Config.osd.bottomMargin = Math.round(v)
                 }
                 SettingRow { kind: "switch"; label: "Night light"; checked: Display.nightLight; onToggled: Display.setNightLight(!checked) }
+                SettingRow {
+                    kind: "range"; label: "Night light temperature"
+                    value: Display.temperature; from: Display.minTemperature; to: Display.maxTemperature; step: 100; unit: " K"
+                    onChanged: v => Display.setTemperature(v)
+                }
+                SettingRow { kind: "switch"; label: "Night light schedule"
+                             description: Display.scheduleValid
+                                 ? "On at " + Config.display.nightLightFrom + ", off at " + Config.display.nightLightTo + ". Switching it by hand holds until the next of those."
+                                 : "Set two different times below (24 h, HH:MM)."
+                             checked: Config.display.nightLightSchedule; onToggled: Display.setSchedule(!checked) }
+                SettingRow {
+                    kind: "text"; label: "Schedule: on at"
+                    text: Config.display.nightLightFrom
+                    placeholder: "20:00"
+                    valid: Display.scheduleFrom >= 0
+                    onCommitted: t => Display.setScheduleTimes(t, Config.display.nightLightTo)
+                }
+                SettingRow {
+                    kind: "text"; label: "Schedule: off at"
+                    text: Config.display.nightLightTo
+                    placeholder: "07:00"
+                    valid: Display.scheduleTo >= 0
+                    onCommitted: t => Display.setScheduleTimes(Config.display.nightLightFrom, t)
+                }
                 SettingRow { kind: "switch"; label: "Game mode"
                              description: "Turns off Hyprland animations, blur and shadows until you switch it off. Your config is not edited."
                              checked: GameMode.active; onToggled: GameMode.toggle() }
@@ -468,11 +506,6 @@ Rectangle {
                              checked: Config.gameMode.noGaps; onToggled: Config.gameMode.noGaps = !checked }
                 SettingRow { kind: "switch"; label: "Game mode: silence popups"; description: "Only critical notifications pop up while it's on."
                              checked: Config.gameMode.silenceNotifications; onToggled: Config.gameMode.silenceNotifications = !checked }
-                SettingRow {
-                    kind: "range"; label: "Night light temperature"
-                    value: Display.temperature; from: Display.minTemperature; to: Display.maxTemperature; step: 100; unit: " K"
-                    onChanged: v => Display.setTemperature(v)
-                }
             }
 
             // ── Desktop clock ──────────────────────────────────────────────

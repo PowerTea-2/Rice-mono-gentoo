@@ -18,8 +18,8 @@ Column {
         width: parent.width
         title: "NIGHT LIGHT"
         trailing: Display.error !== "" ? Display.error.toUpperCase()
-                : !Display.nightLight ? "OFF"
-                : Display.external ? "ON  (EXTERNAL HYPRSUNSET)" : "ON"
+                : Display.nightLight && Display.external ? "ON  (EXTERNAL HYPRSUNSET)"
+                : (Display.nightLight ? "ON" : "OFF") + (Display.scheduleNote !== "" ? "  ·  " + Display.scheduleNote : "")
 
         Row {
             width: parent.width

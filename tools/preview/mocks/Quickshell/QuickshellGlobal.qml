@@ -6,7 +6,8 @@ QtObject {
     property string shellDir: "/home/user/.config/quickshell/mono-slate"
     property date launchTime: new Date()
     function env(name) { return name === "HOME" ? "/tmp/mono-slate-preview" : ""; }
-    function execDetached(cmd) { console.log("[mock] execDetached", JSON.stringify(cmd)); }
+    property var lastDetached: null      // for logic checks
+    function execDetached(cmd) { lastDetached = cmd; console.log("[mock] execDetached", JSON.stringify(cmd)); }
     property string clipboardText
     // Preview icons live in tools/preview/icons/<name>.svg.
     function iconPath(n, fallback) { return Qt.resolvedUrl("../../icons/" + n + ".svg"); }

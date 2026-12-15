@@ -8,7 +8,7 @@ import Quickshell.Hyprland
 Singleton {
     id: root
 
-    readonly property string version: "1.1.0"
+    readonly property string version: "1.2.0"
 
     // Name of the open overlay ("" when none): "launcher", "dashboard",
     // "notifications", "session", "settings".

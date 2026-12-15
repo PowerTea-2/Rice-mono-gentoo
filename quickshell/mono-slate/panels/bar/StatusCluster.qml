@@ -123,6 +123,11 @@ Row {
             if (Notifications.serverActive) Notifications.toggleDnd();
             else Quickshell.execDetached(["swaync-client", "-d"]);
         }
+        // Popups out of the way; they stay in the center.
+        onMiddleClicked: {
+            if (Notifications.serverActive) Notifications.hideAll();
+            else Quickshell.execDetached(["swaync-client", "--hide-all"]);
+        }
 
         Glyph {
             text: Notifications.dnd ? Icons.bellOff : Notifications.unread > 0 ? Icons.bellBadge : Icons.bell
@@ -130,11 +135,12 @@ Row {
                  : Notifications.unread > 0 ? Theme.color.text : Theme.color.textSecondary
         }
 
-        // Unread count: a small dot-matrix style badge, accent only for critical.
+        // Unread count: a small dot-matrix style badge, accent only while an
+        // unread one is critical.
         Txt {
             visible: Notifications.unread > 0 && !Notifications.dnd
             text: Notifications.unread > 99 ? "99+" : Notifications.unread
-            color: Notifications.entries.some(e => e.critical) ? Theme.color.accent : Theme.color.text
+            color: Notifications.unreadCritical ? Theme.color.accent : Theme.color.text
             font.pixelSize: Theme.size.small
         }
     }

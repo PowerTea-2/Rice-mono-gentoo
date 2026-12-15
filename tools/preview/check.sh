@@ -66,8 +66,12 @@ run launcher-calc launcher.qml '2^10*3'
 run launcher-clipboard clipboard.qml
 run launcher-wallpapers wallpapers.qml
 run launcher-actions launcher.qml game
+run launcher-web launcher.qml 'gentoo wiki'
+run launcher-logic launcher_check.qml
 run notifications notifications.qml
+run notify-logic notify_check.qml
 run osd osd.qml
+run schedule-logic schedule_check.qml
 run mascot mascot.qml
 run session session.qml
 run session-armed session.qml armed

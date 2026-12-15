@@ -22,7 +22,8 @@ Rectangle {
     readonly property string actionLabel: {
         const r = results[view.currentIndex];
         return !r ? "OPEN" : r.kind === "calc" || r.kind === "clip" ? "COPY"
-             : r.kind === "command" || r.kind === "action" ? "RUN" : r.kind === "wallpaper" ? "SET" : "OPEN";
+             : r.kind === "command" || r.kind === "action" ? "RUN" : r.kind === "wallpaper" ? "SET"
+             : r.kind === "web" ? "SEARCH" : "OPEN";
     }
 
     signal closeRequested()
@@ -169,7 +170,7 @@ Rectangle {
                 visible: input.text === ""
                 text: root.clipMode ? "Search clipboard history"
                     : root.wallMode ? "Search wallpapers  ·  ↵ applies, Esc keeps it"
-                    : "Search apps, actions  ·  2+2  ·  >command"
+                    : "Search apps, actions  ·  2+2  ·  >command  ·  ?web"
                 color: Theme.color.textMuted
                 font.pixelSize: Theme.size.label
             }
@@ -180,7 +181,8 @@ Rectangle {
             anchors { right: parent.right; rightMargin: Theme.space.xl; verticalCenter: parent.verticalCenter }
             text: root.clipMode ? (Clipboard.loading ? "LOADING" : list.count + " ITEMS")
                 : root.wallMode ? (Wallpapers.loading ? "LOADING" : grid.count + " WALLPAPERS")
-                : root.query === "" ? Apps.count + " APPS" : list.count + " / " + Apps.count
+                : root.query === "" ? Apps.count + " APPS"
+                : root.results.filter(r => r.kind === "app").length + " / " + Apps.count
             color: Theme.color.textMuted
             font.pixelSize: Theme.size.tiny
             font.letterSpacing: 1.2
@@ -245,7 +247,9 @@ Rectangle {
             anchors.centerIn: parent
             visible: list.count === 0
             text: root.clipMode ? (Clipboard.available ? (root.query === "" ? "CLIPBOARD IS EMPTY" : "NO MATCHES") : "CLIPHIST NOT AVAILABLE")
-                : root.query.startsWith(">") ? "TYPE A COMMAND" : "NO MATCHES"
+                : root.query.trim().startsWith(">") ? "TYPE A COMMAND"
+                : root.query.trim().startsWith("?") ? (Apps.webSearchOn ? "TYPE A WEB SEARCH" : "WEB SEARCH IS OFF")
+                : "NO MATCHES"
             color: Theme.color.textMuted
             font.pixelSize: Theme.size.small
             font.letterSpacing: 1.5
