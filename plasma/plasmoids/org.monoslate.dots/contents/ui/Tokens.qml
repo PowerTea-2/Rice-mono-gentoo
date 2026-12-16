@@ -24,12 +24,14 @@ QtObject {
     readonly property string display: "Doto"
     readonly property string mono: Kirigami.Theme.fixedWidthFont.family
     readonly property string sans: Kirigami.Theme.defaultFont.family
+    readonly property string icons: "Symbols Nerd Font Mono"
     readonly property int tiny: 9
     readonly property int small: 11
     readonly property int body: 12
     readonly property int label: 13
     readonly property int title: 16
     readonly property int displaySize: 18
+    readonly property int hero: 48
 
     // Spacing and shape
     readonly property int spaceXS: 2
@@ -37,6 +39,7 @@ QtObject {
     readonly property int spaceM: 8
     readonly property int spaceL: 12
     readonly property int spaceXL: 16
+    readonly property int spaceXXL: 24
     readonly property int radius: 6
     readonly property int radiusSmall: 4
     readonly property real panelOpacity: 0.88
@@ -47,4 +50,9 @@ QtObject {
     readonly property int animHover: Math.round(120 * speed)
     readonly property int animPress: Math.round(110 * speed)
     readonly property int animSmall: Math.round(200 * speed)
+    readonly property int animPanel: Math.round(320 * speed)
+    readonly property int animDismiss: Math.round(180 * speed)
+    readonly property int animStagger: Math.round(28 * speed)
+    // Motion's enter curve (decelerate into place).
+    readonly property var curveEnter: [0.05, 0.7, 0.1, 1.0, 1.0, 1.0]
 }

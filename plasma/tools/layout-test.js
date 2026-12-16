@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Runs plasma/panel/layout.js against a stand-in for Plasma's desktop
 // scripting API (plasma-workspace shell/scripting) in several starting
-// layouts, and checks the result.
+// layouts, and checks the result. Then the global theme's default layout
+// (look-and-feel/org.monoslate.desktop/contents/layouts/), which Plasma runs
+// on an empty desktop.
 //
 //   node plasma/tools/layout-test.js
 "use strict";
@@ -11,8 +13,10 @@ const vm = require("vm");
 
 const SCRIPT = fs.readFileSync(path.join(__dirname, "../panel/layout.js"), "utf8")
     .replaceAll("@ICON@", "/home/u/.local/share/icons/hicolor/scalable/apps/mono-slate-launcher.svg");
+const LNF_SCRIPT = fs.readFileSync(path.join(__dirname,
+    "../look-and-feel/org.monoslate.desktop/contents/layouts/org.kde.plasma.desktop-layout.js"), "utf8");
 
-function run(start, { immutability = "mutable" } = {}) {
+function run(start, { immutability = "mutable", script = SCRIPT, extra = {} } = {}) {
     const state = { panels: [], immutability, out: "", nextId: 1 };
 
     class Widget {
@@ -72,8 +76,9 @@ function run(start, { immutability = "mutable" } = {}) {
         print: s => { state.out += s; },
         immutability: () => state.immutability,
         setImmutability: v => { state.immutability = v; },
+        ...extra,
     };
-    vm.runInNewContext(SCRIPT, sandbox);
+    vm.runInNewContext(script, sandbox);
     const live = state.panels.filter(p => !p.removed);
     return { live, out: state.out, immutability: state.immutability };
 }
@@ -150,6 +155,61 @@ r = run(DEFAULT, { immutability: "userImmutable" });
 check(r.live.length === 2 && JSON.stringify(types(r.live.find(p => p.location === "top"))) === JSON.stringify(BAR),
     "unlocks for the change");
 check(r.immutability === "userImmutable", "and locks again");
+
+// ── Global theme default layout ─────────────────────────────────────────
+const HOME = "/home/u";
+function runLnf({ widgets, files = [] }) {
+    const desktops = [0, 1].map(screen => ({
+        screen, wallpaperPlugin: "", currentConfigGroup: [], config: {},
+        writeConfig(k, v) { this.config[this.currentConfigGroup.join("/") + "/" + k] = v; },
+    }));
+    const stock = ["org.kde.plasma.kickoff", "org.kde.plasma.pager", "org.kde.plasma.icontasks",
+        "org.kde.plasma.panelspacer", "org.kde.plasma.digitalclock", "org.kde.plasma.systemtray"];
+    const extra = {
+        currentActivity: () => "activity-1",
+        desktopsForActivity: id => (id === "activity-1" ? desktops : []),
+        // Real userDataPath: one argument picks a standard directory, two
+        // join a path to the generic data (or named) location.
+        userDataPath: (type, p) => (p === undefined
+            ? { pictures: HOME + "/Pictures" }[type] || HOME
+            : HOME + "/.local/share/" + p),
+        fileExists: f => files.includes(f),
+    };
+    // knownWidgetTypes is a getter on the global object in Plasma.
+    Object.defineProperty(extra, "knownWidgetTypes", { get: () => [...stock, ...widgets], enumerable: true });
+    const r = run([], { script: LNF_SCRIPT, extra });
+    return { ...r, desktops };
+}
+const MONO = ["org.monoslate.dots", "org.monoslate.windowtitle", "org.monoslate.clock", "org.monoslate.stats"];
+const ICON_FILE = HOME + "/.local/share/icons/hicolor/scalable/apps/mono-slate-launcher.svg";
+const WALL = HOME + "/Pictures/nothing-dots.png";
+
+console.log("global theme layout, MONO SLATE widgets installed");
+r = runLnf({ widgets: MONO, files: [ICON_FILE, WALL] });
+let lt = r.live.find(p => p.location === "top");
+let lb = r.live.find(p => p.location === "bottom");
+check(r.live.length === 2, "two panels");
+check(lt && JSON.stringify(types(lt)) === JSON.stringify(BAR), "top bar widgets in order (same as panel.sh)");
+check(lt.height === 32 && lt.floating === false && lt.lengthMode === "fill" && lt.hiding === "none"
+    && lt.opacity === "translucent", "bar: 32 px, not floating, full width, always shown, translucent");
+check(lt.widgets("org.kde.plasma.kickoff")[0].config["General/icon"] === ICON_FILE, "launcher icon set");
+check(lb && JSON.stringify(types(lb)) === JSON.stringify(["org.kde.plasma.icontasks"]), "dock: icon task manager");
+check(lb.floating && lb.lengthMode === "fit" && lb.alignment === "center" && lb.hiding === "dodgewindows"
+    && lb.opacity === "translucent", "dock: floating, fit, centred, dodge windows, translucent");
+check(r.desktops.every(d => d.wallpaperPlugin === "org.kde.image"), "desktops: picture wallpaper");
+check(r.desktops.every(d => d.config["Wallpaper/org.kde.image/General/Image"] === "file://" + WALL),
+    "desktops: the lock screen's dots wallpaper");
+
+console.log("global theme layout, stock Plasma only");
+r = runLnf({ widgets: [] });
+lt = r.live.find(p => p.location === "top");
+check(JSON.stringify(types(lt)) === JSON.stringify(["org.kde.plasma.kickoff", "org.kde.plasma.pager",
+    "org.kde.plasma.panelspacer", "org.kde.plasma.digitalclock", "org.kde.plasma.panelspacer",
+    "org.kde.plasma.systemtray"]), "bar falls back to the pager and digital clock");
+check(!("General/icon" in lt.widgets("org.kde.plasma.kickoff")[0].config), "launcher keeps its own icon");
+check(r.desktops.every(d => d.wallpaperPlugin === "org.kde.image" && Object.keys(d.config).length === 0),
+    "desktops: Plasma's default picture");
+check(!r.out.includes("error"), "no error printed");
 
 if (failures) {
     console.log(`${failures} failed`);

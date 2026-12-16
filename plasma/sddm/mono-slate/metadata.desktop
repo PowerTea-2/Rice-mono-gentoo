@@ -1,0 +1,14 @@
+[SddmGreeterTheme]
+Name=MONO SLATE
+Description=MONO SLATE login, the lock screen's design: Doto clock, sleeping Dot, dot-matrix details
+Author=MONO SLATE
+License=GPL
+Type=sddm-theme
+Version=1.0
+Website=https://github.com/PowerTea-2/rice-mono-gentoo
+Screenshot=preview.png
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=mono-slate
+Theme-API=2.0
+QtVersion=6

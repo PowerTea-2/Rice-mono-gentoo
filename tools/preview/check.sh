@@ -17,7 +17,7 @@ for f in "${qmlfiles[@]}"; do
     fi
 done
 
-mapfile -t plasmaqml < <(find ../../plasma/plasmoids ../../plasma/kwin -name '*.qml')
+mapfile -t plasmaqml < <(find ../../plasma/plasmoids ../../plasma/kwin ../../plasma/look-and-feel ../../plasma/sddm -name '*.qml')
 for f in "${qmlfiles[@]}" "${plasmaqml[@]}"; do
     if pyside6-qmllint "$f" 2>&1 | grep -q '\[syntax\]'; then
         echo "SYNTAX  $f"; fail=1
@@ -49,6 +49,16 @@ if ! log="$(timeout 120 ../../plasma/tools/menus-test.sh 2>&1)"; then
     echo "FAIL    plasma/menus.sh"; grep -v '^  ok' <<<"$log" | head -10; fail=1
 else
     echo "ok      plasma/menus.sh"
+fi
+if ! log="$(timeout 300 python3 ../../plasma/tools/theme-preview/preview.py --no-png 2>&1)"; then
+    echo "FAIL    splash, logout and SDDM themes"; grep -v '^  ok' <<<"$log" | head -10; fail=1
+else
+    echo "ok      splash, logout and SDDM themes"
+fi
+if ! log="$(timeout 120 ../../plasma/tools/theme-test.sh 2>&1)"; then
+    echo "FAIL    plasma/theme.sh and sddm.sh"; grep -v '^  ok' <<<"$log" | head -10; fail=1
+else
+    echo "ok      plasma/theme.sh and sddm.sh"
 fi
 
 if command -v node >/dev/null; then

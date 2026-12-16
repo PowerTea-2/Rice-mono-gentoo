@@ -1,0 +1,32 @@
+# MONO SLATE global theme: the settings plasma/install.sh and menus.sh apply,
+# for System Settings → Colors & Themes → Global Theme. Each needs its part
+# installed first (plasma/install.sh, menus.sh, panel.sh); Plasma skips what
+# it can't find. Icons, cursors and the wallpaper are left as they are.
+
+[kdeglobals][KDE]
+widgetStyle=kvantum
+
+[kdeglobals][General]
+ColorScheme=MonoSlate
+font=Noto Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+menuFont=Noto Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+toolBarFont=Noto Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+smallestReadableFont=Noto Sans,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+fixed=Space Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+
+[kdeglobals][WM]
+activeFont=Noto Sans,10,-1,5,500,0,0,0,0,0,0,0,0,0,0,1
+
+[plasmarc][Theme]
+name=MonoSlate
+
+[kwinrc][org.kde.kdecoration2]
+library=org.kde.klassy
+theme=Klassy
+BorderSize=None
+
+[kwinrc][WindowSwitcher]
+LayoutName=org.monoslate.switcher
+
+[ksplashrc][KSplash]
+Theme=org.monoslate.desktop

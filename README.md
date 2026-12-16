@@ -185,6 +185,32 @@ keeps Alt+F1 and the bar button), and installs the MONO SLATE Alt+Tab switcher:
 
 `plasma/menus.sh --revert` puts the shortcuts and switcher back.
 
+Phase 7 installs the MONO SLATE global theme: the splash screen (Dot waking up over the
+wordmark), the logout screen (the session menu with its L E U H R S keys), and
+`~/Pictures/nothing-dots.png` on the lock screen. Panels stay as they are:
+
+```bash
+~/src/rice-mono-gentoo/plasma/theme.sh --check
+```
+
+```bash
+~/src/rice-mono-gentoo/plasma/theme.sh
+```
+
+`plasma/theme.sh --revert` undoes it. The login screen (SDDM) gets the hyprlock design. It is
+installed system-wide, so it needs root:
+
+```bash
+~/src/rice-mono-gentoo/plasma/sddm.sh --check
+```
+
+```bash
+sudo ~/src/rice-mono-gentoo/plasma/sddm.sh
+```
+
+`sudo plasma/sddm.sh --revert` undoes it. The volume and brightness popups get the OSD card's
+segmented meter from the Plasma Style: run `plasma/install.sh` again.
+
 ## Terminal (Ghostty + Starship)
 
 `dotfiles/ghostty/themes/mono-slate` uses the shell's colour tokens: charcoal `#101010`

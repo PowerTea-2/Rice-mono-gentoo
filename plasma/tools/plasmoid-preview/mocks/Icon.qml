@@ -5,6 +5,8 @@ Item {
     id: root
 
     property var source
+    property bool isMask: false
+    property color color: "transparent"
 
     implicitWidth: 16
     implicitHeight: 16

@@ -356,6 +356,38 @@ def build(t):
         margins(s, p, 8)
     files["widgets/menubaritem.svg"] = s.text()
 
+    # ── Progress bars: widgets/bar_meter_horizontal ────────────────────────
+    # Plasma's volume/brightness OSD, job progress and battery bars are all
+    # PlasmaComponents ProgressBars. Segmented like the shell's UsageBar:
+    # 4 px cells, 2 px gaps, radius 1; light when filled, border grey when
+    # empty. KSvg tiles the top and bottom pieces at their own width, so one
+    # cell is the whole pattern. There are no left/right pieces: cells start
+    # flush with the bar's left edge, so the filled cells sit exactly over
+    # the empty ones.
+    s = new_svg("progress bar")
+    cell, gap, bar = 4, 2, 8
+    tile_w, half = cell + gap, bar // 2
+
+    def cell_half(x, y, color, top):
+        # A cell's top or bottom half, its outer corners rounded (radius 1).
+        y0, y1 = (y + half, y) if top else (y, y + half)
+        k = 1 if top else -1
+        return (f'<path d="M{x},{y0} L{x},{y1 + k} A1,1 0 0 {1 if top else 0} {x + 1},{y1} '
+                f'L{x + cell - 1},{y1} A1,1 0 0 {1 if top else 0} {x + cell},{y1 + k} '
+                f'L{x + cell},{y0} Z" {fill_attr(color)}/>')
+
+    for prefix, color in (("bar-inactive", c("border")), ("bar-active", c("text"))):
+        for side in ("top", "bottom"):
+            x, y = s.slot(tile_w, half)
+            s.add(f'<g id="{prefix}-{side}">{ghost(x, y, tile_w, half)}'
+                  f'{cell_half(x, y, color, side == "top")}</g>')
+        # Taller bars than hint-bar-size stretch the cells (center is tiled).
+        x, y = s.slot(tile_w, 1)
+        s.add(f'<g id="{prefix}-center">{ghost(x, y, tile_w, 1)}{rect(x, y, cell, 1, color)}</g>')
+    hint(s, "hint-tile-center", tile_w, 1)
+    hint(s, "hint-bar-size", tile_w, bar)
+    files["widgets/bar_meter_horizontal.svg"] = s.text()
+
     return files
 
 

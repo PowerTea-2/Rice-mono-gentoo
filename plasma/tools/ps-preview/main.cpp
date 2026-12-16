@@ -227,6 +227,20 @@ int main(int argc, char **argv)
     label(g, tip.marginsRemoved(tt.margins()).adjusted(6, 0, 0, -20), "Konsole", TEXT, 13);
     label(g, tip.marginsRemoved(tt.margins()).adjusted(6, 22, 0, 0), "widgets/tooltip", SECOND, 11);
 
+    // ── Volume OSD: Plasma's OsdItem layout (icon, ProgressBar, percent).
+    QRectF osd(60, 336, 340, 64);
+    shadow(g, "dialogs/background", osd);
+    Frame od("dialogs/background", {});
+    od.draw(g, osd);
+    QRectF oc = osd.marginsRemoved(od.margins());
+    icon(g, QPointF(oc.left() + 22, oc.center().y()), 24, QColor("#5a5a5a"));
+    const qreal barH = bounds(svg("widgets/bar_meter_horizontal"), "hint-bar-size").height();
+    QRectF track(oc.left() + 46, oc.center().y() - barH / 2, oc.width() - 46 - 54, barH);
+    Frame("widgets/bar_meter_horizontal", {"bar-inactive"}).draw(g, track);
+    Frame("widgets/bar_meter_horizontal", {"bar-active"}).draw(g, QRectF(track.topLeft(), QSizeF(std::round(track.width() * 0.62), barH)));
+    label(g, QRectF(track.right(), oc.top(), oc.right() - track.right(), oc.height()), "62%", TEXT, 16, Qt::AlignCenter);
+    label(g, QRectF(osd.left(), osd.bottom() + 2, osd.width(), 18), "OSD: widgets/bar_meter_horizontal", SECOND, 11, Qt::AlignCenter);
+
     // ── Floating dock: all borders, icon-only tasks in each state.
     const char *task[] = {"", "normal", "focus", "focus-hover", "attention", "minimized", "normal-hover"};
     const char *tname[] = {"launcher", "running", "focus", "focus+hov", "attention", "minimized", "hover"};
