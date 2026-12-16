@@ -1,5 +1,15 @@
 # Development log
 
+## 2026-12-16: 1.3 live result
+
+- User report: the island layout works live. That includes click-through outside the shapes:
+  without it, the full-screen surface would block every window.
+- Not confirmed one by one yet:
+  - keyboard focus in hosted panels;
+  - unmapping over a fullscreen game;
+  - blur on the morphing shapes;
+  - idle CPU.
+
 ## 2026-12-16: 1.3: dynamic island
 
 **Shape.**
