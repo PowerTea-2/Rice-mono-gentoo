@@ -27,6 +27,16 @@ Singleton {
     // Press feedback: scale while held.
     readonly property real pressScale: enabled ? 0.96 : 1
 
+    // Shape morphs (the island, the notification drawer) run on a spring:
+    // ~160 ms to 90 %, a ~4 % overshoot, settled in about half a second.
+    // Its timing follows the speed setting like the durations above (spring
+    // by 1 / speed², damping by 1 / speed: time scales with speed).
+    readonly property real _springSpeed: Math.max(0.5, speed)
+    readonly property real spring: 4.0 / (_springSpeed * _springSpeed)
+    readonly property real springDamping: 0.33 / _springSpeed
+    // Shrinking uses a firmer spring: no undershoot below the resting size.
+    readonly property real springDampingFirm: 0.44 / _springSpeed
+
     // Material "emphasized" style curves without overshoot.
     // Entrances decelerate, exits accelerate, state changes are standard.
     readonly property list<real> curveEnter: [0.05, 0.7, 0.1, 1.0, 1.0, 1.0]

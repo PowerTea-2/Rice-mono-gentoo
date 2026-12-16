@@ -76,6 +76,52 @@ Item {
     implicitWidth: strip.implicitWidth + Theme.space.m * 2
     implicitHeight: Theme.barHeight
 
+    // Active workspace: one white bar that travels between the slots. Its
+    // leading edge runs ahead of the trailing one, so it stretches on the
+    // way and snaps back into a bar when it lands.
+    property int _lastActive: activeId
+    property bool _movingRight: true
+    onActiveIdChanged: {
+        _movingRight = activeId >= _lastActive;
+        _lastActive = activeId;
+    }
+
+    Rectangle {
+        id: indicator
+
+        readonly property Item target: root.activeId >= 1 && root.activeId <= root.count ? slots.itemAt(root.activeId - 1) : null
+        readonly property real targetLeft: target ? strip.x + target.x + (target.width - root.activeWidth) / 2 : 0
+        property real leftEdge: targetLeft
+        property real rightEdge: targetLeft + root.activeWidth
+
+        x: Math.min(leftEdge, rightEdge - 2)
+        width: Math.max(2, rightEdge - leftEdge)
+        anchors.verticalCenter: parent.verticalCenter
+        height: 6
+        radius: 1
+        color: Theme.color.text
+        visible: target !== null
+
+        Behavior on leftEdge {
+            enabled: Motion.enabled
+            SpringAnimation {
+                spring: root._movingRight ? Motion.spring * 0.6 : Motion.spring * 1.6
+                damping: root._movingRight ? Motion.springDamping : Motion.springDampingFirm
+                epsilon: 0.25
+            }
+        }
+        Behavior on rightEdge {
+            enabled: Motion.enabled
+            SpringAnimation {
+                spring: root._movingRight ? Motion.spring * 1.6 : Motion.spring * 0.6
+                damping: root._movingRight ? Motion.springDampingFirm : Motion.springDamping
+                epsilon: 0.25
+            }
+        }
+    }
+
+    readonly property int activeWidth: 18
+
     Row {
         id: strip
 
@@ -83,6 +129,7 @@ Item {
         spacing: Theme.space.xs
 
         Repeater {
+            id: slots
             model: root.count
 
             Item {
@@ -103,10 +150,11 @@ Item {
 
                     anchors.centerIn: parent
                     height: 6
-                    width: slot.active ? 18 : 6
+                    width: slot.active ? root.activeWidth : 6
                     radius: 1
+                    // The active one is drawn by the travelling indicator.
                     color: slot.urgent ? Theme.color.accent
-                         : slot.active ? Theme.color.text
+                         : slot.active ? "transparent"
                          : slot.occupied ? Theme.color.textSecondary
                          : "transparent"
                     border.width: slot.active || slot.occupied || slot.urgent ? 0 : 1

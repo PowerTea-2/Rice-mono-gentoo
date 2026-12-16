@@ -17,16 +17,37 @@ import qs.panels.osd
 import qs.panels.session
 import qs.panels.settings
 import qs.panels.desktop
+import qs.panels.surface
 
 ShellRoot {
     // No live reload: a `git pull` would otherwise swap code inside the
     // running process. Updates apply on `mono-slate-shell restart`.
     settings.watchFiles: false
 
-    // One bar per connected screen; follows hotplug automatically.
+    // Island layout (Settings → Bar → Style): one surface per screen holds
+    // the bar, the dynamic island and the notification drawer. Follows
+    // hotplug automatically.
     Variants {
-        model: Quickshell.screens
+        model: ShellState.islandMode ? Quickshell.screens : []
+        delegate: Surface {}
+    }
+
+    // Classic layout: one bar per screen plus separate panel windows, each
+    // placed on the focused monitor when opened.
+    Variants {
+        model: ShellState.islandMode ? [] : Quickshell.screens
         delegate: Bar {}
+    }
+    LazyLoader {
+        active: !ShellState.islandMode
+        component: Scope {
+            Launcher {}
+            Dashboard {}
+            NotificationCenter {}
+            NotificationPopups {}
+            Osd {}
+            SessionMenu {}
+        }
     }
 
     // Optional wallpaper clock (off by default).
@@ -35,13 +56,6 @@ ShellRoot {
         delegate: DesktopClock {}
     }
 
-    // Single overlay surface, placed on the focused monitor when opened.
-    Launcher {}
-    Dashboard {}
-    NotificationCenter {}
-    NotificationPopups {}
-    Osd {}
-    SessionMenu {}
     SettingsWindow {}
 
     ShellIpc {}

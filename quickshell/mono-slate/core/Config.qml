@@ -101,6 +101,12 @@ Singleton {
             }
 
             property JsonObject bar: JsonObject {
+                // "island": one surface per screen; the centre clock is a
+                // dynamic island and notifications hang from the bar's right
+                // end. "classic": the 1.x bar with separate panel windows.
+                property string style: "island"
+                // Island: hovering it while a player is up shows the controls.
+                property bool islandPeek: true
                 property int height: 32
                 property bool showWindowTitle: true
                 property bool showCpu: true

@@ -5,7 +5,7 @@
 A Quickshell desktop shell for Gentoo + Hyprland: layered charcoal surfaces, dot-matrix
 details, restrained red accent.
 
-**Version 1.0.0** ([changelog](CHANGELOG.md)). Bar, launcher with clipboard history, unified
+**Version 1.3.0** ([changelog](CHANGELOG.md)). Bar with a dynamic island, launcher with clipboard history, unified
 dashboard with calendar, notifications, OSD, session menu, settings, lock screen theme, terminal
 theme and an opt-in Hyprland polish module. The shell starts at login with an automatic fallback. Full undo: [`docs/ROLLBACK.md`](docs/ROLLBACK.md). Waybar, Wofi, SwayNC, SwayOSD and Wlogout
 remain in place. See [`docs/PHASE0.md`](docs/PHASE0.md) for the audit, plan and roadmap, and
@@ -242,7 +242,7 @@ This follows the Quickshell log.
 | Element | Action |
 |---|---|
 | Dot-matrix button | Toggle the launcher |
-| Clock | Dashboard: Overview |
+| Clock | Dashboard: Overview. In the island layout the clock is the [dynamic island](#dynamic-island). |
 | Network | Dashboard: Network |
 | Workspace dot | Click to focus. Scroll to cycle through existing workspaces. |
 | Console glyph | Scratchpad terminal, always shown: click toggles it, or launches it if it isn't open (`bar.scratchpad`, `bar.scratchpadCommand`). Other special workspaces get a glyph while they exist. Bright while shown. |
@@ -256,6 +256,49 @@ This follows the Quickshell log.
 
 Keyboard: all existing Hyprland binds are unchanged unless you apply the
 Super + E change below.
+
+## Dynamic island
+
+The default layout since 1.3. The clock in the middle of the bar is one shape that morphs into
+whatever needs attention, then back. Width, height and corners ride the same spring, and the
+contents fade in as the shape arrives.
+
+![Island states: rest, volume, track, player peek; notification drawer](docs/preview-island.png)
+
+| It becomes | When |
+|---|---|
+| Clock and date | At rest. While recording, a red dot and timer sit on its left (click stops the recording). While a player plays, the album art sits on its right, plus the spectrum if the visualiser is running. |
+| Volume or microphone level, Caps Lock | They change, from any source (keys, pavucontrol, scripts). The pointer on it holds it. Another step makes it bounce. |
+| Track | The track changes (3.5 s). |
+| Player controls | You point at it for a moment while a player is up (Settings → Bar → **Peek on hover**). |
+| Launcher, dashboard, session menu | They open. They grow out of the island and shrink back into it. A click outside or Esc closes them. |
+
+Mouse:
+- Click at rest opens Dashboard: Overview.
+- Click on a level opens Dashboard: Audio.
+- Click on a track or on the player controls opens Dashboard: Media.
+- Middle-click plays or pauses.
+
+**Notifications** hang from the bar's right end as part of the bar. Popups stack in a drawer that
+grows and shrinks with them, and the bell opens the notification center in the same drawer.
+
+**Workspaces.** The active marker stretches as it travels to the next dot.
+
+**Over a fullscreen window** (not a maximized one) the bar slides away and the shell's surface
+unmaps, so games and video keep direct scanout. Levels, track changes and notifications still
+show, then the surface unmaps again.
+
+**Classic layout.** Settings → Bar → **Style** → Classic brings back the 1.2 layout: separate
+panel windows and the OSD at the bottom. The switch applies live.
+
+**Layer namespaces:**
+- `mono-slate-surface`: one full-screen surface per screen. Clicks pass through everywhere except
+  the drawn shapes.
+- `mono-slate-bar-zone`: 1 px tall; it reserves the bar's space.
+
+The surface asks for blur only behind its shapes. **Don't add a Hyprland `blur` layer rule for
+`mono-slate-surface`**: it would blur the whole screen. The polish module's `no_anim` rule
+already covers both namespaces.
 
 ## Launcher
 
@@ -436,7 +479,8 @@ All of it is in Settings → Media / Weather.
 
 ## Notifications
 
-A full freedesktop notification server: popups (top right, newest first, hover holds them),
+A full freedesktop notification server: popups (top right, in a drawer hanging from the bar in
+the island layout, newest first, hover holds them),
 action buttons, critical urgency (no timeout, accent bar), history grouped by app, Do Not Disturb
 (critical still shows), clear per app or all. Apps that withdraw a notification remove it.
 
@@ -481,9 +525,9 @@ Center keys: Esc closes, D toggles DND, Delete clears all.
 
 ## OSD and media keys
 
-Volume, microphone mute and track changes show a small OSD above the bottom edge. It reacts to the
-actual PipeWire/MPRIS state, so it also appears for changes made elsewhere. It stays hidden while a
-shell panel is open.
+Volume, microphone mute, Caps Lock and track changes show in the island (classic layout: a small
+OSD above the bottom edge). It reacts to the actual PipeWire/MPRIS state, so it also appears for
+changes made elsewhere. It stays hidden while a shell panel is open.
 
 Your current volume/media keys call `swayosd-client`, which isn't installed, so they do nothing.
 `bin/mono-slate-media` replaces them using `wpctl`/`playerctl`; it works with or without the shell.

@@ -100,6 +100,7 @@ Scope {
                 `network           ${NetworkStatus.label}`,
                 `game mode         ${GameMode.active ? "on" : "off"}${GameMode.error ? " (" + GameMode.error + ")" : ""}`,
                 `caffeine          ${Caffeine.available ? (Caffeine.active ? "on" : "off") : "script unavailable"}`,
+                `layout            ${ShellState.islandMode ? "island" : "classic"} (Settings → Bar → Style)`,
                 `animations        ${Motion.enabled ? "on x" + Motion.speed : "off"}`,
                 `launcher apps     ${Apps.count}`,
                 `notifications     ${Notifications.serverActive ? "server" : "swaync"}, ${Notifications.count} in history${Notifications.dnd ? ", DND" : ""}`,

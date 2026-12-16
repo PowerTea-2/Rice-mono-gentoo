@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.3.0 (2026-12-16)
+
+**New: island layout** (the new default; Settings → Bar → Style → Classic restores 1.2)
+- The clock in the middle of the bar is a dynamic island. One shape, on a spring, morphs into:
+  - the volume, microphone or Caps Lock level;
+  - a track change;
+  - the player controls (hover for a moment; **Peek on hover** switch);
+  - the launcher, dashboard and session menu, which grow out of it and shrink back.
+  Repeated volume steps make it bounce. The pointer on it holds a level.
+- At rest it carries the recording timer (click stops the recording), and while a player plays,
+  the album art and spectrum.
+- Clicks: at rest → Dashboard: Overview; on a level → Audio; on a track or the controls → Media.
+  Middle-click plays or pauses.
+- Notifications hang from the bar's right end as one piece with it, in a drawer that grows and
+  shrinks with the popups. The bell opens the notification center in the same drawer.
+- Workspaces: the active marker stretches as it travels between dots.
+- Over a fullscreen window the bar slides away and the surface unmaps (direct scanout stays on).
+  Activity and notifications still show. A maximized window is not fullscreen.
+- New layer namespaces: `mono-slate-surface` and `mono-slate-bar-zone`.
+
+**Tooling**
+- Island logic check: views and priorities, hold, per-screen panels, fullscreen detection, drawer
+  geometry, spring overshoot. Renders of 12 island states. `GRAB_MS` sets the preview grab delay.
+
 ## 1.2.0 (2026-12-15)
 
 **Fixed**

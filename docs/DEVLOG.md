@@ -1,5 +1,74 @@
 # Development log
 
+## 2026-12-16: 1.3: dynamic island
+
+**Shape.**
+- One full-screen layer surface per screen (`mono-slate-surface`, Overlay layer, exclusion
+  Ignore) draws the bar strip, the island and the notification drawer.
+- A separate 1 px window (`mono-slate-bar-zone`, Top layer, empty input mask) reserves the bar's
+  space.
+- The input mask is the union of the bar strip, the island and the drawer, so the rest of the
+  screen stays click-through.
+- While a panel is open, the mask is the whole surface and a click outside closes the panel.
+- Blur is requested per shape, with the shape's corner radius.
+- Verified in the Quickshell 0.3.2 source:
+  - `Region` (child regions are united; per-corner radii);
+  - an empty mask sets `WindowTransparentForInput`;
+  - setting `exclusiveZone` switches the exclusion mode to Normal.
+
+**Strip and drawer.** One `Shape` path (curve renderer):
+- the bar strip continues into the drawer's right edge;
+- a convex rounded bottom-left corner;
+- a concave fillet where the drawer meets the bar.
+
+Both radii shrink with the drawer, so it grows out of the bar from nothing.
+
+**Motion.**
+- The island's width, height and radius are `SpringAnimation`s. The tuning was simulated against
+  Qt's stepper (16 ms):
+  - growing uses spring 4 and damping 0.33: 90 % in about 160 ms, about 4 % overshoot, settled in
+    about 0.5 s;
+  - shrinking uses damping 0.44, latched when the target changes, so the pill never undershoots
+    its rest size.
+- The animation speed setting scales spring by 1/s² and damping by 1/s.
+- Contents fade in with how close the shape is to its target. Replaced contents fade out in 90 ms.
+- Workspace marker: its two edges are separate springs. The leading edge is fast and firm, the
+  trailing edge slower and bouncier, so the marker stretches and catches up.
+
+**Fullscreen.**
+- Hyprland's `fullscreen` event also fires for maximize, so a fullscreen window is detected from
+  the workspace's `hasFullscreen` plus a toplevel whose Wayland state is fullscreen.
+- Over a fullscreen window, the surface unmaps unless something transient shows, so the Overlay
+  layer doesn't block direct scanout.
+
+**Panels.**
+- The launcher, dashboard and session menu contents are hosted in the island.
+- One screen builds them ahead of time (async Loaders). The others build them on first use.
+- `ShellState.overlayScreen` records the focused screen when a panel opens. It holds a `"-"`
+  sentinel while closed, because ShellState's own `onOverlayChanged` runs after the bindings that
+  read it (notifier endpoints are LIFO). Without the sentinel, a panel opening on another screen
+  flashed for one frame on the previous one.
+- The classic layout (bar + panel windows) is unchanged and loads only when selected.
+
+**Checked.**
+- `island_check.qml` covers:
+  - fullscreen detection (fullscreen vs maximized, missing Wayland info);
+  - layout switch;
+  - view priority (panel > level/track > peek > clock), startup arming, hold on hover;
+  - panels replacing a transient; settings excluded; per-screen panels;
+  - the peek setting; bar reveal over fullscreen;
+  - drawer per screen, geometry and clamps; center marks read and hides popups;
+  - spring overshoot under 7 % with contents arriving, and no undershoot on collapse.
+- The undershoot check caught damping 0.40 (pill dipped 2.2 px below rest); now 0.44.
+- `check.sh`: 52 checks green, no QML warnings.
+
+**Needs a live check.**
+- Input mask and click-through.
+- Keyboard focus for hosted panels.
+- Unmapping over a real fullscreen game.
+- Blur regions on the morphing shapes.
+- Idle CPU with the surface mapped.
+
 ## 2026-12-15: 1.2: notification timeouts, replacing, small additions
 
 **Root cause: popups never timed out.** Quickshell 0.3.2's `Notification.expireTimeout` is

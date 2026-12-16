@@ -69,7 +69,8 @@ def main():
             print("QML:", e, file=sys.stderr)
         app.exit(2 if errors else 0)
 
-    QTimer.singleShot(2500, shoot)
+    # Logic checks that sample animations need longer (GRAB_MS).
+    QTimer.singleShot(int(os.environ.get("GRAB_MS", "2500")), shoot)
     sys.exit(app.exec())
 
 

@@ -290,6 +290,21 @@ Rectangle {
                 title: "Bar"
 
                 SettingRow {
+                    kind: "choice"; label: "Style"
+                    description: Config.bar.style === "classic"
+                        ? "Classic: the bar plus separate panel windows (MONO SLATE 1.2)."
+                        : "Island: the clock morphs into levels, media and panels; notifications hang from the bar's right end."
+                    options: [{ label: "Island", value: "island" }, { label: "Classic", value: "classic" }]
+                    current: Config.bar.style === "classic" ? "classic" : "island"
+                    onChose: v => Config.bar.style = v
+                }
+                SettingRow {
+                    kind: "switch"; label: "Peek on hover"
+                    description: "Island: pointing at it while a player is up shows the controls."
+                    checked: Config.bar.islandPeek
+                    onToggled: Config.bar.islandPeek = !checked
+                }
+                SettingRow {
                     kind: "range"; label: "Height"
                     value: Config.bar.height; from: 24; to: 48; step: 1; unit: " px"
                     onChanged: v => Config.bar.height = Math.round(v)
@@ -471,6 +486,7 @@ Rectangle {
                 }
                 SettingRow {
                     kind: "range"; label: "OSD distance from bottom"
+                    description: "Classic layout; the island shows levels at the top."
                     value: Config.osd.bottomMargin; from: 20; to: 400; step: 10; unit: " px"
                     onChanged: v => Config.osd.bottomMargin = Math.round(v)
                 }

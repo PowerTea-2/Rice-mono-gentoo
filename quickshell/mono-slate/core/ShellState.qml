@@ -8,11 +8,27 @@ import Quickshell.Hyprland
 Singleton {
     id: root
 
-    readonly property string version: "1.2.0"
+    readonly property string version: "1.3.0"
+
+    // Island layout (default) or the classic bar + panel windows.
+    readonly property bool islandMode: Config.bar.style !== "classic"
 
     // Name of the open overlay ("" when none): "launcher", "dashboard",
     // "notifications", "session", "settings".
     property string overlay: ""
+
+    // Island mode: the screen the open overlay lives on, picked when it
+    // opens. "" = unknown (no Hyprland): any screen may host it. "-" while
+    // closed, so nothing shows on a stale screen before the pick.
+    property string overlayScreen: "-"
+    onOverlayChanged: {
+        if (overlay === "") {
+            overlayScreen = "-";
+            return;
+        }
+        const s = focusedScreen();
+        overlayScreen = s ? s.name : "";
+    }
 
     // Dashboard sections, in tab order. The section persists between openings.
     readonly property list<string> dashboardSections: ["overview", "audio", "network", "media", "power", "display", "system"]

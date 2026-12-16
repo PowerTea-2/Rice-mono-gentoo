@@ -13,6 +13,10 @@ Item {
     required property HyprlandMonitor monitor
     // Window used to anchor tray menus.
     required property var barWindow
+    // Island layout: the surface draws the background and the island takes
+    // the clock's place; `centerLeft` is the island's left edge at rest.
+    property bool island: false
+    property real centerLeft: width / 2
 
     implicitHeight: Theme.barHeight
 
@@ -20,6 +24,7 @@ Item {
         id: background
 
         anchors.fill: parent
+        visible: !root.island
         color: Theme.barBackground
 
         // Hairline under the bar.
@@ -66,8 +71,8 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             monitor: root.monitor
             visible: Config.bar.showWindowTitle && title !== ""
-            // Never collide with the centred clock.
-            maxWidth: Math.max(0, clock.x - left.x - x - Theme.space.xl)
+            // Never collide with the centred clock (or the island at rest).
+            maxWidth: Math.max(0, (root.island ? root.centerLeft : clock.x) - left.x - x - Theme.space.xl)
         }
     }
 
@@ -75,6 +80,7 @@ Item {
     Clock {
         id: clock
         anchors.centerIn: parent
+        visible: !root.island
         highlighted: ShellState.dashboardOpen && ShellState.dashboardSection === "overview"
         onClicked: ShellState.showDashboard("overview")
     }
@@ -124,6 +130,8 @@ Item {
 
         StatusCluster {
             anchors.verticalCenter: parent.verticalCenter
+            // The island shows the recording timer.
+            showRecording: !root.island
         }
     }
 

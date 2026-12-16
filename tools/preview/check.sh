@@ -24,9 +24,9 @@ for f in "${qmlfiles[@]}" "${plasmaqml[@]}"; do
     fi
 done
 
-run() {  # name file [QUERY]
+run() {  # name file [QUERY] [GRAB_MS]
     local log
-    log="$(QUERY="${3:-}" timeout 60 python3 render.py "$2" "$OUT/$1.png" 2>&1)"
+    log="$(QUERY="${3:-}" GRAB_MS="${4:-2500}" timeout 60 python3 render.py "$2" "$OUT/$1.png" 2>&1)"
     local rc=$?
     if [[ $rc -ne 0 ]]; then
         echo "FAIL    $1"; grep -v '^qml: \[mono-slate\]' <<<"$log" | sort -u | head -5; fail=1
@@ -72,6 +72,8 @@ run notifications notifications.qml
 run notify-logic notify_check.qml
 run osd osd.qml
 run schedule-logic schedule_check.qml
+run island-logic island_check.qml '' 4000
+for s in rest activity osd caps track peek popups center dashboard launcher session fullscreen; do run "island-$s" surface.qml "$s"; done
 run mascot mascot.qml
 run session session.qml
 run session-armed session.qml armed

@@ -11,9 +11,11 @@ Row {
 
     spacing: 0
 
+    property bool showRecording: true
+
     // ── Recording (while recording-toggle runs; click stops it) ────────────
     Chip {
-        visible: Recording.active
+        visible: Recording.active && root.showRecording
         highlighted: true
         onClicked: Recording.toggle()
 

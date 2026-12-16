@@ -14,8 +14,10 @@ Singleton {
     id: root
 
     readonly property int bars: Math.max(8, Math.min(48, Config.visualiser.bars))
+    // Set while the island's media peek is open (island layout).
+    property bool peek: false
     readonly property bool wanted: Config.visualiser.enabled && Media.playing
-                                   && (ShellState.dashboardOpen || Config.visualiser.inBar)
+                                   && (ShellState.dashboardOpen || Config.visualiser.inBar || peek)
     readonly property bool running: cava.running
 
     // 0..1 per bar, low frequencies first.
