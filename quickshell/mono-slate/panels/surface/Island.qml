@@ -15,6 +15,9 @@ import qs.panels.session
 // hover, and the launcher, dashboard or session menu. Width, height and
 // corner radius ride the same spring, so every change warps through the
 // same motion; contents fade in as the shape arrives.
+//
+// Once it reaches below the bar it is the bar: the surface draws it into
+// the bar's outline (BarShape) and `join` fades the pill drawn here.
 Item {
     id: root
 
@@ -27,6 +30,9 @@ Item {
     // Build the panels ahead of time (one screen does; others build them
     // the first time a panel opens there).
     property bool preload: true
+    // 0 → 1 as the island joins the bar's outline (SurfaceContent): its own
+    // pill fades out.
+    property real join: 0
 
     readonly property real padX: Theme.space.l + 2
     readonly property real restHeight: Math.max(18, Theme.barHeight - Theme.space.m)
@@ -186,8 +192,11 @@ Item {
     Timer { id: peekOut; interval: 300; onTriggered: root.peeking = false }
 
     // ── Shape ──────────────────────────────────────────────────────────────
+    // The pill, while the island sits inside the bar.
     Rectangle {
         anchors.fill: parent
+        opacity: 1 - root.join
+        visible: opacity > 0.001
         radius: Math.max(0, Math.min(root.radius, height / 2, width / 2))
         color: hover.hovered && root.view === "compact"
                ? Theme.alpha(Theme.color.elevated, Math.min(1, Theme.panelOpacity + 0.08))

@@ -5,7 +5,7 @@
 A Quickshell desktop shell for Gentoo + Hyprland: layered charcoal surfaces, dot-matrix
 details, restrained red accent.
 
-**Version 1.3.0** ([changelog](CHANGELOG.md)). Bar with a dynamic island, launcher with clipboard history, unified
+**Version 1.3.1** ([changelog](CHANGELOG.md)). Bar with a dynamic island, launcher with clipboard history, unified
 dashboard with calendar, notifications, OSD, session menu, settings, lock screen theme, terminal
 theme and an opt-in Hyprland polish module. The shell starts at login with an automatic fallback. Full undo: [`docs/ROLLBACK.md`](docs/ROLLBACK.md). Waybar, Wofi, SwayNC, SwayOSD and Wlogout
 remain in place. See [`docs/PHASE0.md`](docs/PHASE0.md) for the audit, plan and roadmap, and
@@ -291,6 +291,12 @@ contents fade in as the shape arrives.
 
 ![Island states: rest, volume, track, player peek; notification drawer](docs/preview-island.png)
 
+**One piece with the bar** (1.3.1). Below the bar, the island is the bar: one fill and one hairline
+run from the strip around it, with curved joins where it leaves the strip, like the notification
+drawer. The pill's own outline fades as it grows out and comes back as it returns.
+
+![The dashboard grown out of the island, joined to the bar](docs/preview-island-dashboard.png)
+
 | It becomes | When |
 |---|---|
 | Clock and date | At rest. While recording, a red dot and timer sit on its left (click stops the recording). While a player plays, the album art sits on its right, plus the spectrum if the visualiser is running. |
@@ -305,6 +311,10 @@ Mouse:
 - Click on a track or on the player controls opens Dashboard: Media.
 - Middle-click plays or pauses.
 
+**Room on the bar.** While the island is wider than at rest, the window title shortens to make
+room. On a narrow screen, a side of the bar the island reaches fades out until it shrinks back.
+Where the island would run into the open notification drawer, it shows as its own card instead.
+
 **Notifications** hang from the bar's right end as part of the bar. Popups stack in a drawer that
 grows and shrinks with them, and the bell opens the notification center in the same drawer.
 
@@ -312,7 +322,8 @@ grows and shrinks with them, and the bell opens the notification center in the s
 
 **Over a fullscreen window** (not a maximized one) the bar slides away and the shell's surface
 unmaps, so games and video keep direct scanout. Levels, track changes and notifications still
-show, then the surface unmaps again.
+show, hanging from the screen's top edge, then the surface unmaps again. When the bar comes back,
+the resting pill reappears once the bar is in place.
 
 **Classic layout.** Settings → Bar → **Style** → Classic brings back the 1.2 layout: separate
 panel windows and the OSD at the bottom. The switch applies live.

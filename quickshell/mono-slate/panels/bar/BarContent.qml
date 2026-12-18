@@ -14,9 +14,18 @@ Item {
     // Window used to anchor tray menus.
     required property var barWindow
     // Island layout: the surface draws the background and the island takes
-    // the clock's place; `centerLeft` is the island's left edge at rest.
+    // the clock's place. `centerLeft` and `centerRight` are its edges as it
+    // is now, `restLeft` and `restRight` at rest: while it's wider the window
+    // title shortens, and a side that it reaches fades out (wide panels on
+    // narrow screens).
     property bool island: false
     property real centerLeft: width / 2
+    property real centerRight: width / 2
+    property real restLeft: centerLeft
+    property real restRight: centerRight
+    // For checks.
+    readonly property bool leftShown: left.opacity > 0.5
+    readonly property bool rightShown: rightRow.opacity > 0.5
 
     implicitHeight: Theme.barHeight
 
@@ -41,6 +50,10 @@ Item {
 
         anchors { left: parent.left; leftMargin: Theme.space.s; verticalCenter: parent.verticalCenter }
         spacing: Theme.space.s
+        opacity: !root.island || root.centerLeft >= root.restLeft - 1
+                 || x + workspaces.x + workspaces.width + Theme.space.xl <= root.centerLeft ? 1 : 0
+        visible: opacity > 0.01
+        Behavior on opacity { NumberAnimation { duration: Motion.small; easing.type: Easing.OutCubic } }
 
         Chip {
             anchors.verticalCenter: parent.verticalCenter
@@ -63,6 +76,7 @@ Item {
         }
 
         Workspaces {
+            id: workspaces
             anchors.verticalCenter: parent.verticalCenter
             monitor: root.monitor
         }
@@ -87,8 +101,13 @@ Item {
 
     // ── Right ──────────────────────────────────────────────────────────────
     Row {
+        id: rightRow
+
         anchors { right: parent.right; rightMargin: Theme.space.s; verticalCenter: parent.verticalCenter }
         spacing: Theme.space.xs
+        opacity: !root.island || root.centerRight <= root.restRight + 1 || x >= root.centerRight + Theme.space.xl ? 1 : 0
+        visible: opacity > 0.01
+        Behavior on opacity { NumberAnimation { duration: Motion.small; easing.type: Easing.OutCubic } }
 
         // Optional spectrum strip while playing (Settings → Media).
         VisualiserBars {

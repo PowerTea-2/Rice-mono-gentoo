@@ -1,5 +1,57 @@
 # Development log
 
+## 2026-12-18: 1.3.1: island joins the bar
+
+User report: the dashboard opened from the island looked stacked, not morphed. The island drew its
+own rounded card with its own border on top of the bar strip, and the bar's hairline met it in
+T-junctions.
+
+**Path.**
+- `BarShape` takes the island's live rectangle (`islandX`, `islandWidth`, `islandHang`) and draws
+  the part below the strip into the same fill and hairline as the strip and the drawer:
+  - a concave fillet on each side where it leaves the strip;
+  - rounded bottom corners.
+- Radii clamp to the hang, so the bump grows out of the strip from nothing:
+  - fillet `min(radius + 4, hang / 2, width / 4)`;
+  - corner `min(island radius, hang − fillet, width / 2)`.
+- Hairline points sit 0.5 px inside the fill. The corner radius has a 0.5 px floor so the inset
+  arc never inverts.
+- While nothing hangs (under 0.5 px), the island's segment is parked at x = −64, off screen, so
+  the hairline has no blips at the rest position.
+- Island geometry includes its scale (`transformOrigin: Top`).
+
+**Hand-off.**
+- The pill's own `Rectangle` fades over the first 8 px of hang (`join`), so the outline takes over
+  without a double border.
+- The hang follows the island's opacity, so it retracts with the island over fullscreen.
+- A gate turns the join off (animated, `Motion.small`) when the island plus its fillets would reach
+  the open drawer. The island then shows as its own card.
+- The resting pill stays hidden until the bar has slid back from fullscreen, so it never joins a
+  sliding strip.
+
+**Bar modules.**
+- `BarContent` gets the island's live edges (`centerLeft`/`centerRight`) and its rest edges. The
+  window title's width follows the live edge.
+- The left or right row fades only when the island is wider than at rest and reaches it. At
+  760 px the tray already overlaps the resting pill, so fading on any overlap hid it at rest.
+- The rest edges use the same rounding as the island's `x`. Without it, the live edge ran 0.46 px
+  past the rest edge at rest; the check now allows 1 px.
+
+**Blur.** The island's blur `Region` uses per-corner radii: the top corners keep the pill radius,
+the bottom ones follow the outline's corner once joined. `topLeftRadius` and the other per-corner
+properties were verified in the Quickshell 0.3.2 source (`core/region.hpp`).
+
+**Checks.** `island_check.qml` now checks that the outline matches the island for levels, the
+dashboard, a track and the peek, plus:
+- at rest, nothing hangs;
+- the joins ramp in during the spring;
+- the hidden pill over fullscreen doesn't touch the outline, and a level over fullscreen hangs from
+  the top edge;
+- a launcher next to the drawer joins, and a 1100 px drawer blocks the join;
+- at 760 px the session menu hides both sides, and they come back when it closes.
+
+Known limits, as with the drawer: the fillet areas aren't blurred and aren't in the input mask.
+
 ## 2026-12-16: 1.3 live result
 
 - User report: the island layout works live. That includes click-through outside the shapes:

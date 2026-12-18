@@ -8,7 +8,7 @@ import Quickshell.Hyprland
 Singleton {
     id: root
 
-    readonly property string version: "1.3.0"
+    readonly property string version: "1.3.1"
 
     // Island layout (default) or the classic bar + panel windows.
     readonly property bool islandMode: Config.bar.style !== "classic"

@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.3.1 (2026-12-18)
+
+**Fixed**
+- The island's levels, track, player controls and panels sat on the bar as separate cards, each
+  with its own border over the bar's. Below the bar the island is now part of the bar's outline:
+  one fill and one hairline, curved joins where it leaves the strip, like the notification drawer.
+  The pill's outline fades as it grows out and comes back as it returns.
+
+**Changed**
+- While the island is wider than at rest, the window title shortens to make room. On a narrow
+  screen, a side of the bar the island reaches fades out until it shrinks back.
+- Where the island would run into the open notification drawer, it stays its own card.
+- Over a fullscreen window, levels and track changes hang from the screen's top edge.
+- When the bar slides back after fullscreen, the resting pill reappears once the bar is in place.
+
+**Tooling**
+- Island logic check: the outline follows the island (levels, dashboard, track, peek), the
+  joins ramp in, the drawer collision, fullscreen, and the bar's sides on a narrow screen.
+
 ## 1.3.0 (2026-12-16)
 
 **New: island layout** (the new default; Settings → Bar → Style → Classic restores 1.2)

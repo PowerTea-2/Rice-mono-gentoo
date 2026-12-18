@@ -82,7 +82,7 @@ run notifications notifications.qml
 run notify-logic notify_check.qml
 run osd osd.qml
 run schedule-logic schedule_check.qml
-run island-logic island_check.qml '' 4000
+run island-logic island_check.qml '' 5000
 for s in rest activity osd caps track peek popups center dashboard launcher session fullscreen; do run "island-$s" surface.qml "$s"; done
 run mascot mascot.qml
 run session session.qml

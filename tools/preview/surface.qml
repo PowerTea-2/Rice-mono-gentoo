@@ -59,6 +59,9 @@ Window {
         interval: 300
         running: true
         onTriggered: {
+            // Neutral values in place of the build machine's.
+            SystemInfo.distro = "Gentoo Linux";
+            SystemInfo.hostname = "gentoo";
             if (win.scene === "activity") {
                 Recording.commPath = Qt.resolvedUrl("fakeproc/comm").toString().replace("file://", "");
                 Recording.startedAt = Date.now() - 83000;

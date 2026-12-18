@@ -8,8 +8,8 @@ import qs.panels.bar
 
 // Island layout for one screen, independent of the window that hosts it
 // (Surface.qml), so it can be previewed offscreen. Back to front: scrim and
-// click-catcher, the bar's outline (strip + notification drawer), the bar's
-// modules, the drawer's cards, the island.
+// click-catcher, the bar's outline (strip, island below the strip,
+// notification drawer), the bar's modules, the drawer's cards, the island.
 Item {
     id: root
 
@@ -48,11 +48,30 @@ Item {
     readonly property real barTop: Math.round((barReveal - 1) * Theme.barHeight)
     readonly property real barBottom: barTop + Theme.barHeight
 
+    // ── Island ↔ bar ───────────────────────────────────────────────────────
+    // Where the island reaches below the strip it is the bar: BarShape draws
+    // it into the bar's outline (one fill, one hairline, fillets where it
+    // leaves the strip) and the island's own pill fades out over the first
+    // few pixels. It stays a pill on top while it would run into the open
+    // drawer (narrow screens), and retracts as it fades over a fullscreen
+    // window.
+    readonly property real islandLeft: islandItem.x + islandItem.width * (1 - islandItem.scale) / 2
+    readonly property real islandWidth: islandItem.width * islandItem.scale
+    readonly property real islandBelow: Math.max(0, islandItem.y + islandItem.height * islandItem.scale - barBottom)
+    readonly property bool islandClear: drawer.height <= 0.5
+        || islandLeft + islandWidth + shape.filletRadius * 2 + Theme.space.s <= drawer.x
+    property real islandJoinable: islandClear ? 1 : 0
+    Behavior on islandJoinable { NumberAnimation { duration: Motion.small; easing.type: Easing.OutCubic } }
+    readonly property real islandJoin: Math.min(1, islandBelow * islandJoinable / 8)
+    readonly property real islandHang: islandBelow * islandJoinable * islandItem.opacity
+
     // Geometry for the host's input mask and blur.
     readonly property real barVisibleHeight: Math.max(0, barBottom)
     readonly property bool islandShown: islandItem.opacity > 0.01
     readonly property rect islandRect: Qt.rect(islandItem.x, islandItem.y, islandItem.width, islandItem.height)
     readonly property real islandRadius: Math.min(islandItem.radius, islandItem.height / 2, islandItem.width / 2)
+    // Joined, its lower corners are the outline's.
+    readonly property real islandBottomRadius: islandJoin > 0.5 ? shape.ci : islandRadius
     readonly property rect drawerRect: Qt.rect(drawer.x, drawer.y, drawer.width, drawer.height)
     readonly property real drawerRadius: shape.r
 
@@ -60,6 +79,7 @@ Item {
     readonly property Island island: islandItem
     readonly property NotificationDrawer notificationDrawer: drawer
     readonly property BarShape barShape: shape
+    readonly property BarContent barContent: bar
 
     // ── Scrim + click-catcher ──────────────────────────────────────────────
     Rectangle {
@@ -85,6 +105,10 @@ Item {
         barTop: root.barTop
         drawerWidth: drawer.width
         drawerHeight: drawer.height
+        islandX: root.islandLeft
+        islandWidth: root.islandWidth
+        islandHang: root.islandHang
+        islandRadius: islandItem.radius
     }
 
     BarContent {
@@ -98,7 +122,11 @@ Item {
         monitor: root.monitor
         barWindow: root.barWindow
         island: true
-        centerLeft: (width - islandItem.restWidth) / 2
+        // The island as it is now: modules make way while it's wider.
+        restLeft: Math.round((width - islandItem.restWidth) / 2)
+        restRight: restLeft + islandItem.restWidth
+        centerLeft: Math.min(restLeft, root.islandLeft)
+        centerRight: Math.max(restRight, root.islandLeft + root.islandWidth)
     }
 
     // ── Notification drawer ────────────────────────────────────────────────
@@ -121,7 +149,9 @@ Item {
         y: Math.round((Theme.barHeight - restHeight) / 2)
         screenName: root.screenName
         hostsOverlay: root.hostsOverlay
-        fullscreen: root.fullscreen
+        // The resting pill comes back once the bar is back in place.
+        fullscreen: root.fullscreen || root.barReveal < 1
+        join: root.islandJoin
         maxHeight: root.height - y - Theme.space.xl
         preload: root.primary
     }

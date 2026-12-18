@@ -87,7 +87,10 @@ Scope {
                 y: content.islandRect.y
                 width: content.islandShown ? Math.ceil(content.islandRect.width) : 0
                 height: content.islandShown ? Math.ceil(content.islandRect.height) : 0
-                radius: content.islandRadius
+                topLeftRadius: content.islandRadius
+                topRightRadius: content.islandRadius
+                bottomLeftRadius: content.islandBottomRadius
+                bottomRightRadius: content.islandBottomRadius
             }
             Region {
                 x: content.drawerRect.x
