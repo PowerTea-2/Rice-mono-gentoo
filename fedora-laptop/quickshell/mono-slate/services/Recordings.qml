@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Io
 import qs.core
 
-// Recent screen recordings from the folder recording-toggle writes to
+// Recent screen recordings from the folder mono-slate-record writes to
 // (~/Videos/Recordings by default). Listed when the Media section opens and
 // after a recording stops; never polled.
 //

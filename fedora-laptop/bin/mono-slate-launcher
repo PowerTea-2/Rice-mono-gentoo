@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# MONO SLATE — launcher entry point for keybinds.
+# MONO SLATE (Fedora laptop) — launcher entry point (Super + E).
 #
-# Toggles the native Quickshell launcher. If the shell isn't running (e.g.
-# after rolling back to Waybar), falls back to Wofi so Super+E always works.
+# Toggles the native launcher. If the shell isn't running, falls back to
+# fuzzel or wofi when one is installed, so Super + E still opens something.
 set -u
 
 if command -v qs >/dev/null 2>&1 &&
@@ -10,4 +10,9 @@ if command -v qs >/dev/null 2>&1 &&
     exit 0
 fi
 
-exec wofi --show drun
+command -v fuzzel >/dev/null 2>&1 && exec fuzzel
+command -v wofi >/dev/null 2>&1 && exec wofi --show drun
+
+notify-send --app-name="MONO SLATE" "Launcher unavailable" \
+    "MONO SLATE isn't running. Start it with: mono-slate-shell start" 2>/dev/null
+exit 1

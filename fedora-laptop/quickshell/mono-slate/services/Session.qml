@@ -5,9 +5,9 @@ import Quickshell
 import Quickshell.Hyprland
 import qs.core
 
-// Session actions. The commands match the previous wlogout layout exactly,
-// so behaviour (hyprlock, elogind via loginctl, Hyprland exit) is unchanged.
-// No privileged commands: elogind/polkit decide what the user may do.
+// Session actions: hyprlock, Hyprland exit, and systemd-logind through
+// systemctl (Fedora; `loginctl poweroff` is elogind-only). No privileged
+// commands: logind/polkit decide what the user may do.
 Singleton {
     id: root
 
@@ -31,13 +31,13 @@ Singleton {
             Hyprland.dispatch(Hyprland.usingLua ? "hl.dsp.exit()" : "exit");
             break;
         case "suspend":
-            Quickshell.execDetached(["loginctl", "suspend"]);
+            Quickshell.execDetached(["systemctl", "suspend"]);
             break;
         case "reboot":
-            Quickshell.execDetached(["loginctl", "reboot"]);
+            Quickshell.execDetached(["systemctl", "reboot"]);
             break;
         case "shutdown":
-            Quickshell.execDetached(["loginctl", "poweroff"]);
+            Quickshell.execDetached(["systemctl", "poweroff"]);
             break;
         default:
             console.warn("[mono-slate] unknown session action:", id);

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Development check for the Fedora laptop edition: lint its shell QML and load
-# every preview offscreen.
-# Fails on QML syntax errors or any runtime QML warning. Needs PySide6 ≥ 6.8.
+# Development check for the Fedora laptop edition: lint its shell QML, test its
+# scripts and Hyprland config, and load every preview offscreen.
+# Fails on QML syntax errors, any runtime QML warning or a failed test.
+# Needs PySide6 ≥ 6.8; the Hyprland checks need lupa (skipped without it).
 set -uo pipefail
 cd "$(dirname "$0")" || exit 1
 OUT="${TMPDIR:-/tmp}/mono-slate-laptop-check"
@@ -41,9 +42,20 @@ else
     echo "skip    calendar tests (node not installed)"
 fi
 
-# Laptop scripts against stubbed sysfs / systemd-inhibit.
+# Laptop scripts against stubbed sysfs, systemd-inhibit, capture tools and qs.
 ../test-brightness.sh || fail=1
 ../test-caffeine.sh || fail=1
+../test-capture.sh || fail=1
+../test-wrappers.sh || fail=1
+
+# Hyprland config against the rules extracted from Hyprland's source, then
+# its gestures, lid, keys and autostart exercised.
+if python3 -c 'import lupa' 2>/dev/null; then
+    python3 ../hypr/validate-lua.py ../../dotfiles/hypr/hyprland.lua || fail=1
+    python3 ../hypr/test-hypr.py || fail=1
+else
+    echo "skip    Hyprland config checks (pip install lupa)"
+fi
 
 run state state_check.qml
 run bar bar.qml
@@ -62,6 +74,7 @@ run schedule-logic schedule_check.qml
 run island-logic island_check.qml '' 5000
 run burnin-logic burnin_check.qml '' 1200
 run laptop-logic laptop_check.qml '' 2600
+run gesture-logic gesture_check.qml '' 1200
 for s in rest activity osd caps track peek popups center dashboard launcher session fullscreen \
          brightness kbd battery-plug battery-low battery-critical profile; do
     run "island-$s" surface.qml "$s"

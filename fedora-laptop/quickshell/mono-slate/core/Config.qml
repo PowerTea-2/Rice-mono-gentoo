@@ -163,7 +163,7 @@ Singleton {
             }
 
             property JsonObject recording: JsonObject {
-                // Where recording-toggle saves (its OUT folder).
+                // Where mono-slate-record saves (it reads this setting).
                 property string folder: "~/Videos/Recordings"
                 property int listCount: 5
             }

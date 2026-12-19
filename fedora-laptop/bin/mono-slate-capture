@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# MONO SLATE (Fedora laptop) — screenshots.
+#
+#   mono-slate-capture region   select an area             (Print, Super + P)
+#   mono-slate-capture full     the focused monitor        (Shift + Print)
+#   mono-slate-capture edit     select an area, then edit  (Ctrl + Print)
+#
+# Saved to ~/Pictures/Screenshots (MONO_SLATE_SCREENSHOTS overrides) and copied
+# to the clipboard. Needs grim, slurp and wl-clipboard; `edit` needs satty or
+# swappy. Same behaviour as the desktop's capture-region/full/edit scripts.
+set -Eeuo pipefail
+
+OUT="${MONO_SLATE_SCREENSHOTS:-$HOME/Pictures/Screenshots}"
+mkdir -p "$OUT"
+STAMP="$(date +%Y-%m-%d_%H-%M-%S_%N)"
+
+notify() { notify-send --app-name="MONO SLATE" "$@" 2>/dev/null || true; }
+
+# Name of the focused monitor, so `full` doesn't stitch every screen.
+focused_output() {
+    hyprctl monitors -j 2>/dev/null | python3 -c \
+        'import json,sys; print(next((m["name"] for m in json.load(sys.stdin) if m.get("focused")), ""))' 2>/dev/null || true
+}
+
+case "${1:-region}" in
+    region)
+        GEOMETRY="$(slurp)" || exit 0
+        [[ -n "$GEOMETRY" ]] || exit 0
+        FILE="$OUT/Screenshot_$STAMP.png"
+        if ! grim -g "$GEOMETRY" "$FILE"; then
+            rm -f "$FILE"; notify "Screenshot failed"; exit 1
+        fi
+        wl-copy --type image/png <"$FILE"
+        notify "Screenshot saved and copied" "$(basename "$FILE")"
+        ;;
+    full)
+        FILE="$OUT/Screenshot_$STAMP.png"
+        OUTPUT="$(focused_output)"
+        if ! grim ${OUTPUT:+-o "$OUTPUT"} "$FILE"; then
+            rm -f "$FILE"; notify "Screenshot failed"; exit 1
+        fi
+        wl-copy --type image/png <"$FILE"
+        notify "Screenshot saved and copied" "$(basename "$FILE")"
+        ;;
+    edit)
+        GEOMETRY="$(slurp)" || exit 0
+        [[ -n "$GEOMETRY" ]] || exit 0
+        FILE="$OUT/Screenshot_${STAMP}_edited.png"
+        if command -v satty >/dev/null 2>&1; then
+            grim -g "$GEOMETRY" - | satty --filename - --output-filename "$FILE" --early-exit || true
+        elif command -v swappy >/dev/null 2>&1; then
+            grim -g "$GEOMETRY" - | swappy -f - -o "$FILE" || true
+        else
+            notify "No screenshot editor" "Install satty or swappy."
+            exit 1
+        fi
+        if [[ -s "$FILE" ]]; then
+            wl-copy --type image/png <"$FILE"
+            notify "Edited screenshot saved and copied" "$(basename "$FILE")"
+        else
+            rm -f "$FILE"
+        fi
+        ;;
+    *)
+        sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+        exit 2 ;;
+esac

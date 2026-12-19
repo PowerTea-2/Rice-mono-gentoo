@@ -4,17 +4,17 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Screen recording state, read from the PID file that
-// ~/.local/bin/mono-slate/recording-toggle already maintains
+// Screen recording state, read from the PID file that mono-slate-record
+// (bin/, linked into ~/.local/bin by install.sh) maintains
 // (line 1: wf-recorder pid, line 2: output file). Watched, not polled:
 // creating/deleting the file updates the bar immediately.
 // Stopping goes through the same script, so its graceful finalisation and
-// notifications stay exactly as before.
+// notifications are the same as with Super + Print.
 Singleton {
     id: root
 
     readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/mono-slate"
-    readonly property string toggleScript: Quickshell.env("HOME") + "/.local/bin/mono-slate/recording-toggle"
+    readonly property string toggleScript: Quickshell.env("HOME") + "/.local/bin/mono-slate-record"
 
     property bool active: false
     property int pid: 0

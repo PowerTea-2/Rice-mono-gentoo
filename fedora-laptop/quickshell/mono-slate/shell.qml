@@ -9,6 +9,7 @@
 import QtQuick
 import Quickshell
 import qs.core
+import qs.services
 import qs.panels.bar
 import qs.panels.launcher
 import qs.panels.dashboard
@@ -59,4 +60,8 @@ ShellRoot {
     SettingsWindow {}
 
     ShellIpc {}
+
+    // Touchpad gestures (services/Gestures.qml): nothing else references
+    // the singleton, so create it here to listen from the start.
+    readonly property var gestures: Gestures
 }

@@ -13,7 +13,7 @@ Row {
 
     property bool showRecording: true
 
-    // ── Recording (while recording-toggle runs; click stops it) ────────────
+    // ── Recording (while mono-slate-record runs; click stops it) ───────────
     Chip {
         visible: Recording.active && root.showRecording
         highlighted: true

@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
-# MONO SLATE — session menu entry point (Super + M).
+# MONO SLATE (Fedora laptop) — session menu entry point.
 #
-# Toggles the native session menu; falls back to the previous wlogout script
-# when the shell isn't running, so Super + M always works.
+#   mono-slate-session              Super + M
+#   mono-slate-session --power-key  the power key (Hyprland laptop.lua)
+#
+# Toggles the native session menu. When the shell isn't running: wlogout if
+# it's installed; otherwise the power key does what logind would have done
+# (switch off), and Super + M only says why nothing opened.
 set -u
 
 if command -v qs >/dev/null 2>&1 &&
@@ -10,4 +14,14 @@ if command -v qs >/dev/null 2>&1 &&
     exit 0
 fi
 
-exec "$HOME/.local/bin/mono-slate/session-menu"
+if command -v wlogout >/dev/null 2>&1; then
+    exec wlogout
+fi
+
+if [[ "${1:-}" == "--power-key" ]]; then
+    exec systemctl poweroff
+fi
+
+notify-send --app-name="MONO SLATE" "Session menu unavailable" \
+    "MONO SLATE isn't running. Start it with: mono-slate-shell start" 2>/dev/null
+exit 1

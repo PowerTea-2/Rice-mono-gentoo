@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# MONO SLATE — clipboard history entry point (Super + V).
-# Opens the launcher in clipboard mode; falls back to the previous wofi
-# picker when the shell isn't running.
+# MONO SLATE (Fedora laptop) — clipboard history entry point (Super + V).
+#
+# Opens the launcher in clipboard mode. If the shell isn't running, picks from
+# cliphist with fuzzel or wofi when one is installed.
 set -u
 
 if command -v qs >/dev/null 2>&1 &&
@@ -9,4 +10,17 @@ if command -v qs >/dev/null 2>&1 &&
     exit 0
 fi
 
-exec "$HOME/.local/bin/mono-slate/clipboard-picker"
+command -v cliphist >/dev/null 2>&1 || exit 1
+
+if command -v fuzzel >/dev/null 2>&1; then
+    pick=(fuzzel --dmenu --prompt "Clipboard ")
+elif command -v wofi >/dev/null 2>&1; then
+    pick=(wofi -S dmenu --prompt "Clipboard history")
+else
+    exit 1
+fi
+
+# The whole line, ID included: cliphist decodes the original bytes from it.
+entry="$(cliphist list | "${pick[@]}")" || exit 0
+[[ -n "$entry" ]] || exit 0
+printf '%s\n' "$entry" | cliphist decode | wl-copy

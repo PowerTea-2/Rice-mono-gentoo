@@ -24,7 +24,7 @@ other.
 - [x] Copy the shell, `bin/`, the Hyprland, Ghostty and Starship dotfiles, the preview
   harness and the Lua validator into `fedora-laptop/`.
 - [x] `tools/preview/check.sh` checks this copy only: lint, name clashes, calendar
-  tests, every preview.
+  tests, script tests, the Hyprland config, every preview.
 
 ### 1. OLED look and burn-in guard
 - True-black palette: background and panels `#000000`, cards `#0E0E0E`, hairlines
@@ -55,27 +55,59 @@ other.
   (connect, disconnect, battery) and discovery.
 
 ### 3. Hyprland config (Lua)
-A complete `hyprland.lua` for a fresh laptop. It replaces Fedora's default config
-(backed up), so it covers everything:
-- monitors: `preferred`, `auto` position and scale;
-- autostart: the shell, hypridle, the polkit agent;
-- input: touchpad with tap to click, clickfinger, natural scroll, disable while typing,
-  three-finger drag;
-- **gestures**:
-  - four-finger left/right: switch workspace (follows the fingers);
-  - four-finger up: overview, following the fingers;
-  - four-finger down: dashboard (or close the overview);
-  - four-finger pinch in: launcher;
-  - four-finger pinch out: maximize;
-- keys: the desktop's binds, plus brightness, keyboard backlight and media keys;
-- lid switch: lock;
-- OLED render settings;
-- MONO SLATE look: animations and rounding from the desktop polish module, with
-  OLED colors.
+A complete `dotfiles/hypr/hyprland.lua` for a fresh laptop, split into modules under
+`mono_slate/`. It replaces Fedora's default config (the installer backs that up).
+Per-laptop values (panel connector, lid switch name, power key, gesture distances)
+are in `mono_slate/settings.lua`; your own additions go in `~/.config/hypr/user.lua`,
+loaded last.
+- **monitors**: `preferred` mode, `auto` position and scale for the panel and any
+  external screen.
+- **input**: tap to click, clickfinger (two fingers right, three middle), natural scroll,
+  disable while typing, three-finger drag.
+- **gestures** (four fingers, so three-finger drag keeps working):
+  - left/right: switch workspace (follows the fingers);
+  - up: closes the open panel; with none open, the overview (phase 4);
+  - down: dashboard, following the fingers; closes the overview;
+  - pinch: launcher, following the fingers; pinch again closes it;
+  - spread: maximize or restore the window;
+  - Super + left/right: take the window to the next or previous workspace;
+  - Super + down: close the window.
+- **keys**: the desktop's binds and the polish module's, unchanged. Added for the
+  laptop: brightness and keyboard light keys (also on the lock screen), the Pause
+  media key, and Super + P / Super + Shift + P for screenshots on keyboards
+  without Print.
+- **lid**: closing it with an external screen connected turns the panel off; opening
+  turns it back on. With no external screen, closing locks (logind suspends).
+- **power key**: opens the session menu instead of switching off at once (a logind
+  `handle-power-key` lock held for as long as Hyprland runs); on the lock screen it
+  suspends. Without the shell it switches off, as before.
+- **autostart**: the shell (falls back to Waybar or SwayNC only when installed),
+  hypridle, cliphist, the polkit agent, the wallpaper.
+- **look**: the desktop polish module folded in (spring motion, sliding workspaces, the
+  shell's curves) with OLED settings: black background, opaque windows (inactive ones
+  dimmed instead of translucent), no blur or shadows, a dimmer graphite border that
+  turns once on focus instead of looping (no redraw every frame on battery), the
+  cursor hidden after 3 s, variable refresh only for fullscreen apps.
+- **scripts** behind the binds, Fedora versions: `mono-slate-capture` (grim, slurp,
+  satty or swappy), `mono-slate-record` (wf-recorder; VA-API H.264 or AV1 first, then
+  software), and the launcher, clipboard, notification and session entry points with
+  fallbacks.
 
 Continuous gestures: Lua `hl.gesture` callbacks (`start`, `update`, `finish`) post
-`custom>>mono-slate:…` events on socket2 (`hl.dsp.event`). The shell reads them with
-`Hyprland.rawEvent`, so no process is spawned per frame.
+`custom>>mono-slate:gesture:<name>:<phase>:<value>` events on socket2 (`hl.dsp.event`).
+The shell reads them with `Hyprland.rawEvent` (`services/Gestures.qml`), so no process
+is spawned per frame.
+
+Checks:
+- `tools/hypr/extract-api.py` reads Hyprland's source into `hyprland-0.57.2.json`: config
+  keys and types, monitor and rule fields, bind options, gesture directions and actions,
+  events, and the fields each dispatcher reads.
+- `tools/hypr/validate-lua.py` runs the config against a stub `hl` that enforces those
+  rules, then presses every bind, swipes and pinches every gesture (with and without an
+  external screen) and fires the timers they start.
+- `tools/hypr/test-hypr.py` checks what they do: gesture events and progress, the lid,
+  the power key, brightness keys, autostart, the scratchpad.
+- `tools/test-capture.sh` and `tools/test-wrappers.sh` run the scripts against stubs.
 
 ### 4. Overview
 macOS Mission Control for Hyprland, in the shell's surface:
@@ -109,6 +141,8 @@ the shell against mocks, and the Lua validator stubs `hl`. Everything else needs
 first run on the laptop with `tools/probe.sh`:
 - the Fedora package names;
 - the backlight device;
-- touchpad gestures;
+- touchpad gestures (how far the fingers travel: `settings.lua`);
+- the lid switch name and the power key lock;
+- VA-API encoders for recording;
 - logind brightness;
 - live thumbnails.

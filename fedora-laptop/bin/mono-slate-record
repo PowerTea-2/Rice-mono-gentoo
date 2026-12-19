@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+# MONO SLATE (Fedora laptop) — start or stop a screen recording (Super + Print).
+#
+# Records the focused monitor with desktop audio into the shell's recordings
+# folder (settings.json recording.folder, default ~/Videos/Recordings).
+# The state file is the one the shell's Recording service watches:
+#   $XDG_STATE_HOME/mono-slate/wf-recorder.pid   (line 1: pid, line 2: file)
+#
+# Encoders, first that starts wins (MONO_SLATE_RECORD_CODEC forces one):
+#   h264_vaapi   AMD hardware H.264: light on battery. Fedora's own Mesa leaves
+#                H.264 encoding out; RPM Fusion's mesa-va-drivers-freeworld has it.
+#   av1_vaapi    AMD hardware AV1 (Radeon 7000-series graphics and newer).
+#   libx264      software H.264 (RPM Fusion ffmpeg).
+#   libvpx-vp9   software VP9 (Fedora's ffmpeg-free).
+# Same flow as the desktop's recording-toggle: graceful stop, PID checks.
+set -Eeuo pipefail
+
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/mono-slate"
+PIDFILE="$STATE/wf-recorder.pid"
+LOG="$STATE/wf-recorder.log"
+SETTINGS="${XDG_CONFIG_HOME:-$HOME/.config}/mono-slate/settings.json"
+
+notify() { notify-send --app-name="MONO SLATE" "$@" 2>/dev/null || true; }
+
+# The shell's recordings folder, so its list shows what we record.
+recordings_dir() {
+    local dir=""
+    if [[ -r "$SETTINGS" ]]; then
+        dir="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("recording", {}).get("folder", ""))' "$SETTINGS" 2>/dev/null || true)"
+    fi
+    dir="${dir:-${MONO_SLATE_RECORDINGS:-$HOME/Videos/Recordings}}"
+    printf '%s\n' "${dir/#\~/$HOME}"
+}
+
+recorder_alive() {
+    local pid="$1"
+    [[ "$pid" =~ ^[0-9]+$ ]] || return 1
+    [[ "$(cat "/proc/$pid/comm" 2>/dev/null)" == "wf-recorder" ]] || return 1
+    local status
+    status="$(ps -o stat= -p "$pid" 2>/dev/null || true)"
+    [[ -n "$status" && "${status:0:1}" != "Z" ]]
+}
+
+mkdir -p "$STATE"
+exec 9>"$STATE/recording-toggle.lock"
+flock -n 9 || exit 0
+
+# ── Stop ─────────────────────────────────────────────────────
+if [[ -f "$PIDFILE" ]]; then
+    mapfile -t META <"$PIDFILE"
+    PID="${META[0]:-}"
+    FILE="${META[1]:-}"
+
+    if recorder_alive "$PID"; then
+        kill -INT "$PID"
+        for _ in $(seq 300); do
+            recorder_alive "$PID" || break
+            sleep 0.1
+        done
+        if recorder_alive "$PID"; then
+            notify "Recording is still finishing" "The recorder hasn't exited yet; try again in a moment."
+            exit 1
+        fi
+        rm -f "$PIDFILE"
+        if [[ -n "$FILE" && -s "$FILE" ]]; then
+            notify "Recording saved" "$(basename "$FILE")"
+        else
+            notify "Recording stopped" "No output file was written. Details: $LOG"
+        fi
+        exit 0
+    elif [[ "$PID" =~ ^[0-9]+$ && -r "/proc/$PID/comm" ]]; then
+        # Never signal a process that isn't wf-recorder.
+        notify "Recording state mismatch" "PID $PID isn't wf-recorder. Check $PIDFILE."
+        exit 1
+    fi
+    rm -f "$PIDFILE"
+fi
+
+# ── Start ────────────────────────────────────────────────────
+command -v wf-recorder >/dev/null || { notify "Recording unavailable" "wf-recorder isn't installed."; exit 1; }
+
+OUT="$(recordings_dir)"
+mkdir -p "$OUT"
+FILE="$OUT/Recording_$(date +%Y-%m-%d_%H-%M-%S_%N).mp4"
+
+OUTPUT="$(hyprctl monitors -j 2>/dev/null | python3 -c \
+    'import json,sys; print(next((m["name"] for m in json.load(sys.stdin) if m.get("focused")), ""))' 2>/dev/null || true)"
+
+# Encoders ffmpeg was built with (empty when the ffmpeg CLI isn't installed:
+# then every candidate is tried).
+ENCODERS="$(ffmpeg -hide_banner -encoders 2>/dev/null || true)"
+have_encoder() {
+    [[ -z "$ENCODERS" ]] || awk -v e="$1" '$2 == e { found = 1 } END { exit !found }' <<<"$ENCODERS"
+}
+
+# Desktop audio: the default output's monitor source, when there is one.
+AUDIO=()
+if command -v pactl >/dev/null; then
+    MONITOR="$(pactl get-default-sink 2>/dev/null).monitor"
+    if pactl list short sources 2>/dev/null | awk -v m="$MONITOR" '$2 == m { found = 1 } END { exit !found }'; then
+        ACODEC=aac
+        have_encoder aac || ! have_encoder libopus || ACODEC=libopus
+        AUDIO=(--audio="$MONITOR" --audio-backend=pulse --audio-codec="$ACODEC" --audio-codec-param=b=192k)
+    fi
+fi
+
+codec_args() {
+    case "$1" in
+        h264_vaapi) echo "--codec=h264_vaapi --codec-param=qp=22" ;;
+        av1_vaapi)  echo "--codec=av1_vaapi --codec-param=qp=110" ;;
+        libx264)    echo "--codec=libx264 --pixel-format=yuv420p --codec-param=preset=superfast --codec-param=crf=20" ;;
+        libvpx-vp9) echo "--codec=libvpx-vp9 --pixel-format=yuv420p --codec-param=deadline=realtime --codec-param=cpu-used=8 --codec-param=crf=32 --codec-param=b=0" ;;
+    esac
+}
+
+if [[ -n "${MONO_SLATE_RECORD_CODEC:-}" ]]; then
+    CODECS=("$MONO_SLATE_RECORD_CODEC")
+else
+    CODECS=(h264_vaapi av1_vaapi libx264 libvpx-vp9)
+fi
+
+for codec in "${CODECS[@]}"; do
+    have_encoder "$codec" || continue
+    read -r -a ARGS <<<"$(codec_args "$codec")"
+    [[ ${#ARGS[@]} -gt 0 ]] || ARGS=(--codec="$codec")
+    rm -f "$FILE"
+    printf '\n[%s] start: %s, output %s, file %s\n' "$(date --iso-8601=seconds)" "$codec" "${OUTPUT:-auto}" "$FILE" >>"$LOG"
+
+    nohup wf-recorder --file="$FILE" ${OUTPUT:+--output="$OUTPUT"} --framerate=60 \
+        "${ARGS[@]}" "${AUDIO[@]}" >>"$LOG" 2>&1 </dev/null 9>&- &
+    PID=$!
+
+    # An encoder the driver or ffmpeg lacks fails within a second or so.
+    sleep 1.5
+    if recorder_alive "$PID"; then
+        printf '%s\n%s\n' "$PID" "$FILE" >"$PIDFILE"
+        notify "Recording started" "${OUTPUT:-Screen} · $codec · $(basename "$FILE")"
+        exit 0
+    fi
+    wait "$PID" 2>/dev/null || true
+done
+
+rm -f "$FILE"
+notify "Recording failed" "No encoder worked. Details: $LOG"
+exit 1

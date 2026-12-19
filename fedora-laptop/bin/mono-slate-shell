@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# MONO SLATE — Quickshell lifecycle helper.
+# MONO SLATE (Fedora laptop) — Quickshell lifecycle helper.
 #
 #   mono-slate-shell start      start the shell (no-op if running)
 #   mono-slate-shell stop       stop the shell
@@ -8,17 +8,17 @@
 #   mono-slate-shell log        follow the shell log
 #   mono-slate-shell diag       print diagnostics from the running shell
 #
-# Top-bar ownership (Waybar vs. Quickshell) during migration:
+# Top bar (Waybar vs. Quickshell), only if Waybar is installed:
 #   mono-slate-shell use-quickshell   stop Waybar, start the shell
 #   mono-slate-shell use-waybar       stop the shell, start Waybar   (rollback)
 #
-# Login (called from Hyprland autostart after Phase 6):
+# Login (called from Hyprland autostart):
 #   mono-slate-shell autostart     start the shell; if it can't start, fall
-#                                  back to Waybar + SwayNC and notify
+#                                  back to Waybar / SwayNC when installed, and notify
 #
-# Notification daemon (SwayNC vs. the shell):
+# Notification daemon (the shell owns it by default on the laptop):
 #   mono-slate-shell use-notifications   shell takes org.freedesktop.Notifications
-#   mono-slate-shell use-swaync          give it back to SwayNC          (rollback)
+#   mono-slate-shell use-swaync          give it to SwayNC, if installed
 #
 # Only touches processes owned by the current user. Never modifies config.
 set -Eeuo pipefail
@@ -38,18 +38,30 @@ die() { printf 'mono-slate-shell: %s\n' "$*" >&2; exit 1; }
 
 SETTINGS="${XDG_CONFIG_HOME:-$HOME/.config}/mono-slate/settings.json"
 
-# True when settings.json says the shell owns notifications.
+# The shell owns notifications unless settings.json turned its server off
+# (Config.qml defaults to on: the laptop has no SwayNC).
 shell_owns_notifications() {
-    [[ -r "$SETTINGS" ]] && grep -Eq '"server"[[:space:]]*:[[:space:]]*true' "$SETTINGS"
+    ! { [[ -r "$SETTINGS" ]] && grep -Eq '"server"[[:space:]]*:[[:space:]]*false' "$SETTINGS"; }
 }
 
-# Login safety net: never leave the session without a bar or notifications.
+installed() { command -v "$1" >/dev/null 2>&1; }
+
+# Login safety net: start whichever stand-ins are installed, then say so.
 legacy_desktop() {
-    pgrep -u "$(id -u)" -x waybar >/dev/null 2>&1 || setsid -f waybar >>"$STATE/waybar.log" 2>&1 </dev/null
-    pgrep -u "$(id -u)" -x swaync >/dev/null 2>&1 || setsid -f swaync >>"$STATE/swaync.log" 2>&1 </dev/null
+    local started=()
+    if installed waybar; then
+        pgrep -u "$(id -u)" -x waybar >/dev/null 2>&1 || setsid -f waybar >>"$STATE/waybar.log" 2>&1 </dev/null
+        started+=(Waybar)
+    fi
+    if installed swaync; then
+        pgrep -u "$(id -u)" -x swaync >/dev/null 2>&1 || setsid -f swaync >>"$STATE/swaync.log" 2>&1 </dev/null
+        started+=(SwayNC)
+    fi
     sleep 1
+    local what="No fallback bar is installed."
+    [[ ${#started[@]} -eq 0 ]] || what="Started ${started[*]} instead."
     notify-send --app-name="MONO SLATE" -u critical "MONO SLATE didn't start" \
-        "Started Waybar and SwayNC instead. Details: qs log -c mono-slate" || true
+        "$what Details: qs log -c mono-slate" || true
 }
 
 if ! command -v qs >/dev/null 2>&1; then
@@ -110,13 +122,13 @@ case "${1:-status}" in
         {
             printf '\n[%s] autostart\n' "$(date --iso-8601=seconds)"
             if ( start ); then
-                # SwayNC only when you've handed notifications back to it.
-                if ! shell_owns_notifications && ! swaync_running; then
+                # SwayNC only when you've handed notifications to it.
+                if ! shell_owns_notifications && installed swaync && ! swaync_running; then
                     setsid -f swaync >>"$STATE/swaync.log" 2>&1 </dev/null
                     echo "swaync started (shell notifications disabled)"
                 fi
             else
-                echo "shell failed to start; falling back to waybar + swaync"
+                echo "shell failed to start; falling back to waybar / swaync where installed"
                 legacy_desktop
                 exit 1
             fi
@@ -134,6 +146,7 @@ case "${1:-status}" in
             echo "waybar stopped"
         fi ;;
     use-waybar)
+        installed waybar || die "waybar is not installed"
         stop
         if ! waybar_running; then
             setsid -f waybar >>"$STATE/waybar.log" 2>&1 </dev/null
@@ -153,6 +166,7 @@ case "${1:-status}" in
         notify-send --app-name="MONO SLATE" "Notifications" "MONO SLATE now handles notifications." || true
         echo "notifications: shell" ;;
     use-swaync)
+        installed swaync || die "swaync is not installed"
         # The shell keeps the name until it exits, so restart it disabled.
         if running; then ipc notifications server false || true; fi
         stop; start
