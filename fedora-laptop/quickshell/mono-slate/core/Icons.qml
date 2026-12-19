@@ -53,6 +53,46 @@ Singleton {
     readonly property string dashboard: g(0xF0A1D)     // md-view_dashboard_outline
     readonly property string scratchpad: g(0xF018D)    // md-console
 
+    // Laptop edition
+    readonly property string keyboardLight: g(0xF097B) // md-keyboard_outline
+    readonly property string plug: g(0xF06A5)          // md-power_plug
+    readonly property string unplug: g(0xF1424)        // md-power_plug_off_outline
+    readonly property string batteryAlert: g(0xF0083)  // md-battery_alert
+    readonly property string batteryHealth: g(0xF05F6) // md-heart_pulse
+    readonly property string profileSaver: g(0xF032A)  // md-leaf
+    readonly property string profileBalanced: g(0xF05D1) // md-scale_balance
+    readonly property string profilePerformance: g(0xF14DF) // md-rocket_launch_outline
+    readonly property string bluetooth: g(0xF00AF)     // md-bluetooth
+    readonly property string bluetoothOff: g(0xF00B2)  // md-bluetooth_off
+    readonly property string bluetoothConnected: g(0xF00B1) // md-bluetooth_connect
+    readonly property string headphones: g(0xF02CB)    // md-headphones
+    readonly property string overview: g(0xF11D9)      // md-view_grid_outline
+    readonly property string plus: g(0xF0415)          // md-plus
+    readonly property string maximize: g(0xF05AF)      // md-window_maximize
+    readonly property string restore: g(0xF05B2)       // md-window_restore
+
+    // 0..1 → md-brightness_5 / 6 / 7
+    function brightness(level) {
+        return level < 0.34 ? g(0xF00DE) : level < 0.67 ? g(0xF00DF) : g(0xF00E0);
+    }
+
+    // 0..1 charge → md-battery_10..90 / md-battery, md-battery_charging_10..100;
+    // md-battery_alert below 5 % while discharging.
+    function battery(fraction, charging) {
+        const i = Math.max(1, Math.min(10, Math.round(fraction * 10)));
+        if (charging) {
+            const c = [0xF089C, 0xF0086, 0xF0087, 0xF0088, 0xF089D, 0xF0089, 0xF089E, 0xF008A, 0xF008B, 0xF0085];
+            return g(c[i - 1]);
+        }
+        if (fraction < 0.05) return batteryAlert;
+        return i === 10 ? g(0xF0079) : g(0xF007A + i - 1);
+    }
+
+    // PowerProfile enum value (0 saver, 1 balanced, 2 performance).
+    function profile(p) {
+        return p === 0 ? profileSaver : p === 2 ? profilePerformance : profileBalanced;
+    }
+
     function volume(level, muted) {
         if (muted || level <= 0) return volumeOff;
         return level < 0.34 ? volumeLow : level < 0.67 ? volumeMedium : volumeHigh;

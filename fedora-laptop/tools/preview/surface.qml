@@ -23,15 +23,8 @@ Window {
     readonly property bool mid: query.endsWith("-mid")
     readonly property string scene: mid ? query.slice(0, -4) : query
 
-    // Stand-in wallpaper so translucency is visible.
-    Rectangle {
-        anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: "#3a3d42" }
-            GradientStop { position: 0.55; color: "#55504a" }
-            GradientStop { position: 1.0; color: "#1c1f24" }
-        }
-    }
+    // Stand-in wallpaper: the laptop default, true black (OLED).
+    Rectangle { anchors.fill: parent; color: "#000000" }
 
     Component { id: notif; Notification {} }
     Component { id: action; NotificationAction {} }
@@ -60,8 +53,8 @@ Window {
         running: true
         onTriggered: {
             // Neutral values in place of the build machine's.
-            SystemInfo.distro = "Gentoo Linux";
-            SystemInfo.hostname = "gentoo";
+            SystemInfo.distro = "Fedora Linux";
+            SystemInfo.hostname = "fedora";
             if (win.scene === "activity") {
                 Recording.commPath = Qt.resolvedUrl("fakeproc/comm").toString().replace("file://", "");
                 Recording.startedAt = Date.now() - 83000;

@@ -10,20 +10,26 @@ Singleton {
     function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
     // ── Palette ────────────────────────────────────────────────────────────
-    // Layered charcoal, tuned for LCD: steps are ~7 L* apart so surfaces
-    // separate without relying on pure black.
-    readonly property QtObject color: QtObject {
-        readonly property color background: "#101010"
-        readonly property color surface: "#171717"
-        readonly property color elevated: "#202020"
-        readonly property color subtle: "#252525"
-        readonly property color border: "#333333"
-        readonly property color borderStrong: "#474747"
+    // OLED (default): true black. Unlit pixels cost nothing and can't age, so
+    // the bar and panels are black and hairlines do the separating. Cards sit
+    // one faint step above black; text stops a little short of white, which
+    // is easier on both the eyes and the panel.
+    // Slate: the desktop's layered charcoal for LCD screens, steps ~7 L*
+    // apart so surfaces separate without relying on pure black.
+    readonly property bool oled: Config.appearance.palette !== "slate"
 
-        readonly property color text: "#EEEEEE"
-        readonly property color textSecondary: "#A0A0A0"
-        readonly property color textMuted: "#707070"
-        readonly property color textDisabled: "#4A4A4A"
+    readonly property QtObject color: QtObject {
+        readonly property color background: root.oled ? "#000000" : "#101010"
+        readonly property color surface: root.oled ? "#000000" : "#171717"
+        readonly property color elevated: root.oled ? "#0E0E0E" : "#202020"
+        readonly property color subtle: root.oled ? "#161616" : "#252525"
+        readonly property color border: root.oled ? "#262626" : "#333333"
+        readonly property color borderStrong: root.oled ? "#3A3A3A" : "#474747"
+
+        readonly property color text: root.oled ? "#E8E8E8" : "#EEEEEE"
+        readonly property color textSecondary: root.oled ? "#9C9C9C" : "#A0A0A0"
+        readonly property color textMuted: root.oled ? "#6E6E6E" : "#707070"
+        readonly property color textDisabled: root.oled ? "#3E3E3E" : "#4A4A4A"
 
         readonly property color accent: Config.appearance.accent
         readonly property color success: "#A6C48A"

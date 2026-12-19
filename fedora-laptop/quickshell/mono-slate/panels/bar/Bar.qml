@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs.core
+import qs.services
 
 // Top bar layer surface for a single screen.
 PanelWindow {
@@ -24,10 +25,18 @@ PanelWindow {
     BackgroundEffect.blurRegion: Config.appearance.blur ? blurRegion : null
     Region { id: blurRegion; item: content }
 
+    // OLED (BurnIn): drift sideways only (the window is exactly the bar's
+    // height) and dim while idle.
+    property real level: BurnIn.level
+    Behavior on level { NumberAnimation { duration: BurnIn.dimmed ? Motion.d(1200) : Motion.small; easing.type: Easing.InOutQuad } }
+
     BarContent {
         id: content
 
-        anchors.fill: parent
+        x: BurnIn.dx
+        width: parent.width
+        height: parent.height
+        opacity: bar.level
         monitor: Hyprland.monitorFor(bar.modelData)
         barWindow: bar
     }

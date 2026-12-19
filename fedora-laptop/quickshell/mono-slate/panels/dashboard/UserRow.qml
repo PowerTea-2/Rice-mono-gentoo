@@ -83,7 +83,8 @@ Item {
 
     Txt {
         anchors { right: parent.right; bottom: parent.bottom }
-        text: SystemInfo.distro.replace(" Linux", "").toUpperCase()
+        // "Fedora Linux 45 (Workstation Edition)" → "FEDORA 45"
+        text: SystemInfo.distro.replace(" Linux", "").replace(/\s*\(.*\)\s*$/, "").toUpperCase()
         color: Theme.color.textMuted
         font.pixelSize: Theme.size.tiny
         font.letterSpacing: 1.2

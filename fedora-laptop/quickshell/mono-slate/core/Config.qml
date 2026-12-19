@@ -22,6 +22,7 @@ Singleton {
 
     readonly property bool ready: file.loaded
     property alias appearance: adapter.appearance
+    property alias oled: adapter.oled
     property alias typography: adapter.typography
     property alias animation: adapter.animation
     property alias bar: adapter.bar
@@ -75,13 +76,29 @@ Singleton {
             id: adapter
 
             property JsonObject appearance: JsonObject {
+                // "oled": true black, for the laptop's OLED panel.
+                // "slate": the desktop's layered charcoal (LCD screens).
+                property string palette: "oled"
                 property string accent: "#D71921"
-                // Surface opacity for translucent panels (0.5 - 1.0).
-                property real panelOpacity: 0.88
-                // Request compositor blur behind shell surfaces.
-                property bool blur: true
+                // Surface opacity (0.5 - 1.0). Opaque on OLED: black is free,
+                // translucency only shows what's behind.
+                property real panelOpacity: 1.0
+                // Request compositor blur behind shell surfaces (costs power).
+                property bool blur: false
                 property int radius: 6
                 property bool borders: true
+            }
+
+            property JsonObject oled: JsonObject {
+                // Move the bar's contents and the resting island along a small
+                // orbit (±2 px sideways, ±1 px up and down), one step every
+                // `pixelShiftMinutes`.
+                property bool pixelShift: true
+                property int pixelShiftMinutes: 3
+                // Dim them after this many seconds without input (0: never)…
+                property int idleDimSeconds: 45
+                // …to this opacity.
+                property real idleDimOpacity: 0.35
             }
 
             property JsonObject typography: JsonObject {

@@ -11,13 +11,8 @@ Window {
     visible: true
     color: "#000"
 
-    Rectangle {
-        anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: "#3a3d42" }
-            GradientStop { position: 1.0; color: "#1c1f24" }
-        }
-    }
+    // Stand-in wallpaper: the laptop default, true black (OLED).
+    Rectangle { anchors.fill: parent; color: "#000000" }
 
     Component.onCompleted: {
         ShellState.dashboardSection = previewQuery || "overview";
@@ -33,9 +28,9 @@ Window {
         SystemInfo.zramAlgorithm = "zstd";
         SystemInfo.load = [0.42, 0.51, 0.47];
         SystemInfo.uptime = 11520;
-        SystemInfo.hostname = "localhost";
-        SystemInfo.distro = "Gentoo Linux";
-        SystemInfo.kernel = "7.3.5-p1-gentoo-dist-bin";
+        SystemInfo.hostname = "fedora";
+        SystemInfo.distro = "Fedora Linux";
+        SystemInfo.kernel = "6.18.4-300.fc45.x86_64";
         SystemStats.gpuDevice = Qt.resolvedUrl("fakegpu").toString().replace("file://", "");
         Caffeine.active = true;
         const t0 = new Date(2026, 10, 30, 21, 40).getTime();

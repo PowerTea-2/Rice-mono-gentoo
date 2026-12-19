@@ -111,22 +111,29 @@ Item {
         islandRadius: islandItem.radius
     }
 
+    // OLED: the bar's contents and the resting island drift a pixel now and
+    // then, and dim while there's no input (BurnIn).
+    property real staticLevel: BurnIn.level
+    Behavior on staticLevel { NumberAnimation { duration: BurnIn.dimmed ? Motion.d(1200) : Motion.small; easing.type: Easing.InOutQuad } }
+
     BarContent {
         id: bar
 
-        y: root.barTop
+        x: BurnIn.dx
+        y: root.barTop + BurnIn.dy
         width: parent.width
         height: Theme.barHeight
-        opacity: root.barReveal
+        opacity: root.barReveal * root.staticLevel
         visible: opacity > 0.01
         monitor: root.monitor
         barWindow: root.barWindow
         island: true
         // The island as it is now: modules make way while it's wider.
-        restLeft: Math.round((width - islandItem.restWidth) / 2)
+        // (In the bar's own coordinates, which drift with BurnIn.)
+        restLeft: Math.round((root.width - islandItem.restWidth) / 2)
         restRight: restLeft + islandItem.restWidth
-        centerLeft: Math.min(restLeft, root.islandLeft)
-        centerRight: Math.max(restRight, root.islandLeft + root.islandWidth)
+        centerLeft: Math.min(restLeft, root.islandLeft - BurnIn.dx)
+        centerRight: Math.max(restRight, root.islandLeft + root.islandWidth - BurnIn.dx)
     }
 
     // ── Notification drawer ────────────────────────────────────────────────
@@ -145,8 +152,9 @@ Item {
     Island {
         id: islandItem
 
-        x: Math.round((parent.width - width) / 2)
-        y: Math.round((Theme.barHeight - restHeight) / 2)
+        x: Math.round((parent.width - width) / 2) + BurnIn.dx
+        y: Math.round((Theme.barHeight - restHeight) / 2) + BurnIn.dy
+        restLevel: root.staticLevel
         screenName: root.screenName
         hostsOverlay: root.hostsOverlay
         // The resting pill comes back once the bar is back in place.

@@ -56,11 +56,12 @@ run notify-logic notify_check.qml
 run osd osd.qml
 run schedule-logic schedule_check.qml
 run island-logic island_check.qml '' 5000
+run burnin-logic burnin_check.qml '' 1200
 for s in rest activity osd caps track peek popups center dashboard launcher session fullscreen; do run "island-$s" surface.qml "$s"; done
 run mascot mascot.qml
 run session session.qml
 run session-armed session.qml armed
-for c in appearance typography animation bar launcher dashboard notifications osd desktop media weather telemetry about; do run "settings-$c" settings.qml "$c"; done
+for c in appearance oled typography animation bar launcher dashboard notifications osd desktop media weather telemetry about; do run "settings-$c" settings.qml "$c"; done
 for s in overview audio network media power display system; do run "dashboard-$s" dashboard.qml "$s"; done
 
 echo "screenshots: $OUT"

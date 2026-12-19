@@ -11,20 +11,15 @@ Window {
     visible: true
     color: "#000"
 
-    Rectangle {
-        anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: "#3a3d42" }
-            GradientStop { position: 1.0; color: "#1c1f24" }
-        }
-    }
+    // Stand-in wallpaper: the laptop default, true black (OLED).
+    Rectangle { anchors.fill: parent; color: "#000000" }
     Rectangle { anchors.fill: parent; color: Theme.color.background; opacity: 0.72 }
 
     SessionContent {
         id: content
         anchors.centerIn: parent
         Component.onCompleted: {
-            SystemInfo.hostname = "localhost";
+            SystemInfo.hostname = "fedora";
             SystemInfo.uptime = 11520;
             if (previewQuery === "armed") { current = 4; armed = "shutdown"; }
             else current = 0;

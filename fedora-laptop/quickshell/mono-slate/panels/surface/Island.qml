@@ -33,6 +33,8 @@ Item {
     // 0 → 1 as the island joins the bar's outline (SurfaceContent): its own
     // pill fades out.
     property real join: 0
+    // Opacity of the resting contents (OLED idle dim, BurnIn).
+    property real restLevel: 1
 
     readonly property real padX: Theme.space.l + 2
     readonly property real restHeight: Math.max(18, Theme.barHeight - Theme.space.m)
@@ -241,7 +243,7 @@ Item {
             anchors.centerIn: parent
             width: compact.implicitWidth
             height: root.restHeight
-            IslandCompact { id: compact; anchors.centerIn: parent }
+            IslandCompact { id: compact; anchors.centerIn: parent; opacity: root.restLevel }
         }
 
         Face {

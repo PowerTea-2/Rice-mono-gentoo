@@ -26,11 +26,15 @@ PanelWindow {
         left: win.pos.endsWith("left")
         right: win.pos.endsWith("right")
     }
+    // OLED (BurnIn): large static digits, so a wider drift (6 px a step,
+    // inside a 24 × 12 px box) and the idle dim.
+    readonly property int driftX: (BurnIn.dx + 2) * 6
+    readonly property int driftY: (BurnIn.dy + 1) * 6
     margins {
-        top: Config.desktopClock.margin
-        bottom: Config.desktopClock.margin
-        left: Config.desktopClock.margin
-        right: Config.desktopClock.margin
+        top: Config.desktopClock.margin + win.driftY
+        bottom: Config.desktopClock.margin + 12 - win.driftY
+        left: Config.desktopClock.margin + win.driftX
+        right: Config.desktopClock.margin + 24 - win.driftX
     }
 
     WlrLayershell.namespace: "mono-slate-desktop-clock"
@@ -40,8 +44,12 @@ PanelWindow {
 
     SystemClock { id: clock; precision: SystemClock.Minutes }
 
+    property real level: BurnIn.level
+    Behavior on level { NumberAnimation { duration: BurnIn.dimmed ? Motion.d(1200) : Motion.small; easing.type: Easing.InOutQuad } }
+
     Column {
         id: content
+        opacity: win.level
         readonly property real s: Math.max(0.5, Math.min(2, Config.desktopClock.scale))
         readonly property int align: win.pos.endsWith("right") ? Text.AlignRight
                                    : win.pos === "center" ? Text.AlignHCenter : Text.AlignLeft

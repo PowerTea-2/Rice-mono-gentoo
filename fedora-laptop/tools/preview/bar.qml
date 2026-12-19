@@ -12,16 +12,8 @@ Window {
     visible: true
     color: "#000"
 
-    // Stand-in wallpaper so translucency is visible.
-    Rectangle {
-        anchors.fill: parent
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0.0; color: "#2b2e33" }
-            GradientStop { position: 0.5; color: "#55504a" }
-            GradientStop { position: 1.0; color: "#1c1f24" }
-        }
-    }
+    // Stand-in wallpaper: the laptop default, true black (OLED).
+    Rectangle { anchors.fill: parent; color: "#000000" }
 
     Component.onCompleted: {
         const mk = (id, windows, urgent) => ({ id, urgent, name: String(id),

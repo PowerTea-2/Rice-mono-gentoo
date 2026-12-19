@@ -18,6 +18,7 @@ Rectangle {
 
     readonly property var categories: [
         { id: "appearance", label: "Appearance" },
+        { id: "oled", label: "OLED care" },
         { id: "typography", label: "Typography" },
         { id: "animation", label: "Animation" },
         { id: "bar", label: "Bar" },
@@ -181,6 +182,14 @@ Rectangle {
                 title: "Appearance"
 
                 SettingRow {
+                    kind: "choice"; label: "Palette"
+                    description: Theme.oled ? "True black: unlit pixels on an OLED panel. Hairlines separate the surfaces."
+                                            : "Layered charcoal, for LCD screens."
+                    options: [{ label: "OLED", value: "oled" }, { label: "Slate", value: "slate" }]
+                    current: Theme.oled ? "oled" : "slate"
+                    onChose: v => Config.appearance.palette = v
+                }
+                SettingRow {
                     kind: "custom"
                     label: "Accent"
                     description: "Used sparingly: active indicators, alerts, critical notifications."
@@ -241,6 +250,35 @@ Rectangle {
                     kind: "switch"; label: "Hairline borders"
                     checked: Config.appearance.borders
                     onToggled: Config.appearance.borders = !Config.appearance.borders
+                }
+            }
+
+            // ── OLED care ──────────────────────────────────────────────────
+            Page {
+                name: "oled"
+                title: "OLED care"
+
+                SettingRow {
+                    kind: "switch"; label: "Pixel shift"
+                    description: "The bar's contents and the resting island move one pixel along a small loop (2 px sideways, 1 px up or down at most), so no edge stays on the same pixels."
+                    checked: Config.oled.pixelShift
+                    onToggled: Config.oled.pixelShift = !Config.oled.pixelShift
+                }
+                SettingRow {
+                    kind: "range"; label: "Shift every"
+                    value: Config.oled.pixelShiftMinutes; from: 1; to: 15; step: 1; unit: " min"
+                    onChanged: v => Config.oled.pixelShiftMinutes = Math.round(v)
+                }
+                SettingRow {
+                    kind: "range"; label: "Dim when idle after"
+                    description: "Without input for this long, the bar's contents dim. Any input brings them back. 0 turns it off."
+                    value: Config.oled.idleDimSeconds; from: 0; to: 300; step: 5; unit: " s"
+                    onChanged: v => Config.oled.idleDimSeconds = Math.round(v)
+                }
+                SettingRow {
+                    kind: "range"; label: "Dimmed to"
+                    value: Config.oled.idleDimOpacity; from: 0.1; to: 0.8; step: 0.05; decimals: 2
+                    onChanged: v => Config.oled.idleDimOpacity = v
                 }
             }
 
@@ -655,12 +693,13 @@ Rectangle {
 
                 SettingRow {
                     kind: "custom"
-                    label: "MONO SLATE"
-                    description: "Technology, without the noise."
+                    label: "MONO SLATE " + ShellState.edition
+                    description: "Technology, without the noise. The Fedora laptop edition."
                     Column {
                         width: parent.width
                         spacing: 2
                         KeyValue { label: "VERSION"; value: ShellState.version }
+                        KeyValue { label: "BASED ON"; value: "MONO SLATE " + ShellState.basedOn }
                         KeyValue { label: "SETTINGS FILE"; value: Config.path }
                         KeyValue { label: "SHELL DIRECTORY"; value: Quickshell.shellDir }
                         KeyValue { label: "APPS INDEXED"; value: String(Apps.count) }
