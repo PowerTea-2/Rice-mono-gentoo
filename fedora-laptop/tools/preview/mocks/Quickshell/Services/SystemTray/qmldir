@@ -1,0 +1,3 @@
+module Quickshell.Services.SystemTray
+singleton SystemTray SystemTray.qml
+SystemTrayItem 1.0 SystemTrayItem.qml

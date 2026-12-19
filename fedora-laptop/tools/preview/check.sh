@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Development check for the Fedora laptop edition: lint its shell QML and load
+# every preview offscreen.
+# Fails on QML syntax errors or any runtime QML warning. Needs PySide6 ≥ 6.8.
+set -uo pipefail
+cd "$(dirname "$0")" || exit 1
+OUT="${TMPDIR:-/tmp}/mono-slate-laptop-check"
+mkdir -p "$OUT"
+fail=0
+
+mapfile -t qmlfiles < <(find ../../quickshell -name '*.qml')
+
+# Name clashes with framework types (see reserved-names.txt).
+for f in "${qmlfiles[@]}"; do
+    n="$(basename "$f" .qml)"
+    if grep -qx -- "$n" reserved-names.txt; then
+        echo "CLASH   $n ($f) shadows a Quickshell/Qt type"; fail=1
+    fi
+done
+
+for f in "${qmlfiles[@]}"; do
+    if pyside6-qmllint "$f" 2>&1 | grep -q '\[syntax\]'; then
+        echo "SYNTAX  $f"; fail=1
+    fi
+done
+
+run() {  # name file [QUERY] [GRAB_MS]
+    local log
+    log="$(QUERY="${3:-}" GRAB_MS="${4:-2500}" timeout 60 python3 render.py "$2" "$OUT/$1.png" 2>&1)"
+    local rc=$?
+    if [[ $rc -ne 0 ]]; then
+        echo "FAIL    $1"; grep -v '^qml: \[mono-slate\]' <<<"$log" | sort -u | head -5; fail=1
+    else
+        echo "ok      $1"
+    fi
+}
+
+if command -v node >/dev/null; then
+    TZ=Europe/Zagreb node calendar-test.js || fail=1
+else
+    echo "skip    calendar tests (node not installed)"
+fi
+
+run state state_check.qml
+run bar bar.qml
+run launcher launcher.qml
+run launcher-search launcher.qml te
+run launcher-calc launcher.qml '2^10*3'
+run launcher-clipboard clipboard.qml
+run launcher-wallpapers wallpapers.qml
+run launcher-actions launcher.qml game
+run launcher-web launcher.qml 'gentoo wiki'
+run launcher-logic launcher_check.qml
+run notifications notifications.qml
+run notify-logic notify_check.qml
+run osd osd.qml
+run schedule-logic schedule_check.qml
+run island-logic island_check.qml '' 5000
+for s in rest activity osd caps track peek popups center dashboard launcher session fullscreen; do run "island-$s" surface.qml "$s"; done
+run mascot mascot.qml
+run session session.qml
+run session-armed session.qml armed
+for c in appearance typography animation bar launcher dashboard notifications osd desktop media weather telemetry about; do run "settings-$c" settings.qml "$c"; done
+for s in overview audio network media power display system; do run "dashboard-$s" dashboard.qml "$s"; done
+
+echo "screenshots: $OUT"
+exit $fail

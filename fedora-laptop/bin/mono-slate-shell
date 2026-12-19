@@ -1,0 +1,167 @@
+#!/usr/bin/env bash
+# MONO SLATE — Quickshell lifecycle helper.
+#
+#   mono-slate-shell start      start the shell (no-op if running)
+#   mono-slate-shell stop       stop the shell
+#   mono-slate-shell restart
+#   mono-slate-shell status     exit 0 if running
+#   mono-slate-shell log        follow the shell log
+#   mono-slate-shell diag       print diagnostics from the running shell
+#
+# Top-bar ownership (Waybar vs. Quickshell) during migration:
+#   mono-slate-shell use-quickshell   stop Waybar, start the shell
+#   mono-slate-shell use-waybar       stop the shell, start Waybar   (rollback)
+#
+# Login (called from Hyprland autostart after Phase 6):
+#   mono-slate-shell autostart     start the shell; if it can't start, fall
+#                                  back to Waybar + SwayNC and notify
+#
+# Notification daemon (SwayNC vs. the shell):
+#   mono-slate-shell use-notifications   shell takes org.freedesktop.Notifications
+#   mono-slate-shell use-swaync          give it back to SwayNC          (rollback)
+#
+# Only touches processes owned by the current user. Never modifies config.
+set -Eeuo pipefail
+
+CONFIG="mono-slate"
+
+# Known-harmless Qt warnings, hidden so real problems stand out:
+#   qt.qpa.wayland.textinput  text-input-v3 focus bookkeeping between surfaces
+#   qt.svg                    malformed SVGs in the system icon theme
+#   qt.qpa.services           portal app-ID registration ("already associated")
+# Nothing from MONO SLATE (quickshell.* / qml) is filtered.
+LOG_RULES="qt.qpa.wayland.textinput.warning=false;qt.svg.warning=false;qt.qpa.services.warning=false"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/mono-slate"
+mkdir -p "$STATE"
+
+die() { printf 'mono-slate-shell: %s\n' "$*" >&2; exit 1; }
+
+SETTINGS="${XDG_CONFIG_HOME:-$HOME/.config}/mono-slate/settings.json"
+
+# True when settings.json says the shell owns notifications.
+shell_owns_notifications() {
+    [[ -r "$SETTINGS" ]] && grep -Eq '"server"[[:space:]]*:[[:space:]]*true' "$SETTINGS"
+}
+
+# Login safety net: never leave the session without a bar or notifications.
+legacy_desktop() {
+    pgrep -u "$(id -u)" -x waybar >/dev/null 2>&1 || setsid -f waybar >>"$STATE/waybar.log" 2>&1 </dev/null
+    pgrep -u "$(id -u)" -x swaync >/dev/null 2>&1 || setsid -f swaync >>"$STATE/swaync.log" 2>&1 </dev/null
+    sleep 1
+    notify-send --app-name="MONO SLATE" -u critical "MONO SLATE didn't start" \
+        "Started Waybar and SwayNC instead. Details: qs log -c mono-slate" || true
+}
+
+if ! command -v qs >/dev/null 2>&1; then
+    [[ "${1:-}" == "autostart" ]] && { legacy_desktop; exit 1; }
+    die "quickshell (qs) is not installed"
+fi
+
+running() {
+    # `qs list` exits 0 even with no instances; only the JSON form has "pid".
+    qs list -c "$CONFIG" -j 2>/dev/null | grep -q '"pid"'
+}
+
+start() {
+    if running; then
+        echo "already running"
+        return 0
+    fi
+    qs -c "$CONFIG" -n -d --log-rules "$LOG_RULES" >>"$STATE/quickshell.log" 2>&1
+    for _ in {1..50}; do
+        running && { echo "started"; return 0; }
+        sleep 0.1
+    done
+    die "shell did not start; see: qs log -c $CONFIG"
+}
+
+pids() {
+    qs list -c "$CONFIG" -j 2>/dev/null | sed -n 's/.*"pid": *\([0-9]*\).*/\1/p'
+}
+
+stop() {
+    running || { echo "not running"; return 0; }
+    local p
+    p="$(pids)"
+    # Polite first (timeout so a hung instance can't block us).
+    timeout 3 qs kill -c "$CONFIG" >/dev/null 2>&1 || true
+    for _ in {1..30}; do
+        running || { echo "stopped"; return 0; }
+        sleep 0.1
+    done
+    # Still there: the instance is hung. Force it, only our own pids.
+    for pid in $p; do
+        [[ "$(ps -o uid= -p "$pid" 2>/dev/null | tr -d ' ')" == "$(id -u)" ]] && kill -KILL "$pid" 2>/dev/null
+    done
+    for _ in {1..20}; do
+        running || { echo "stopped (forced: instance was unresponsive)"; return 0; }
+        sleep 0.1
+    done
+    die "shell did not exit"
+}
+
+waybar_running() { pgrep -u "$(id -u)" -x waybar >/dev/null 2>&1; }
+swaync_running() { pgrep -u "$(id -u)" -x swaync >/dev/null 2>&1; }
+ipc() { timeout 5 qs -c "$CONFIG" ipc call "$@"; }
+
+case "${1:-status}" in
+    start) start ;;
+    autostart)
+        {
+            printf '\n[%s] autostart\n' "$(date --iso-8601=seconds)"
+            if ( start ); then
+                # SwayNC only when you've handed notifications back to it.
+                if ! shell_owns_notifications && ! swaync_running; then
+                    setsid -f swaync >>"$STATE/swaync.log" 2>&1 </dev/null
+                    echo "swaync started (shell notifications disabled)"
+                fi
+            else
+                echo "shell failed to start; falling back to waybar + swaync"
+                legacy_desktop
+                exit 1
+            fi
+        } >>"$STATE/autostart.log" 2>&1 ;;
+    stop) stop ;;
+    restart) stop; start ;;
+    status)
+        if running; then echo "running"; else echo "stopped"; exit 1; fi ;;
+    log) exec qs log -c "$CONFIG" -f ;;
+    diag) exec timeout 5 qs -c "$CONFIG" ipc call shell diagnostics ;;
+    use-quickshell)
+        start
+        if waybar_running; then
+            pkill -u "$(id -u)" -x waybar || true
+            echo "waybar stopped"
+        fi ;;
+    use-waybar)
+        stop
+        if ! waybar_running; then
+            setsid -f waybar >>"$STATE/waybar.log" 2>&1 </dev/null
+            echo "waybar started"
+        fi ;;
+    use-notifications)
+        start
+        # Enable first: the server then claims the name the moment SwayNC exits.
+        ipc notifications server true
+        if swaync_running; then
+            pkill -u "$(id -u)" -x swaync || true
+            for _ in {1..30}; do swaync_running || break; sleep 0.1; done
+            echo "swaync stopped"
+        fi
+        ipc notifications refresh
+        sleep 0.5
+        notify-send --app-name="MONO SLATE" "Notifications" "MONO SLATE now handles notifications." || true
+        echo "notifications: shell" ;;
+    use-swaync)
+        # The shell keeps the name until it exits, so restart it disabled.
+        if running; then ipc notifications server false || true; fi
+        stop; start
+        if ! swaync_running; then
+            setsid -f swaync >>"$STATE/swaync.log" 2>&1 </dev/null
+            echo "swaync started"
+        fi
+        echo "notifications: swaync" ;;
+    *)
+        sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
+        exit 2 ;;
+esac

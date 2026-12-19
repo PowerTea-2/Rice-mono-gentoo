@@ -1,0 +1,66 @@
+# MONO SLATE — Starship prompt
+# Greys from the shell's tokens; red only when the last command failed.
+#
+#   vito@localhost  ~/src/rice-mono-gentoo  main ●2 +1   4s
+#    (Gentoo mark; red after a failed command)
+
+add_newline = true
+format = """
+$username$hostname  $directory$git_branch$git_status$cmd_duration$jobs
+$character"""
+
+[username]
+show_always = true
+format = "[$user]($style)"
+style_user = "fg:#eeeeee"
+style_root = "bold fg:#d71921"
+
+[hostname]
+ssh_only = false
+format = "[@$hostname]($style)"
+style = "fg:#707070"
+
+[directory]
+format = "[$path]($style)[$read_only]($read_only_style) "
+style = "fg:#a0a0a0"
+read_only = " ro"
+read_only_style = "fg:#707070"
+truncation_length = 3
+truncation_symbol = "…/"
+
+[git_branch]
+format = "[$symbol$branch]($style) "
+symbol = " "
+style = "fg:#eeeeee"
+
+# Counts only, in the muted grey: changes are information, not alarms.
+[git_status]
+format = "([$all_status$ahead_behind]($style) )"
+style = "fg:#707070"
+conflicted = "!${count} "
+modified = "●${count} "
+staged = "+${count} "
+untracked = "?${count} "
+deleted = "-${count} "
+renamed = "»${count} "
+stashed = "≡ "
+ahead = "↑${count} "
+behind = "↓${count} "
+diverged = "↕ "
+
+[cmd_duration]
+min_time = 2000
+format = "[$duration]($style) "
+style = "fg:#707070"
+
+[jobs]
+format = "[$number&]($style) "
+style = "fg:#a0a0a0"
+
+# The Gentoo mark stays, in white; red after a failed command.
+[character]
+success_symbol = "[](fg:#eeeeee)"
+error_symbol = "[](fg:#d71921)"
+
+[package]
+disabled = true
