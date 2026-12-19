@@ -244,7 +244,7 @@ Rectangle {
         // the panel being open, not on the section), only the current is shown.
         Section { id: overview; name: "overview"; OverviewSection { width: body.width } }
         Section { id: audio; name: "audio"; AudioSection { width: body.width } }
-        Section { id: network; name: "network"; NetworkSection { width: body.width } }
+        Section { id: network; name: "network"; NetworkSection { width: body.width; onFocusReleased: keys.forceActiveFocus() } }
         Section { id: media; name: "media"; MediaSection { width: body.width } }
         Section { id: power; name: "power"; PowerSection { width: body.width } }
         Section { id: display; name: "display"; DisplaySection { width: body.width } }

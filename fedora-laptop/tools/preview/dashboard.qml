@@ -26,11 +26,6 @@ Window {
                           { device: "/dev/nvme0n1p1", mount: "/efi", fstype: "vfat", size: 4.29e9, used: 0.31e9, avail: 3.98e9 }];
         SystemInfo.zramAvailable = true; SystemInfo.zramOrig = 52e6; SystemInfo.zramCompr = 14e6; SystemInfo.zramUsed = 16e6;
         SystemInfo.zramAlgorithm = "zstd";
-        SystemInfo.load = [0.42, 0.51, 0.47];
-        SystemInfo.uptime = 11520;
-        SystemInfo.hostname = "fedora";
-        SystemInfo.distro = "Fedora Linux";
-        SystemInfo.kernel = "6.18.4-300.fc45.x86_64";
         SystemStats.gpuDevice = Qt.resolvedUrl("fakegpu").toString().replace("file://", "");
         Caffeine.active = true;
         const t0 = new Date(2026, 10, 30, 21, 40).getTime();
@@ -55,7 +50,6 @@ Window {
         SystemStats.cpuCores = [0.12, 0.31, 0.08, 0.92, 0.22, 0.15, 0.05, 0.41, 0.18, 0.11, 0.27, 0.09];
         NetStats.rxHistory = wave(60, 400000, 300000, 4);
         NetStats.txHistory = wave(60, 40000, 30000, 6);
-        NetStats.rxRate = 612000; NetStats.txRate = 48000;
     }
 
     // Applied after the services' own file reads, which would overwrite them.
@@ -63,10 +57,23 @@ Window {
         interval: 400
         running: true
         onTriggered: {
-            Power.governor = "powersave"; Power.epp = "balance_performance"; Power.driver = "amd-pstate-epp";
-            Power.scxState = "enabled"; Power.scxScheduler = "lavd_1.0.14";
+            Power.governor = "powersave"; Power.epp = "balance_power"; Power.driver = "amd-pstate-epp";
+            Power.scxState = "disabled"; Power.scxScheduler = "";
             Power.hypridleRunning = true;
-            Power.idleSteps = [{ seconds: 300, action: "Lock" }, { seconds: 600, action: "Screen off" }];
+            Power.idleSteps = [{ seconds: 60, action: "Dim" }, { seconds: 150, action: "Screen off" },
+                               { seconds: 300, action: "Lock" }, { seconds: 900, action: "Suspend" }];
+            SystemInfo.load = [0.42, 0.51, 0.47];
+            SystemInfo.uptime = 11520;
+            SystemInfo.hostname = "fedora";
+            SystemInfo.distro = "Fedora Linux 45 (Workstation Edition)";
+            SystemInfo.kernel = "6.18.4-300.fc45.x86_64";
+            NetStats.rxRate = 612000; NetStats.txRate = 48000;
+            // Laptop hardware as the services would find it.
+            Power.profilesAvailable = true;
+            Brightness.device = "amdgpu_bl1"; Brightness.max = 255; Brightness.raw = 92;
+            Brightness.kbdDevice = "asus::kbd_backlight"; Brightness.kbdMax = 3; Brightness.kbdRaw = 1;
+            Battery.history = Array.from({ length: 60 }, (_, i) => 0.82 - i * 0.003);
+            if (previewQuery === "network") BluetoothStatus.scan(true);
         }
     }
 

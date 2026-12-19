@@ -1,0 +1,132 @@
+#!/usr/bin/env bash
+# MONO SLATE (Fedora laptop) — screen and keyboard backlight.
+#
+#   mono-slate-brightness up | down         one step (the shell's, with the island)
+#   mono-slate-brightness set <percent>     perceptual percent, 0-100
+#   mono-slate-brightness get               perceptual percent
+#   mono-slate-brightness dim <percent>     remember the level, then dim (hypridle)
+#   mono-slate-brightness restore           back to the remembered level (hypridle)
+#   mono-slate-brightness kbd up | down | cycle | off | restore
+#
+# up/down/set/kbd go through the running shell, so the island shows and the
+# shell's settings (step, curve) apply; without the shell they write
+# directly. Writes use logind's Session.SetBrightness, which needs no root
+# and no udev rule; brightnessctl is the fallback. Levels are perceptual:
+# raw = max * level^2, the shell's default curve (MONO_SLATE_BRIGHTNESS_EXPONENT
+# overrides it here).
+set -euo pipefail
+
+EXP="${MONO_SLATE_BRIGHTNESS_EXPONENT:-2}"
+STEP=5
+STATE="${XDG_RUNTIME_DIR:-/tmp}/mono-slate-brightness"
+SYS="${MONO_SLATE_SYSFS:-/sys}"    # tests point this at a fake tree
+
+die() { echo "mono-slate-brightness: $*" >&2; exit 1; }
+
+# The screen backlight the kernel prefers: firmware, platform, then raw.
+screen_dev() {
+    local best="" rank=9 d r
+    for d in "$SYS"/class/backlight/*; do
+        [[ -r "$d/max_brightness" ]] || continue
+        case "$(cat "$d/type" 2>/dev/null)" in
+            firmware) r=0 ;; platform) r=1 ;; raw) r=2 ;; *) r=3 ;;
+        esac
+        if (( r < rank )); then rank=$r; best=$d; fi
+    done
+    [[ -n "$best" ]] || die "no backlight in /sys/class/backlight"
+    echo "$best"
+}
+
+kbd_dev() {
+    local k
+    for k in "$SYS"/class/leds/*::kbd_backlight; do
+        [[ -r "$k/max_brightness" ]] && { echo "$k"; return 0; }
+    done
+    die "no keyboard backlight in /sys/class/leds"
+}
+
+# write <subsystem> <sysfs dir> <raw>
+write() {
+    local name="${2##*/}"
+    busctl call --quiet org.freedesktop.login1 /org/freedesktop/login1/session/auto \
+        org.freedesktop.login1.Session SetBrightness ssu "$1" "$name" "$3" 2>/dev/null ||
+        brightnessctl --quiet --class="$1" --device="$name" set "$3" ||
+        die "could not set $name (logind SetBrightness and brightnessctl both failed)"
+}
+
+# raw max → perceptual percent; percent max → raw (2 % floor, never 0)
+to_percent() { awk -v r="$1" -v m="$2" -v e="$EXP" 'BEGIN { printf "%d\n", (r / m) ^ (1 / e) * 100 + 0.5 }'; }
+to_raw() {
+    awk -v p="$1" -v m="$2" -v e="$EXP" 'BEGIN {
+        if (p < 2) p = 2; if (p > 100) p = 100
+        r = int(m * (p / 100) ^ e + 0.5); if (r < 1) r = 1
+        print r }'
+}
+
+# Through the shell when it's up (it shows the island).
+shell() { command -v qs >/dev/null 2>&1 && timeout 2 qs -c mono-slate ipc call brightness "$@" >/dev/null 2>&1; }
+
+screen_get() { local d; d="$(screen_dev)"; to_percent "$(cat "$d/brightness")" "$(cat "$d/max_brightness")"; }
+screen_set() { local d; d="$(screen_dev)"; write backlight "$d" "$(to_raw "$1" "$(cat "$d/max_brightness")")"; }
+
+case "${1:-}" in
+    up | down)
+        shell "$1" && exit 0
+        p="$(screen_get)"
+        if [[ "$1" == up ]]; then p=$(( (p + STEP) / STEP * STEP )); else p=$(( (p - 1) / STEP * STEP )); fi
+        screen_set "$p"
+        ;;
+    set)
+        [[ "${2:-}" =~ ^[0-9]+$ ]] || die "set needs a percent (0-100)"
+        shell set "$2" || screen_set "$2"
+        ;;
+    get)
+        screen_get
+        ;;
+    dim)
+        [[ "${2:-}" =~ ^[0-9]+$ ]] || die "dim needs a percent (0-100)"
+        d="$(screen_dev)"
+        now="$(cat "$d/brightness")"
+        target="$(to_raw "$2" "$(cat "$d/max_brightness")")"
+        # Only ever darker; remember where it was.
+        if (( target < now )); then
+            echo "$now" >"$STATE"
+            write backlight "$d" "$target"
+        fi
+        ;;
+    restore)
+        [[ -r "$STATE" ]] || exit 0
+        d="$(screen_dev)"
+        write backlight "$d" "$(cat "$STATE")"
+        rm -f "$STATE"
+        ;;
+    kbd)
+        case "${2:-}" in
+            up) shell kbdUp && exit 0 ;;
+            down) shell kbdDown && exit 0 ;;
+            cycle) shell kbdCycle && exit 0 ;;
+            off | restore) ;;
+            *) die "kbd needs up, down, cycle, off or restore" ;;
+        esac
+        k="$(kbd_dev)"
+        now="$(cat "$k/brightness")"
+        max="$(cat "$k/max_brightness")"
+        case "$2" in
+            up) write leds "$k" $(( now < max ? now + 1 : max )) ;;
+            down) write leds "$k" $(( now > 0 ? now - 1 : 0 )) ;;
+            cycle) write leds "$k" $(( now >= max ? 0 : now + 1 )) ;;
+            off)
+                if (( now > 0 )); then echo "$now" >"$STATE-kbd"; write leds "$k" 0; fi
+                ;;
+            restore)
+                [[ -r "$STATE-kbd" ]] || exit 0
+                write leds "$k" "$(cat "$STATE-kbd")"
+                rm -f "$STATE-kbd"
+                ;;
+        esac
+        ;;
+    *)
+        sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+        exit 2
+        ;;
+esac

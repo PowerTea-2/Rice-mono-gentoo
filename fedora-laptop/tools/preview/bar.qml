@@ -21,7 +21,7 @@ Window {
         const ws = [mk(1, 2, false), mk(2, 1, false), mk(3, 3, false), mk(5, 1, false), mk(7, 1, true),
                     { id: -97, urgent: false, name: "special:magic", toplevels: { values: [1] } }];
         Hyprland.workspaces = { values: ws };
-        const mon = Qt.createQmlObject(`import Quickshell.Hyprland; HyprlandMonitor { name: "HDMI-A-1" }`, this);
+        const mon = Qt.createQmlObject(`import Quickshell.Hyprland; HyprlandMonitor { name: "eDP-1" }`, this);
         mon.activeWorkspace = ws[1];
         Hyprland.monitor = mon;
         Hyprland.activeToplevel = { title: "~/Rice-mono-gentoo — nvim", monitor: mon,

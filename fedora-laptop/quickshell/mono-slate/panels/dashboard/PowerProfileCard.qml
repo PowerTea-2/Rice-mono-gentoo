@@ -1,37 +1,37 @@
 import QtQuick
-import Quickshell.Services.UPower
 import qs.core
 import qs.components
+import qs.services
 
-// Loaded only when a PowerProfiles D-Bus service exists (see Power service),
-// so systems without power-profiles-daemon never touch this module.
+// Power profile picker (power-profiles-daemon / tuned-ppd), through the
+// Profiles service so the daemon is only touched when it exists.
 Card {
     id: card
 
     title: "POWER PROFILE"
-    trailing: PowerProfile.toString(PowerProfiles.profile).toUpperCase()
-
-    readonly property var profiles: PowerProfiles.hasPerformanceProfile
-        ? [PowerProfile.PowerSaver, PowerProfile.Balanced, PowerProfile.Performance]
-        : [PowerProfile.PowerSaver, PowerProfile.Balanced]
+    trailing: Profiles.label(Profiles.current) + (Profiles.degraded !== "" && Profiles.performance ? "  ·  " + Profiles.degraded : "")
 
     Row {
         width: parent.width
         spacing: Theme.space.s
 
         Repeater {
-            model: card.profiles
+            model: Profiles.choices
 
             Chip {
                 id: profileChip
                 required property int modelData
-                width: (parent.width - parent.spacing * (card.profiles.length - 1)) / card.profiles.length
+                width: (parent.width - parent.spacing * (Profiles.choices.length - 1)) / Profiles.choices.length
                 implicitHeight: 30
-                highlighted: PowerProfiles.profile === modelData
-                onClicked: PowerProfiles.profile = modelData
+                highlighted: Profiles.current === modelData
+                onClicked: Profiles.set(modelData)
 
+                Glyph {
+                    text: Icons.profile(profileChip.modelData)
+                    color: profileChip.highlighted ? Theme.color.text : Theme.color.textMuted
+                }
                 Txt {
-                    text: PowerProfile.toString(profileChip.modelData).toUpperCase()
+                    text: Profiles.label(profileChip.modelData)
                     color: profileChip.highlighted ? Theme.color.text : Theme.color.textSecondary
                     font.pixelSize: Theme.size.tiny
                     font.letterSpacing: 1.2

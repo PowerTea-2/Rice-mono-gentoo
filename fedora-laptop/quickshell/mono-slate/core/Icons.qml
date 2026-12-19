@@ -66,6 +66,14 @@ Singleton {
     readonly property string bluetoothOff: g(0xF00B2)  // md-bluetooth_off
     readonly property string bluetoothConnected: g(0xF00B1) // md-bluetooth_connect
     readonly property string headphones: g(0xF02CB)    // md-headphones
+    readonly property string speaker: g(0xF04C3)       // md-speaker
+    readonly property string mouse: g(0xF037D)         // md-mouse
+    readonly property string keyboard: g(0xF030C)      // md-keyboard
+    readonly property string phone: g(0xF011C)         // md-cellphone
+    readonly property string watch: g(0xF0589)         // md-watch
+    readonly property string laptop: g(0xF0322)        // md-laptop
+    readonly property string refresh: g(0xF0450)       // md-refresh
+    readonly property string bolt: g(0xF140B)          // md-lightning_bolt
     readonly property string overview: g(0xF11D9)      // md-view_grid_outline
     readonly property string plus: g(0xF0415)          // md-plus
     readonly property string maximize: g(0xF05AF)      // md-window_maximize
@@ -86,6 +94,20 @@ Singleton {
         }
         if (fraction < 0.05) return batteryAlert;
         return i === 10 ? g(0xF0079) : g(0xF007A + i - 1);
+    }
+
+    // BlueZ device icon name (freedesktop: audio-headset, input-mouse, …).
+    function device(iconName) {
+        const n = String(iconName || "");
+        if (/^audio-(headset|headphones)/.test(n)) return headphones;
+        if (n.startsWith("audio-")) return speaker;
+        if (n === "input-mouse" || n === "input-tablet") return mouse;
+        if (n === "input-keyboard") return keyboard;
+        if (n === "input-gaming") return gamepad;
+        if (n.startsWith("phone")) return phone;
+        if (n === "computer") return laptop;
+        if (n.indexOf("watch") >= 0) return watch;
+        return bluetooth;
     }
 
     // PowerProfile enum value (0 saver, 1 balanced, 2 performance).

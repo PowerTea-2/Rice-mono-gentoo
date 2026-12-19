@@ -27,7 +27,7 @@ Window {
         anchors.fill: parent
         monitor: null
         barWindow: null
-        screenName: "HDMI-A-1"
+        screenName: "eDP-1"
     }
 
     readonly property var island: surface.island
@@ -115,7 +115,7 @@ Window {
             ShellState.overlay = "launcher";
             ShellState.overlayScreen = "DP-2";
             expect(!surface.hostsOverlay && island.view === "compact", "another screen's launcher stays there");
-            ShellState.overlayScreen = "HDMI-A-1";
+            ShellState.overlayScreen = "eDP-1";
             expect(surface.hostsOverlay && island.view === "launcher", "this screen's launcher");
             ShellState.closeOverlay();
             ShellState.overlayScreen = "";
@@ -165,7 +165,7 @@ Window {
         } },
         { wait: 120, run: () => {
             expect(drawer.height === 0, "another screen's popups stay there");
-            IslandState.popupScreen = "HDMI-A-1";
+            IslandState.popupScreen = "eDP-1";
         } },
         { wait: 120, run: () => {
             expect(drawer.height > 40 && surface.active, "popups open the drawer: " + drawer.height);

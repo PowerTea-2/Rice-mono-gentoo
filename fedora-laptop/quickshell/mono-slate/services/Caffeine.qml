@@ -5,9 +5,9 @@ import Quickshell
 import Quickshell.Io
 import qs.core
 
-// Thin wrapper over the existing caffeine supervisor script
-// (elogind-inhibit + PID file + flock). The script remains the single source
-// of truth, so Waybar and the shell always agree on the state.
+// Thin wrapper over the caffeine supervisor script, bin/mono-slate-caffeine
+// (systemd-inhibit + PID file). The script remains the single source of
+// truth, so the shell, keybinds and a terminal always agree on the state.
 Singleton {
     id: root
 
@@ -53,11 +53,11 @@ Singleton {
     }
 
     // The script's PID file changes whenever the inhibitor starts or stops
-    // (from here, Waybar or a terminal): re-check right away. A slow timer
+    // (from here, a keybind or a terminal): re-check right away. A slow timer
     // catches a supervisor killed without cleanup.
     FileView {
         // Same location the script uses; without XDG_RUNTIME_DIR the timer covers it.
-        path: Quickshell.env("XDG_RUNTIME_DIR") ? Quickshell.env("XDG_RUNTIME_DIR") + "/waybar-caffeine.pid" : ""
+        path: Quickshell.env("XDG_RUNTIME_DIR") ? Quickshell.env("XDG_RUNTIME_DIR") + "/mono-slate-caffeine.pid" : ""
         watchChanges: true
         printErrors: false
         onFileChanged: root.refresh()

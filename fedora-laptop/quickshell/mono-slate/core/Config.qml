@@ -36,6 +36,8 @@ Singleton {
     property alias display: adapter.display
     property alias notifications: adapter.notifications
     property alias osd: adapter.osd
+    property alias battery: adapter.battery
+    property alias brightness: adapter.brightness
     property alias visualiser: adapter.visualiser
     property alias weather: adapter.weather
     property alias desktopClock: adapter.desktopClock
@@ -206,9 +208,8 @@ Singleton {
             }
 
             property JsonObject notifications: JsonObject {
-                // Own org.freedesktop.Notifications. Off until switched from
-                // SwayNC (mono-slate-shell use-notifications).
-                property bool server: false
+                // Own org.freedesktop.Notifications (no SwayNC on the laptop).
+                property bool server: true
                 property bool dnd: false
                 // Popup timeout (ms) when the sender doesn't specify one, or
                 // for every popup with appTimeouts off.
@@ -228,6 +229,22 @@ Singleton {
                 property bool enabled: true
                 property int timeout: 1500
                 property int bottomMargin: 120
+            }
+
+            property JsonObject battery: JsonObject {
+                // Percent left (on battery) at which the island warns; the
+                // critical one also sends a notification that stays.
+                property int low: 15
+                property int critical: 5
+            }
+
+            property JsonObject brightness: JsonObject {
+                // Perceptual step per key press or scroll notch (0.01 - 0.25).
+                property real step: 0.05
+                // raw = max · level^exponent (1 = linear, 2 ≈ even steps to the eye).
+                property real exponent: 2.0
+                // Lowest level keys and sliders go to; never fully off.
+                property real minimum: 0.02
             }
 
             property JsonObject visualiser: JsonObject {
@@ -264,8 +281,8 @@ Singleton {
             }
 
             property JsonObject behavior: JsonObject {
-                // Existing caffeine supervisor; reused as-is.
-                property string caffeineScript: Quickshell.env("HOME") + "/.config/waybar/scripts/caffeine-toggle.sh"
+                // Caffeine supervisor (bin/mono-slate-caffeine, linked by install.sh).
+                property string caffeineScript: Quickshell.env("HOME") + "/.local/bin/mono-slate-caffeine"
             }
         }
     }

@@ -30,9 +30,8 @@ Singleton {
 
     // ── Power profiles daemon (power-profiles-daemon / tuned-ppd) ──────────
     // Detected on the system bus before Quickshell's PowerProfiles is ever
-    // touched, so a missing daemon doesn't produce warnings. Only a running
-    // daemon counts: an activatable-but-stopped one can't be started by D-Bus
-    // on OpenRC (no systemd activation), and trying logs errors.
+    // touched, so a missing daemon doesn't produce warnings. On Fedora
+    // (systemd) an activatable daemon counts too: D-Bus starts it on first use.
     property bool profilesAvailable: false
 
     readonly property string hypridleConfig: {
@@ -40,8 +39,11 @@ Singleton {
         return (xdg && xdg.length > 0 ? xdg : Quickshell.env("HOME") + "/.config") + "/hypr/hypridle.conf";
     }
 
+    // 45 s · 2.5 min · 5 min
     function describeIdle(step) {
-        return step.seconds < 60 ? step.seconds + " s" : Math.round(step.seconds / 60) + " min";
+        const s = step.seconds;
+        if (s < 60) return s + " s";
+        return (s % 60 === 0 ? s / 60 : (s / 60).toFixed(1)) + " min";
     }
 
     // Same path as the session menu: runs hyprlock directly, so it works
@@ -113,12 +115,16 @@ Singleton {
     Process {
         id: ppdCheck
         running: true
+        // busctl lists running and activatable names; dbus-send (ListNames)
+        // only running ones, for systems without systemd.
         command: ["sh", "-c",
+            "{ busctl --system list --no-legend --no-pager 2>/dev/null || " +
             "dbus-send --system --print-reply --dest=org.freedesktop.DBus /org/freedesktop/DBus " +
-            "org.freedesktop.DBus.ListNames 2>/dev/null | grep -q '\"org.freedesktop.UPower.PowerProfiles\"'"]
+            "org.freedesktop.DBus.ListNames 2>/dev/null; } | " +
+            "grep -qE '(^|\")org\\.freedesktop\\.UPower\\.PowerProfiles(\"|[[:space:]]|$)'"]
         onExited: code => {
             root.profilesAvailable = code === 0;
-            console.info("[mono-slate] power profiles daemon:", root.profilesAvailable ? "running" : "not running");
+            console.info("[mono-slate] power profiles daemon:", root.profilesAvailable ? "available" : "not found");
         }
     }
 

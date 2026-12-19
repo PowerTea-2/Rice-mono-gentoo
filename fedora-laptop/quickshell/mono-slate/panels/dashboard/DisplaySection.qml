@@ -3,7 +3,8 @@ import qs.core
 import qs.components
 import qs.services
 
-// Night light and per-monitor information.
+// Built-in screen and keyboard backlight, night light and per-monitor
+// information.
 Column {
     id: root
 
@@ -12,6 +13,90 @@ Column {
     // Hyprland doesn't push every monitor property as an event.
     Component.onCompleted: Display.refreshMonitors()
     onVisibleChanged: if (visible) Display.refreshMonitors()
+
+    // ── Backlight ──────────────────────────────────────────────────────────
+    Card {
+        width: parent.width
+        visible: Brightness.available || Brightness.kbdAvailable
+        title: "BRIGHTNESS"
+        trailing: Brightness.available ? Brightness.device.toUpperCase() : ""
+
+        Row {
+            width: parent.width
+            visible: Brightness.available
+            spacing: Theme.space.m
+
+            Glyph {
+                anchors.verticalCenter: parent.verticalCenter
+                width: 22
+                text: Icons.brightness(Brightness.level)
+                color: Theme.color.textSecondary
+            }
+
+            Slider {
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width - 22 - 48 - Theme.space.m * 2
+                step: Brightness.step
+                value: Brightness.level
+                onMoved: v => Brightness.setLevel(v)
+            }
+
+            Txt {
+                anchors.verticalCenter: parent.verticalCenter
+                width: 48
+                horizontalAlignment: Text.AlignRight
+                text: Math.round(Brightness.level * 100) + "%"
+                font.pixelSize: Theme.size.small
+            }
+        }
+
+        // Keyboard: one chip per step (most have 2-3), a slider beyond that.
+        Row {
+            width: parent.width
+            visible: Brightness.kbdAvailable
+            spacing: Theme.space.m
+
+            Glyph {
+                anchors.verticalCenter: parent.verticalCenter
+                width: 22
+                text: Icons.keyboardLight
+                color: Theme.color.textSecondary
+            }
+
+            Row {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: Brightness.kbdMax <= 5
+                spacing: Theme.space.s
+
+                Repeater {
+                    model: Brightness.kbdMax <= 5 ? Brightness.kbdMax + 1 : 0
+
+                    Chip {
+                        id: kbdChip
+                        required property int index
+                        implicitHeight: 26
+                        highlighted: Brightness.kbdRaw === index
+                        onClicked: Brightness.setKbd(index)
+                        Txt {
+                            text: kbdChip.index === 0 ? "OFF" : kbdChip.index
+                            color: kbdChip.highlighted ? Theme.color.text : Theme.color.textSecondary
+                            font.pixelSize: Theme.size.tiny
+                            font.letterSpacing: 1.2
+                        }
+                    }
+                }
+            }
+
+            Slider {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: Brightness.kbdMax > 5
+                width: parent.width - 22 - Theme.space.m
+                step: 1 / Math.max(1, Brightness.kbdMax)
+                value: Brightness.kbdLevel
+                onMoved: v => Brightness.setKbd(Math.round(v * Brightness.kbdMax))
+            }
+        }
+    }
 
     // ── Night light ────────────────────────────────────────────────────────
     Card {
@@ -58,7 +143,7 @@ Column {
             width: parent.width
             wrapMode: Text.WordWrap
             role: "sans"
-            text: "Hardware brightness for external monitors needs DDC/CI (ddcutil), which isn't set up, so it isn't offered here."
+            text: "Hardware brightness for external monitors needs DDC/CI (ddcutil), which isn't set up; the built-in screen is above."
             color: Theme.color.textMuted
             font.pixelSize: Theme.size.small
         }

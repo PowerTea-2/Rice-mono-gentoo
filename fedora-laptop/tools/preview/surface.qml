@@ -3,6 +3,7 @@ import QtQuick.Window
 import Quickshell.Hyprland
 import Quickshell.Services.Mpris
 import Quickshell.Services.Notifications
+import Quickshell.Services.UPower
 import qs.core
 import qs.services
 import qs.panels.surface
@@ -10,6 +11,7 @@ import qs.panels.surface
 // Preview: the island layout at 1920×1080. previewQuery picks the state:
 //   (empty) rest · activity · osd · caps · track · peek · popups · center
 //   dashboard · launcher · session · fullscreen
+//   laptop: brightness · kbd · battery-plug · battery-low · battery-critical · profile
 //   <state>-mid: grabbed ~120 ms into the morph instead of settled.
 Window {
     id: win
@@ -34,7 +36,7 @@ Window {
             toplevels: { values: new Array(windows) }, activate() {} });
         const ws = [mk(1, 2, false), mk(2, 1, false), mk(3, 3, false), mk(5, 1, false)];
         Hyprland.workspaces = { values: ws };
-        const mon = Qt.createQmlObject(`import Quickshell.Hyprland; HyprlandMonitor { name: "HDMI-A-1" }`, this);
+        const mon = Qt.createQmlObject(`import Quickshell.Hyprland; HyprlandMonitor { name: "eDP-1" }`, this);
         mon.activeWorkspace = ws[1];
         Hyprland.monitor = mon;
         Hyprland.activeToplevel = { title: "~/src/rice-mono-gentoo — nvim", monitor: mon,
@@ -99,6 +101,33 @@ Window {
         case "fullscreen":
             surface.fullscreen = true;
             IslandState.show("volume");
+            break;
+        case "brightness":
+            Brightness.device = "amdgpu_bl1"; Brightness.max = 255; Brightness.raw = 92;
+            Brightness.stepScreen(1);
+            break;
+        case "kbd":
+            Brightness.kbdDevice = "asus::kbd_backlight"; Brightness.kbdMax = 3; Brightness.kbdRaw = 1;
+            Brightness.stepKbd(1);
+            break;
+        case "battery-plug":
+            UPower.battery.state = UPowerDeviceState.Charging;
+            UPower.battery.timeToFull = 2460;
+            UPower.battery.changeRate = 41.2;
+            Battery.armed = true;
+            UPower.onBattery = false;
+            break;
+        case "battery-low":
+        case "battery-critical":
+            UPower.battery.percentage = scene === "battery-low" ? 0.14 : 0.05;
+            UPower.battery.timeToEmpty = scene === "battery-low" ? 1680 : 540;
+            Battery.armed = true;
+            Battery.raise(scene === "battery-low" ? "low" : "critical");
+            break;
+        case "profile":
+            Power.profilesAvailable = true;
+            Profiles.settled = true;
+            Profiles.toggleSaver();
             break;
         }
     }

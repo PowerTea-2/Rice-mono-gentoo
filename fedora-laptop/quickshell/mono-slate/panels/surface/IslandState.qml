@@ -6,15 +6,19 @@ import qs.core
 import qs.services
 
 // Shared island state (island layout): transient activity — the volume,
-// microphone and Caps Lock levels and track changes, what the bottom OSD
-// shows in the classic layout — and the screens things appear on.
-// Driven by state (PipeWire, MPRIS, keyboard LEDs), not key events, so a
-// change from any source shows. Ignored while a panel is open (you're
-// already looking at the control) and during startup.
+// microphone, Caps Lock and backlight levels, track changes, power events
+// and profile switches, what the bottom OSD shows in the classic layout —
+// and the screens things appear on. Driven by state (PipeWire, MPRIS,
+// keyboard LEDs, UPower, the profile daemon), not key events, so a change
+// from any source shows; backlight changes show when made by the shell
+// (keys, gestures, sliders). Ignored while a panel is open (you're already
+// looking at the control) and during startup; a battery warning waits for
+// the panel to close.
 Singleton {
     id: root
 
-    // "" | "volume" | "mic" | "caps" | "media"
+    // "" | "volume" | "mic" | "caps" | "media" | "brightness" | "kbd" |
+    // "battery" | "profile"
     property string kind: ""
     // Screen it shows on: the focused one when it started ("" = any).
     property string screen: ""
@@ -23,8 +27,13 @@ Singleton {
     // The pointer is on it: hold until it leaves.
     property bool held: false
     property bool armed: false
+    // Shown once the open panel closes (battery warnings).
+    property string deferred: ""
 
-    readonly property int holdTime: kind === "media" ? 3500 : Math.max(500, Config.osd.timeout)
+    readonly property int holdTime: kind === "media" ? 3500
+        : kind === "battery" ? (Battery.event === "critical" ? 8000 : 4000)
+        : kind === "profile" ? 2500
+        : Math.max(500, Config.osd.timeout)
     readonly property bool holdRunning: hold.running
 
     function focusedName() {
@@ -33,7 +42,14 @@ Singleton {
     }
 
     function show(k: string): bool {
-        if (!armed || !Config.osd.enabled || ShellState.overlay !== "") return false;
+        // Low and critical battery: shown even with level popups off.
+        const warning = k === "battery" && (Battery.event === "low" || Battery.event === "critical");
+        if (!armed || (!Config.osd.enabled && !warning)) return false;
+        if (ShellState.overlay !== "") {
+            // A warning waits for the panel to close.
+            if (warning) deferred = k;
+            return false;
+        }
         if (kind === "") screen = focusedName();
         kind = k;
         serial++;
@@ -55,7 +71,15 @@ Singleton {
     // A panel opening takes the island.
     Connections {
         target: ShellState
-        function onOverlayChanged() { if (ShellState.overlay !== "") root.clear(); }
+        function onOverlayChanged() {
+            if (ShellState.overlay !== "") {
+                root.clear();
+            } else if (root.deferred !== "") {
+                const k = root.deferred;
+                root.deferred = "";
+                root.show(k);
+            }
+        }
     }
 
     // Ignore the initial property settles.
@@ -72,6 +96,24 @@ Singleton {
     Connections {
         target: Keyboard
         function onCapsLockChanged() { root.show("caps"); }
+    }
+
+    Connections {
+        target: Brightness
+        function onAdjusted(which) { root.show(which === "kbd" ? "kbd" : "brightness"); }
+    }
+
+    Connections {
+        target: Battery
+        function onAlerted(event) {
+            if (event === "plug") root.deferred = "";
+            root.show("battery");
+        }
+    }
+
+    Connections {
+        target: Profiles
+        function onCurrentChanged() { if (Profiles.settled) root.show("profile"); }
     }
 
     Connections {

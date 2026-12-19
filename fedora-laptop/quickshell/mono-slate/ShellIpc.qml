@@ -77,6 +77,53 @@ Scope {
         function active(): bool { return GameMode.active; }
     }
 
+    // Brightness keys and gestures (bin/mono-slate-brightness falls back to
+    // logind directly when the shell isn't running).
+    IpcHandler {
+        target: "brightness"
+
+        function up(): void { Brightness.stepScreen(1); }
+        function down(): void { Brightness.stepScreen(-1); }
+        // Perceptual percent, 0-100.
+        function set(percent: real): void { Brightness.setLevel(percent / 100); }
+        function get(): int { return Math.round(Brightness.level * 100); }
+        function kbdUp(): void { Brightness.stepKbd(1); }
+        function kbdDown(): void { Brightness.stepKbd(-1); }
+        function kbdCycle(): void { Brightness.cycleKbd(); }
+    }
+
+    IpcHandler {
+        target: "battery"
+
+        // "54% charging, 1 h 10 min to full"
+        function status(): string {
+            if (!Battery.available) return "no battery";
+            const t = Battery.timeLabel;
+            return Battery.percent + "% " + Battery.stateLabel.toLowerCase() + (t !== "" ? ", " + t : "");
+        }
+        function percent(): int { return Battery.percent; }
+    }
+
+    IpcHandler {
+        target: "profile"
+
+        function cycle(): void { Profiles.cycle(); }
+        function saver(): void { Profiles.toggleSaver(); }
+        // power-saver | balanced | performance
+        function set(name: string): void {
+            const i = ["power-saver", "balanced", "performance"].indexOf(name);
+            if (i >= 0) Profiles.set(i);
+        }
+        function get(): string { return Profiles.label(Profiles.current).toLowerCase(); }
+    }
+
+    IpcHandler {
+        target: "bluetooth"
+
+        function toggle(): void { BluetoothStatus.toggle(); }
+        function status(): string { return BluetoothStatus.label.toLowerCase(); }
+    }
+
     IpcHandler {
         target: "shell"
 
@@ -98,6 +145,11 @@ Scope {
                 `gpu sample age    ${age(SystemStats.lastGpuSample)}`,
                 `audio             ${Audio.ready ? Audio.nodeName(Audio.sink) : "unavailable"}`,
                 `network           ${NetworkStatus.label}`,
+                `battery           ${Battery.available ? Battery.percent + "% " + Battery.stateLabel.toLowerCase() : "none"}`,
+                `backlight         ${Brightness.available ? Brightness.device + " " + Math.round(Brightness.level * 100) + "%" : "none"}${Brightness.kbdAvailable ? ", keyboard " + Brightness.kbdRaw + "/" + Brightness.kbdMax : ""}`,
+                `power profile     ${Profiles.available ? Profiles.label(Profiles.current).toLowerCase() : "no daemon"}`,
+                `bluetooth         ${BluetoothStatus.label.toLowerCase()}`,
+                `oled care         shift ${BurnIn.shifting ? "every " + Config.oled.pixelShiftMinutes + " min" : "off"}, dim ${BurnIn.dimming ? "after " + Config.oled.idleDimSeconds + " s" : "off"}`,
                 `game mode         ${GameMode.active ? "on" : "off"}${GameMode.error ? " (" + GameMode.error + ")" : ""}`,
                 `caffeine          ${Caffeine.available ? (Caffeine.active ? "on" : "off") : "script unavailable"}`,
                 `layout            ${ShellState.islandMode ? "island" : "classic"} (Settings → Bar → Style)`,

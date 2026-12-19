@@ -41,6 +41,10 @@ else
     echo "skip    calendar tests (node not installed)"
 fi
 
+# Laptop scripts against stubbed sysfs / systemd-inhibit.
+../test-brightness.sh || fail=1
+../test-caffeine.sh || fail=1
+
 run state state_check.qml
 run bar bar.qml
 run launcher launcher.qml
@@ -57,7 +61,11 @@ run osd osd.qml
 run schedule-logic schedule_check.qml
 run island-logic island_check.qml '' 5000
 run burnin-logic burnin_check.qml '' 1200
-for s in rest activity osd caps track peek popups center dashboard launcher session fullscreen; do run "island-$s" surface.qml "$s"; done
+run laptop-logic laptop_check.qml '' 2600
+for s in rest activity osd caps track peek popups center dashboard launcher session fullscreen \
+         brightness kbd battery-plug battery-low battery-critical profile; do
+    run "island-$s" surface.qml "$s"
+done
 run mascot mascot.qml
 run session session.qml
 run session-armed session.qml armed

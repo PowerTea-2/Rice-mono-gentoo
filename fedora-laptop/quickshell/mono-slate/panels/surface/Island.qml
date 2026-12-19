@@ -11,8 +11,9 @@ import qs.panels.session
 // The dynamic island: the bar's centre clock as one shape that morphs into
 // whatever needs attention, then back. At rest a pill holding the clock
 // (recording / now playing tucked in on either side); it grows into the
-// volume, microphone or Caps Lock level, a track change, a media peek on
-// hover, and the launcher, dashboard or session menu. Width, height and
+// volume, microphone, Caps Lock or backlight level, a battery or power
+// profile change, a track change, a media peek on hover, and the launcher,
+// dashboard or session menu. Width, height and
 // corner radius ride the same spring, so every change warps through the
 // same motion; contents fade in as the shape arrives.
 //
@@ -44,6 +45,9 @@ Item {
         && (IslandState.screen === "" || IslandState.screen === screenName)
     // Last transient kind, kept while its view fades out.
     property string shownKind: "volume"
+    readonly property real osdWidth: shownKind === "caps" ? 250
+        : shownKind === "profile" ? 270
+        : shownKind === "battery" ? 330 : 300
 
     // Hover: after a short dwell, a player's controls (Settings → Bar).
     readonly property bool canPeek: Config.bar.islandPeek && Media.available && !hostsOverlay
@@ -81,7 +85,7 @@ Item {
             return sessionLoader.item ? Qt.size(sessionLoader.item.implicitWidth + Theme.space.xxl * 2,
                                                 sessionLoader.item.implicitHeight + Theme.space.xxl * 2) : Qt.size(720, 320);
         case "track": return Qt.size(360, 60);
-        case "osd": return Qt.size(shownKind === "caps" ? 250 : 300, 44);
+        case "osd": return Qt.size(osdWidth, 44);
         case "peek": return Qt.size(400, peekCard.implicitHeight);
         default: return Qt.size(restWidth, restHeight);
         }
@@ -254,7 +258,7 @@ Item {
             OsdCard {
                 id: osdCard
                 kind: root.shownKind === "media" ? "volume" : root.shownKind
-                width: root.shownKind === "caps" ? 250 : 300
+                width: root.osdWidth
                 height: 44
                 color: "transparent"
                 border.width: 0

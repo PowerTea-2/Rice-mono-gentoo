@@ -1,0 +1,8 @@
+module Quickshell.Services.UPower
+singleton UPower UPower.qml
+UPowerDevice 1.0 UPowerDevice.qml
+singleton UPowerDeviceState UPowerDeviceState.qml
+singleton UPowerDeviceType UPowerDeviceType.qml
+singleton PowerProfiles PowerProfiles.qml
+singleton PowerProfile PowerProfile.qml
+singleton PerformanceDegradationReason PerformanceDegradationReason.qml

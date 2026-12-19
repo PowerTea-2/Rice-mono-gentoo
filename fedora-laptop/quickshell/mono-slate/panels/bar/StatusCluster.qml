@@ -4,7 +4,7 @@ import qs.core
 import qs.components
 import qs.services
 
-// Right-hand status group: caffeine · network · audio · notifications.
+// Right-hand status group: caffeine · network · audio · battery · notifications.
 // Glyphs are Font Awesome codepoints from Symbols Nerd Font Mono.
 Row {
     id: root
@@ -110,6 +110,37 @@ Row {
             visible: Audio.sourceMuted
             text: Icons.micOff
             color: Theme.color.accent
+        }
+    }
+
+    // ── Battery ────────────────────────────────────────────────────────────
+    Chip {
+        id: batteryChip
+        visible: Battery.available
+        highlighted: ShellState.dashboardOpen && ShellState.dashboardSection === "power"
+        onClicked: ShellState.showDashboard("power")
+        // Power saver on / off (with a profile daemon).
+        onRightClicked: Profiles.toggleSaver()
+
+        readonly property color ink: Battery.critical ? Theme.color.accent
+                                   : Battery.low ? Theme.color.warning
+                                   : Battery.plugged ? Theme.color.text : Theme.color.textSecondary
+
+        Glyph {
+            text: Icons.battery(Battery.fraction, Battery.charging)
+            color: batteryChip.ink
+        }
+
+        Txt {
+            text: Battery.percent + "%"
+            color: batteryChip.ink
+            font.pixelSize: Theme.size.small
+        }
+
+        Glyph {
+            visible: Profiles.saver
+            text: Icons.profileSaver
+            color: Theme.color.textMuted
         }
     }
 

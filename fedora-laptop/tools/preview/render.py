@@ -13,11 +13,34 @@ from pathlib import Path
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ["QML_XHR_ALLOW_FILE_READ"] = "1"
 
-from PySide6.QtCore import QTimer, QUrl
+from PySide6.QtCore import Property, QObject, QTimer, QUrl, Signal
 from PySide6.QtGui import QGuiApplication
-from PySide6.QtQml import QQmlApplicationEngine
+from PySide6.QtQml import QQmlApplicationEngine, qmlRegisterType
 from PySide6.QtQuick import QQuickWindow
 import shiboken6
+
+
+class UPowerBase(QObject):
+    """Base of the UPower mock (mocks/Quickshell/Services/UPower/UPower.qml).
+    QML can't declare a property named `onBattery` (it parses as a signal
+    handler), so the one property Quickshell's UPower has by that name
+    lives here. Checks flip it from JS: `UPower.onBattery = false`."""
+
+    onBatteryChanged = Signal()
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._on_battery = True
+
+    def _get_on_battery(self):
+        return self._on_battery
+
+    def _set_on_battery(self, value):
+        if value != self._on_battery:
+            self._on_battery = value
+            self.onBatteryChanged.emit()
+
+    onBattery = Property(bool, _get_on_battery, _set_on_battery, notify=onBatteryChanged)
 
 HERE = Path(__file__).resolve().parent
 SHELL = HERE.parent.parent / "quickshell" / "mono-slate"
@@ -48,6 +71,7 @@ def stage() -> Path:
 def main():
     qml, out = sys.argv[1], sys.argv[2]
     app = QGuiApplication(sys.argv)
+    qmlRegisterType(UPowerBase, "MonoSlatePreview", 1, 0, "UPowerBase")
     engine = QQmlApplicationEngine()
     engine.addImportPath(str(HERE / "mocks"))
     engine.addImportPath(str(stage()))

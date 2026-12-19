@@ -3,8 +3,9 @@ import qs.core
 import qs.components
 import qs.services
 
-// First view: quick toggles, the four headline readouts, network, storage,
-// output volume and now playing. Each card links to its detailed section.
+// First view: quick toggles, the four headline readouts (battery in place of
+// VRAM on a laptop), network, storage, output volume, screen brightness and
+// now playing. Each card links to its detailed section.
 Column {
     id: root
 
@@ -69,6 +70,30 @@ Column {
         Toggle {
             width: parent.cell
             implicitHeight: 46
+            glyph: !BluetoothStatus.enabled ? Icons.bluetoothOff
+                 : BluetoothStatus.connected.length > 0 ? Icons.bluetoothConnected : Icons.bluetooth
+            label: "Bluetooth"
+            checked: BluetoothStatus.enabled
+            busy: BluetoothStatus.busy
+            available: BluetoothStatus.available && !BluetoothStatus.blocked
+            detail: BluetoothStatus.label
+            onToggled: BluetoothStatus.toggle()
+        }
+
+        Toggle {
+            width: parent.cell
+            implicitHeight: 46
+            glyph: Icons.profileSaver
+            label: "Power saver"
+            checked: Profiles.saver
+            available: Profiles.available
+            detail: !Profiles.available ? "NO DAEMON" : Profiles.label(Profiles.current)
+            onToggled: Profiles.toggleSaver()
+        }
+
+        Toggle {
+            width: parent.cell
+            implicitHeight: 46
             glyph: Icons.gamepad
             label: "Game mode"
             checked: GameMode.active
@@ -126,8 +151,21 @@ Column {
             alert: SystemStats.memUsage >= 0.9
         }
 
+        // Laptops: the battery instead of the APU's VRAM carve-out.
         StatTile {
             width: parent.cell
+            visible: Battery.available
+            label: "BATTERY"
+            figure: Battery.percent.toString()
+            unit: "%"
+            detail: Battery.timeLabel !== "" ? Battery.timeLabel.toUpperCase() : Battery.stateLabel
+            history: Battery.history
+            alert: Battery.low
+        }
+
+        StatTile {
+            width: parent.cell
+            visible: !Battery.available
             label: "VRAM"
             figure: SystemStats.gpuAvailable ? root.gib(SystemStats.vramUsed) : "—"
             unit: SystemStats.gpuAvailable ? "/ " + Math.round(SystemStats.vramTotal / 1073741824) + "G" : ""
@@ -263,6 +301,21 @@ Column {
             value: Audio.volume
             interactive: !Audio.muted
             onMoved: v => Audio.setVolume(v)
+        }
+    }
+
+    // ── Screen brightness ──────────────────────────────────────────────────
+    Card {
+        width: parent.width
+        visible: Brightness.available
+        title: "BRIGHTNESS"
+        trailing: Math.round(Brightness.level * 100) + "%"
+
+        Slider {
+            width: parent.width
+            step: Brightness.step
+            value: Brightness.level
+            onMoved: v => Brightness.setLevel(v)
         }
     }
 
