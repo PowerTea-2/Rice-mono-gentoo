@@ -49,11 +49,25 @@ def check_gradient(path, v):
     a = v["angle"]
     if a is not None and not isinstance(a, (int, float)): err(f"{path}: angle must be a number")
 
+# cursor:* options (src/config/values/ConfigValues.cpp) the modules set.
+CURSOR_KEYS = {"enable_hyprcursor", "inactive_timeout", "hide_on_key_press", "sync_gsettings_theme",
+               "no_hardware_cursors", "use_cpu_buffer"}
+
 def config(t):
     g = t["general"]
     if g is not None and g["col"] is not None:
         for k in ("active_border", "inactive_border"):
             if g["col"][k] is not None: check_gradient(f"general.col.{k}", g["col"][k])
+    c = t["cursor"]
+    if c is not None:
+        for k in c.keys():
+            if k not in CURSOR_KEYS: err(f"config: unknown option cursor.{k}")
+        if c["enable_hyprcursor"] is not None and not isinstance(c["enable_hyprcursor"], bool):
+            err("config: cursor.enable_hyprcursor must be a boolean")
+
+def env(name, value):   # hl.env(name, value): both strings
+    if not isinstance(name, str) or not name: err("env: name must be a string")
+    if not isinstance(value, str): err(f"env {name}: value must be a string")
 
 def curve(name, t):
     typ = t["type"]
@@ -100,7 +114,7 @@ def bind(keys, action, opts=None):
 
 hl = lua.eval("{}")
 hl["config"] = config; hl["curve"] = curve; hl["animation"] = animation
-hl["layer_rule"] = layer_rule; hl["bind"] = bind
+hl["layer_rule"] = layer_rule; hl["bind"] = bind; hl["env"] = env
 dsp = lua.execute("""
   local function f(name) return function(...) return { dispatcher = name } end end
   return {

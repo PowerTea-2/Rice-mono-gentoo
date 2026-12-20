@@ -78,6 +78,21 @@ hl.layer_rule({
     no_anim = true,
 })
 
+-- ── Cursor: MONO SLATE ──────────────────────────────────────
+-- dotfiles/icons/MonoSlate (install.sh links it to ~/.icons): white with a
+-- black outline, red accents. Hyprland draws it for apps that name a
+-- cursor shape and passes it to GTK (gsettings) and XWayland apps.
+-- Hyprcursor is off so a hyprcursor theme elsewhere can't take over. Takes
+-- effect at the next login; right away: hyprctl setcursor MonoSlate 24
+local home = os.getenv("HOME")
+local cursorTheme = io.open(home .. "/.icons/MonoSlate/cursors/default", "r")
+if cursorTheme then
+    cursorTheme:close()
+    hl.env("XCURSOR_THEME", "MonoSlate")
+    hl.env("XCURSOR_SIZE", "24")
+    hl.config({ cursor = { enable_hyprcursor = false } })
+end
+
 -- ── Keybinds (additions only; none replace an existing bind) ─
 local mod = "SUPER"
 

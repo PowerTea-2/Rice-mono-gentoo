@@ -61,6 +61,23 @@ else
     echo "ok      plasma/theme.sh and sddm.sh"
 fi
 
+python3 ../cursors/test-cursors.py || fail=1
+# The polish module, with and without the cursor theme linked.
+if python3 -c 'import lupa' 2>/dev/null; then
+    home="$(mktemp -d)"; mkdir -p "$home/.icons"; ln -s "$PWD/../../dotfiles/icons/MonoSlate" "$home/.icons/MonoSlate"
+    for h in "$HOME" "$home"; do
+        what="polish.lua"; [[ "$h" == "$home" ]] && what="polish.lua, cursor theme linked"
+        if HOME="$h" python3 ../hypr/validate-lua.py ../../dotfiles/hypr/mono_slate/polish.lua >/dev/null; then
+            echo "ok      $what"
+        else
+            echo "FAIL    $what"; HOME="$h" python3 ../hypr/validate-lua.py ../../dotfiles/hypr/mono_slate/polish.lua | head -5; fail=1
+        fi
+    done
+    rm -r -- "$home"
+else
+    echo "skip    polish.lua (pip install lupa)"
+fi
+
 if command -v node >/dev/null; then
     TZ=Europe/Zagreb node calendar-test.js || fail=1
     node ../../plasma/tools/layout-test.js >/dev/null || { echo "FAIL    panel layout"; fail=1; }

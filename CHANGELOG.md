@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.3.2 (2026-12-20)
+
+**New: cursor theme**
+- `MonoSlate`, an XCursor theme in the shell's style: white arrow with a black outline, red for
+  links, no-go and the crosshair centre, an animated dot ring for busy. 26 shapes under 70 CSS
+  and X11 names, sizes 24 to 96, falling back to Adwaita.
+- `install.sh` links it to `~/.icons/MonoSlate`; `uninstall.sh` removes the link.
+- The polish module sets `XCURSOR_THEME=MonoSlate`, size 24, and turns hyprcursor off, only when
+  the link exists. `hyprctl setcursor MonoSlate 24` applies it without logging out.
+
+**Tooling**
+- `tools/cursors/gen-cursors.py` builds the theme (PySide6); `--sheet` renders a preview.
+- `tools/cursors/test-cursors.py`: file format, every size, animation frames, hotspots, links,
+  required names, libXcursor loading by theme name, and that a rebuild matches the files.
+- The Lua checker knows `hl.env` and the `cursor` options; the preview check validates the polish
+  module with and without the theme linked.
+
 ## 1.3.1 (2026-12-18)
 
 **Fixed**

@@ -5,7 +5,7 @@
 A Quickshell desktop shell for Gentoo + Hyprland: layered charcoal surfaces, dot-matrix
 details, restrained red accent.
 
-**Version 1.3.1** ([changelog](CHANGELOG.md)). Bar with a dynamic island, launcher with clipboard history, unified
+**Version 1.3.2** ([changelog](CHANGELOG.md)). Bar with a dynamic island, launcher with clipboard history, unified
 dashboard with calendar, notifications, OSD, session menu, settings, lock screen theme, terminal
 theme and an opt-in Hyprland polish module. The shell starts at login with an automatic fallback. Full undo: [`docs/ROLLBACK.md`](docs/ROLLBACK.md). Waybar, Wofi, SwayNC, SwayOSD and Wlogout
 remain in place. See [`docs/PHASE0.md`](docs/PHASE0.md) for the audit, plan and roadmap, and
@@ -48,6 +48,7 @@ git clone https://github.com/PowerTea-2/rice-mono-gentoo ~/src/rice-mono-gentoo
 | `~/.local/bin/mono-slate-launcher` | `bin/mono-slate-launcher` |
 | `~/.local/bin/mono-slate-clipboard` | `bin/mono-slate-clipboard` |
 | `~/.local/bin/mono-slate-notify`, `-media`, `-session`, `-lockinfo` | `bin/…` (keybind and hyprlock helpers) |
+| `~/.icons/MonoSlate` | `dotfiles/icons/MonoSlate/` (cursor theme) |
 
 `~/.local/bin` isn't on PATH by default; call the scripts by full path or add it to your shell
 profile. `install.sh` does not edit Hyprland config, stop Waybar or install packages.
@@ -229,6 +230,23 @@ the Gentoo mark turning red after a failed command.
 This links the theme, comments out only the colour keys in `config.ghostty` (font, padding and
 notification settings stay), adds `theme = mono-slate`, and links the Starship config. Backups are
 made first. `--revert` restores both files exactly.
+
+## Cursors
+
+`MonoSlate` is an XCursor theme in the same style: white arrow with a black outline, red for
+links, no-go and the crosshair centre, a dot ring for busy. 26 shapes, 70 CSS and X11 names,
+sizes 24 to 96 (HiDPI scales pick the matching size). Anything missing falls back to Adwaita.
+`install.sh` links it to `~/.icons/MonoSlate`; the polish module turns it on when that link exists
+(`XCURSOR_THEME`, size 24, hyprcursor off, so Hyprland, GTK and Qt draw the same theme). Without the
+link it changes nothing. After installing, apply it without logging out:
+
+```bash
+hyprctl setcursor MonoSlate 24
+```
+
+Apps already open keep their old cursor until restarted. Rebuild with
+`tools/cursors/gen-cursors.py` (PySide6); `tools/cursors/test-cursors.py` checks the files, the
+names and that libXcursor loads them.
 
 ## Configure
 
@@ -439,6 +457,7 @@ instances. Times with a time zone are shown as local wall time.
   window, Super+Ctrl+WASD resize (hold to repeat), Super+LMB drag, Super+RMB resize, Super+J
   toggle split, Super+C center, Super+B wallpapers, Super+G game mode, Super+Ctrl+N hide
   notification popups (shell or SwayNC).
+- Cursor: the MonoSlate theme when `~/.icons/MonoSlate` is linked (see [Cursors](#cursors)).
 
 ```bash
 ~/src/rice-mono-gentoo/tools/hypr/apply-polish.sh --check

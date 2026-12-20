@@ -10,6 +10,7 @@
 #   ~/.local/bin/mono-slate-media     -> <repo>/bin/mono-slate-media
 #   ~/.local/bin/mono-slate-session   -> <repo>/bin/mono-slate-session
 #   ~/.local/bin/mono-slate-lockinfo  -> <repo>/bin/mono-slate-lockinfo
+#   ~/.icons/MonoSlate                -> <repo>/dotfiles/icons/MonoSlate (cursors)
 #
 # Anything already at those paths is moved to a timestamped backup first.
 # It does NOT edit Hyprland config, stop Waybar, or install packages.
@@ -35,6 +36,9 @@ LINKS=(
     "$REPO/bin/mono-slate-session|$HOME/.local/bin/mono-slate-session"
     "$REPO/bin/mono-slate-lockinfo|$HOME/.local/bin/mono-slate-lockinfo"
     "$REPO/bin/mono-slate-clipboard|$HOME/.local/bin/mono-slate-clipboard"
+    # Cursor theme. ~/.icons is the one folder every cursor loader searches
+    # (libXcursor, GTK, Qt, Hyprland); the polish module selects it.
+    "$REPO/dotfiles/icons/MonoSlate|$HOME/.icons/MonoSlate"
 )
 
 say() { printf '%s\n' "$*"; }
