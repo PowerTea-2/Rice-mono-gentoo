@@ -43,15 +43,8 @@ local function externalScreens()
     return count
 end
 
-local function panelRule(name, disabled)
-    hl.monitor({
-        output   = name,
-        disabled = disabled,
-        mode     = S.panel.mode,
-        position = S.panel.position,
-        scale    = S.panel.scale,
-    })
-end
+-- The panel's rule, with the scale monitors.lua works out.
+local panelRule = require("mono_slate.monitors").panelRule
 
 hl.bind("switch:on:" .. S.lid, function()
     local panel = panelMonitor()

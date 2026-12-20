@@ -19,11 +19,17 @@
 #   ~/.config/hypr/hyprlock.conf         copy, with your home and this
 #                                        checkout's path filled in
 #   ~/.config/ghostty/themes/mono-slate-oled, ~/.config/starship.toml   links
+#   ~/.icons/MonoSlate                   link to ../dotfiles/icons/MonoSlate
+#                                        (cursors, shared with the desktop)
+#   ~/.config/ghostty/config(.ghostty)   `theme = mono-slate-oled` added, the
+#                                        colour keys it would override
+#                                        commented out (a new file if none)
 # Links follow `git pull`; after one that changes hyprland.lua or
 # hyprlock.conf, run this again (--check says when).
 set -Eeuo pipefail
 
 LAPTOP="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+REPO="$(dirname -- "$LAPTOP")"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/mono-slate-oled"
 BACKUP="$STATE/backups/$(date +%Y%m%d-%H%M%S)-$$"
@@ -47,16 +53,48 @@ PLACES=(
     "render|$LAPTOP/dotfiles/hypr/hyprlock.conf|$CFG/hypr/hyprlock.conf"
     "link|$LAPTOP/dotfiles/ghostty/themes/mono-slate-oled|$CFG/ghostty/themes/mono-slate-oled"
     "link|$LAPTOP/dotfiles/starship/starship.toml|$CFG/starship.toml"
+    # The cursor theme is the desktop's (one copy for both machines). ~/.icons
+    # is the folder every cursor loader searches.
+    "link|$REPO/dotfiles/icons/MonoSlate|$HOME/.icons/MonoSlate"
 )
 for f in "$LAPTOP"/bin/mono-slate-*; do
     PLACES+=("link|$f|$HOME/.local/bin/${f##*/}")
 done
+# Ghostty reads config, then config.ghostty (1.3 and later): the theme line
+# goes in the last one there is, or a new config.
+G="$CFG/ghostty"
+here() { [[ -e "$1" || -L "$1" ]]; }
+if here "$G/config.ghostty"; then
+    here "$G/config" && PLACES+=("ghostty|$G/config|$G/config")
+    PLACES+=("ghostty-theme|$G/config.ghostty|$G/config.ghostty")
+elif here "$G/config"; then
+    PLACES+=("ghostty-theme|$G/config|$G/config")
+else
+    PLACES+=("ghostty-theme|-|$G/config")
+fi
 
-# The file a copy or render writes.
+# Ghostty: keys in your config that would override the theme (colours,
+# translucency, another theme) are commented out; the theme line goes last.
+GHOSTTY_KEYS='background|foreground|cursor-color|cursor-text|selection-background|selection-foreground|palette|background-opacity|background-blur|theme'
+GHOSTTY_THEME='theme = mono-slate-oled'
+
+ghostty_conf() {  # your config (- for none), and "theme" if it gets the theme line
+    if [[ "$1" != - ]]; then
+        sed -E "/^[[:space:]]*$GHOSTTY_THEME[[:space:]]*\$/!s/^([[:space:]]*($GHOSTTY_KEYS)[[:space:]]*=)/# (mono-slate-oled) \1/" -- "$1"
+    fi
+    if [[ "${2:-}" == theme ]] && ! { [[ "$1" != - ]] && grep -qxE "[[:space:]]*$GHOSTTY_THEME[[:space:]]*" -- "$1"; }; then
+        [[ "$1" != - && -s "$1" ]] && printf '\n'
+        printf '%s\n' "# MONO SLATE OLED: colours, see-through background, font and padding" "$GHOSTTY_THEME"
+    fi
+}
+
+# The file a copy, render or ghostty edit writes.
 content() {  # kind source
     case "$1" in
         copy) cat -- "$2" ;;
         render) sed -e "s|@HOME@|$HOME|g" -e "s|@REPO@|$LAPTOP|g" -- "$2" ;;
+        ghostty) ghostty_conf "$2" ;;
+        ghostty-theme) ghostty_conf "$2" theme ;;
     esac
 }
 
@@ -122,7 +160,7 @@ if command -v Hyprland >/dev/null 2>&1; then
 fi
 
 fonts_missing=()
-for font in "Doto" "Symbols Nerd Font Mono"; do
+for font in "Doto" "Symbols Nerd Font Mono" "Space Mono"; do
     grep -qiF -- "$font" <<<"$families" || fonts_missing+=("$font")
 done
 
@@ -138,6 +176,7 @@ if ((${#missing[@]})) || ((${#fonts_missing[@]})); then
     for font in "${fonts_missing[@]}"; do
         case "$font" in
             Doto) say "  Doto (clock font): download from fonts.google.com/specimen/Doto into ~/.local/share/fonts, then fc-cache" ;;
+            "Space Mono") say "  Space Mono (terminal font): download from fonts.google.com/specimen/Space+Mono into ~/.local/share/fonts, then fc-cache" ;;
             *) say "  $font (icons): NerdFontsSymbolsOnly.zip from github.com/ryanoasis/nerd-fonts releases into ~/.local/share/fonts, then fc-cache" ;;
         esac
     done
@@ -149,7 +188,7 @@ say ""
 say "Files"
 for place in "${PLACES[@]}"; do
     IFS='|' read -r kind src dst <<<"$place"
-    [[ -e "$src" ]] || { say "error: $src not found. Run install.sh from the complete checkout."; exit 1; }
+    [[ "$kind" == ghostty* || -e "$src" ]] || { say "error: $src not found. Run install.sh from the complete checkout."; exit 1; }
 done
 
 moved=0
@@ -175,12 +214,16 @@ for place in "${PLACES[@]}"; do
             mkdir -p -- "$(dirname -- "$BACKUP/files/$rel")"
             mv -- "$dst" "$BACKUP/files/$rel"
             record "moved|$dst|$BACKUP/files/$rel"
+            # A Ghostty edit starts from your file, now in the backup.
+            [[ "$kind" == ghostty* ]] && src="$BACKUP/files/$rel"
         fi
         moved=1
     fi
 
     case "$kind" in
         link) say "  link     $dst -> $src" ;;
+        ghostty) say "  write    $dst (colour keys commented out)" ;;
+        ghostty-theme) say "  write    $dst ($GHOSTTY_THEME added, colour keys commented out)" ;;
         *) say "  write    $dst ($kind of ${src#"$LAPTOP"/})" ;;
     esac
     ((CHECK)) && continue
@@ -207,5 +250,5 @@ Next:
   2. tools/probe.sh reports your panel, lid switch, touchpad and backlight.
      Values to change go in ~/.config/hypr/user_settings.lua, e.g.
        return { panel = { scale = "1.5" } }
-  3. Ghostty: add  theme = mono-slate-oled  to its config.
+  3. Open a new Ghostty window for its theme.
 EOF

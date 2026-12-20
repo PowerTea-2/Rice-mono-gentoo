@@ -51,6 +51,8 @@ fi
 ../test-wrappers.sh || fail=1
 ../test-idle.sh || fail=1
 ../test-install.sh || fail=1
+# The cursor theme is shared with the desktop (dotfiles/icons/MonoSlate).
+python3 ../../../tools/cursors/test-cursors.py || fail=1
 
 # Hyprland config against the rules extracted from Hyprland's source, then
 # its gestures, lid, keys and autostart exercised.

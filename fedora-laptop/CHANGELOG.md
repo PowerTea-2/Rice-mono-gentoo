@@ -3,6 +3,34 @@
 MONO SLATE OLED, the Fedora laptop edition. Versions here are its own; it forked from
 MONO SLATE 1.3.1 (the desktop's [CHANGELOG](../CHANGELOG.md) covers everything up to there).
 
+## 1.0.1 (2026-12-20)
+
+After the first run on the laptop.
+
+**Fixed**
+- Everything but the bar was too big: Hyprland's automatic scale picks 2 on a high-density
+  panel. The panel's scale is now `"fit"`, worked out from its pixel density to come out about
+  as big as a 1080p desktop screen (1.5 on a 14-inch 2.8K panel). `panel.scale` in
+  `user_settings.lua` still takes `"auto"` or a number.
+- Ghostty wasn't themed: `install.sh` now adds `theme = mono-slate-oled` to Ghostty's config
+  and comments out the colour keys that would override it (backed up; uninstall restores it).
+- The Noto fonts check missed fonts installed under other package names; it now looks for the
+  font families.
+- The mouse cursor wasn't themed.
+
+**Changed**
+- Ghostty is see-through like on the desktop: black background at 90 % with blur, Space Mono 11,
+  the desktop's padding, no scrollbar, block cursor. Your own config's settings win.
+- Hyprland blur is on, with the desktop's settings, for windows that ask for it. Opaque windows
+  cost nothing extra.
+- New `MonoSlate` cursor theme, shared with the desktop (MONO SLATE 1.3.2), linked to
+  `~/.icons/MonoSlate`. Hyprcursor is off.
+- `install.sh --check` lists Space Mono with where to get it.
+
+**Tooling**
+- Scale checks for 2.8K, 2.5K, 4K and 1080p panels, a second panel, unknown sizes, the lid,
+  and your own scale; Ghostty config edits and their undo; the cursor link and theme files.
+
 ## 1.0.0 (2026-12-20)
 
 First release, for a Fedora laptop with an OLED panel and an AMD GPU, worked mostly from the

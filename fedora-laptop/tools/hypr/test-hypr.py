@@ -113,6 +113,38 @@ h.log.clear()
 h.swipe(4, -30, 0, mods="SUPER")
 check(not [e for e in h.log if e[0] == "dispatch"], "a short Super swipe moves nothing")
 
+# ── Panel scale ("fit") ─────────────────────────────────────────────────────
+def panel_scale(h, name="eDP-1"):
+    rules = [e[1] for e in h.log if e[0] == "monitor" and e[1].get("output") == name]
+    return rules[-1].get("scale") if rules else None
+
+
+check(panel_scale(fresh()) == "1.5", "reload: the 14-inch 2.8K panel gets 1.5 (Hyprland's auto: 2)")
+for (w, ht, mmw, mmh), want, what in (
+        ((2880, 1800, 302, 189), "1.5", "14-inch 2880 x 1800"),
+        ((2880, 1620, 309, 174), "1.5", "14-inch 2880 x 1620"),
+        ((2560, 1600, 302, 189), "1.25", "14-inch 2560 x 1600"),
+        ((3840, 2400, 345, 215), "2", "16-inch 3840 x 2400"),
+        ((1920, 1080, 344, 194), "1", "15.6-inch 1080p")):
+    h.log.clear()
+    h.fire("monitor.added", {"name": "eDP-1", "width": w, "height": ht, "physical_width": mmw,
+                             "physical_height": mmh, "enabled": True})
+    check(panel_scale(h) == want, f"panel added, {what}: scale {want}")
+h.log.clear()
+h.fire("monitor.added", {"name": "eDP-2", "width": 2880, "height": 1800, "physical_width": 302,
+                         "physical_height": 189, "enabled": True})
+check(panel_scale(h, "eDP-2") == "1.5", "a panel on another eDP connector is fitted too")
+h.log.clear()
+h.fire("monitor.added", {"name": "eDP-3", "width": 1920, "height": 1200, "physical_width": 0,
+                         "physical_height": 0, "enabled": True})
+check(panel_scale(h, "eDP-3") == "auto", "panel size unknown: Hyprland's auto")
+h.log.clear()
+h.fire("monitor.added", {"name": "HDMI-A-1", "width": 3840, "height": 2160, "physical_width": 597,
+                         "physical_height": 336, "enabled": True})
+check(not [e for e in h.log if e[0] == "monitor"], "external screens keep Hyprland's auto")
+h.fire("monitor.added", {"name": "eDP-1", "width": 2880, "height": 1800, "physical_width": 302,
+                         "physical_height": 189, "enabled": True})
+
 # ── Lid ─────────────────────────────────────────────────────────────────────
 lid = "switch:on:Lid Switch"
 h.log.clear()
@@ -126,11 +158,12 @@ d.press(lid)
 rules = [e[1] for e in d.log if e[0] == "monitor"]
 check(rules and rules[-1]["output"] == "eDP-1" and rules[-1]["disabled"] is True and not execs(d),
       "lid closed with an external screen: panel off, no lock")
-d.monitors[0]["enabled"] = False
+# A disabled output may not report its size: the scale fitted before is kept.
+d.monitors[0].update(enabled=False, width=0, height=0)
 d.log.clear()
 d.press("switch:off:Lid Switch")
 rules = [e[1] for e in d.log if e[0] == "monitor"]
-check(rules and rules[-1]["disabled"] is False and rules[-1]["scale"] == "auto", "lid opened: panel back on with its rule")
+check(rules and rules[-1]["disabled"] is False and rules[-1]["scale"] == "1.5", "lid opened: panel back on with its rule and scale")
 check(all(b["opts"].get("locked") for b in h.binds if b["keys"].startswith("switch:")), "lid binds work on the lock screen")
 
 # ── Power key, brightness ───────────────────────────────────────────────────
@@ -181,7 +214,41 @@ check(panel and panel[0].get("scale") == "1.5" and panel[0].get("mode") == "pref
 u.log.clear()
 u.press("SUPER + Q")
 check("foot" in execs(u), "user_settings replaces a plain value (terminal)")
+u.log.clear()
+u.fire("monitor.added", {"name": "eDP-1", "width": 2880, "height": 1800, "physical_width": 302,
+                         "physical_height": 189, "enabled": True})
+check(not [e for e in u.log if e[0] == "monitor"], "a scale of your own isn't refitted when the panel appears")
+a2 = V.HyprLua(CONFIG)
+a2.lua.execute('package.loaded.user_settings = { panel = { scale = "auto" } }')
+a2.load(CONFIG / "hyprland.lua")
+check(panel_scale(a2) == "auto", "scale = \"auto\" hands it to Hyprland")
 check(any(b["keys"] == "switch:on:LID0" for b in u.binds), "user_settings renames the lid switch")
+
+# ── Cursor ──────────────────────────────────────────────────────────────────
+import os, tempfile
+
+
+def cursor_env(home):
+    saved = os.environ.get("HOME")
+    os.environ["HOME"] = home
+    try:
+        c = V.HyprLua(CONFIG)
+        c.load(CONFIG / "hyprland.lua")
+    finally:
+        os.environ["HOME"] = saved
+    return {e[1]: e[2] for e in c.log if e[0] == "env"}
+
+
+with tempfile.TemporaryDirectory() as home:
+    check(cursor_env(home).get("XCURSOR_THEME") != "MonoSlate", "cursor theme not linked: not asked for")
+    os.makedirs(home + "/.icons")
+    os.symlink(LAPTOP.parent / "dotfiles" / "icons" / "MonoSlate", home + "/.icons/MonoSlate")
+    env = cursor_env(home)
+    check(env.get("XCURSOR_THEME") == "MonoSlate" and env.get("XCURSOR_SIZE") == "24",
+          "linked by install.sh: the MONO SLATE cursors, size 24")
+check(h.values.get("cursor.enable_hyprcursor") is False, "hyprcursor off, so the XCursor theme is the one drawn")
+check(h.values.get("decoration.blur.enabled") is True and h.values.get("decoration.active_opacity") == 1.0,
+      "blur on for what's see-through (Ghostty), windows themselves opaque")
 
 # ── Overview from the keyboard ──────────────────────────────────────────────
 h.log.clear()

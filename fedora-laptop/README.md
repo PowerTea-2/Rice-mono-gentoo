@@ -5,11 +5,12 @@ touchpad. A separate copy of the desktop's Hyprland setup (forked from MONO SLAT
 changes here don't reach the Gentoo desktop files outside this directory, or the other way
 round. [PLAN.md](PLAN.md) has the decisions and what each phase built.
 
-**Version 1.0.0** ([changelog](CHANGELOG.md)).
+**Version 1.0.1** ([changelog](CHANGELOG.md)).
 
-- **OLED**: true black everywhere (unlit pixels cost nothing and can't age), opaque surfaces,
-  no blur or shadows. The bar stays, guarded: its contents drift a pixel or two every few
-  minutes and dim when idle, and it slides away over fullscreen apps.
+- **OLED**: true black everywhere (unlit pixels cost nothing and can't age), opaque shell
+  surfaces, no shadows. The terminal is see-through with blur, as on the desktop. The bar stays,
+  guarded: its contents drift a pixel or two every few minutes and dim when idle, and it slides
+  away over fullscreen apps.
 - **Touchpad first**: four-finger swipes and pinches for workspaces, Mission Control, the
   dashboard and the launcher; three-finger drag for windows and text.
 - **Laptop**: battery, backlight and keyboard light, power profiles, lid, power key, idle and
@@ -36,9 +37,10 @@ The package names haven't been tried on Fedora yet: if `dnf` can't find one, sea
 ./install.sh
 ```
 
-It links the shell, the scripts (`~/.local/bin/mono-slate-*`) and the Hyprland modules into this
-checkout, writes `~/.config/hypr/hyprland.lua` and `hyprlock.conf`, and moves anything already
-there into `~/.local/state/mono-slate-oled/backups/<time>/` first. Log out and pick Hyprland at
+It links the shell, the scripts (`~/.local/bin/mono-slate-*`), the Hyprland modules and the
+cursor theme into this checkout, writes `~/.config/hypr/hyprland.lua` and `hyprlock.conf`, adds
+the Ghostty theme to Ghostty's config, and moves anything already there into
+`~/.local/state/mono-slate-oled/backups/<time>/` first. Log out and pick Hyprland at
 the login screen.
 
 - **Updating**: `git pull`. Linked files follow. Run `./install.sh` again when
@@ -52,14 +54,24 @@ the login screen.
   `~/.config/hypr/user_settings.lua` (only what differs):
 
   ```lua
-  return { panel = { scale = "1.5" }, lid = "Lid Switch" }
+  return { panel = { scale = "1.25" }, lid = "Lid Switch" }
   ```
 
   Keys: `terminal`, `panel` (`output`, `mode`, `position`, `scale`), `lid`, `powerKeyMenu`,
   `gestures` (`fingers`, `distance`, `commit`, `pinch`); defaults in
   `dotfiles/hypr/mono_slate/settings.lua`. Your own Hyprland additions go in
   `~/.config/hypr/user.lua`, loaded last. Both survive updates.
-- **Ghostty**: add `theme = mono-slate-oled` to its config.
+- **Size**: the panel's scale defaults to `"fit"`, worked out from its pixel density so things
+  come out about as big as on a 1080p desktop screen (a 14-inch 2.8K panel gets 1.5; Hyprland's
+  own `"auto"` would pick 2). For bigger or smaller, set `panel.scale` to a number as above.
+- **Ghostty**: `install.sh` adds `theme = mono-slate-oled` (to `config.ghostty`, or `config` if
+  that's the only one) and comments out the colour and opacity keys that would override it; the
+  font, padding and the rest of your settings stay. The theme gives a black background at 90 %
+  with blur, and, where your config doesn't set them, Space Mono 11 and the desktop's padding.
+  Open a new window to see it. If Space Mono is missing, `--check` says where to get it.
+- **Cursor**: the `MonoSlate` theme, shared with the desktop (`../dotfiles/icons/MonoSlate`,
+  linked to `~/.icons/MonoSlate`). Applies at the next login, or now with
+  `hyprctl setcursor MonoSlate 24`.
 
 ## Touchpad
 

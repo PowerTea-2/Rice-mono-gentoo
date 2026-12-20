@@ -60,8 +60,12 @@ A complete `dotfiles/hypr/hyprland.lua` for a fresh laptop, split into modules u
 Per-laptop values (panel connector, lid switch name, power key, gesture distances)
 are in `mono_slate/settings.lua`; your own additions go in `~/.config/hypr/user.lua`,
 loaded last.
-- **monitors**: `preferred` mode, `auto` position and scale for the panel and any
-  external screen.
+- **monitors**: `preferred` mode and `auto` position for the panel and any external
+  screen. The panel's scale is `"fit"` (1.0.1): the one of 1, 1.25 … 3 nearest to its
+  pixel density over 160 PPI that divides its size exactly, so a 14-inch 2.8K panel gets
+  1.5 where Hyprland's `auto` gives 2. Worked out from the monitor's millimetre size when
+  the config loads and when the panel is added; `auto` when the size is unknown. External
+  screens keep `auto`.
 - **input**: tap to click, clickfinger (two fingers right, three middle), natural scroll,
   disable while typing, three-finger drag.
 - **gestures** (four fingers, so three-finger drag keeps working):
@@ -86,9 +90,13 @@ loaded last.
   hypridle, cliphist, the polkit agent, the wallpaper.
 - **look**: the desktop polish module folded in (spring motion, sliding workspaces, the
   shell's curves) with OLED settings: black background, opaque windows (inactive ones
-  dimmed instead of translucent), no blur or shadows, a dimmer graphite border that
+  dimmed instead of translucent), no shadows, a dimmer graphite border that
   turns once on focus instead of looping (no redraw every frame on battery), the
-  cursor hidden after 3 s, variable refresh only for fullscreen apps.
+  cursor hidden after 3 s, variable refresh only for fullscreen apps. Blur is on with
+  the desktop's settings (1.0.1) for windows that ask for it, such as Ghostty's 90 %
+  background; Hyprland skips opaque windows. The cursor theme is MONO SLATE's
+  (`../dotfiles/icons/MonoSlate`, shared with the desktop: the one file both use), else
+  DMZ or Adwaita; hyprcursor is off.
 - **scripts** behind the binds, Fedora versions: `mono-slate-capture` (grim, slurp,
   satty or swappy), `mono-slate-record` (wf-recorder; VA-API H.264 or AV1 first, then
   software), and the launcher, clipboard, notification and session entry points with
@@ -146,9 +154,12 @@ and every `qs ipc call` a bind makes exists in `ShellIpc.qml`).
     COPRs (`errornointernet/quickshell`, `scottames/ghostty`) and the fonts to fetch; it
     installs nothing; warns when Hyprland is older than 0.57;
   - links the shell (`~/.config/quickshell/mono-slate`), the scripts (`~/.local/bin`), the
-    Hyprland modules, `hypridle.conf`, the Ghostty theme and `starship.toml`; writes
-    `hyprland.lua` (a copy: Hyprland writes an example there when it's missing) and
-    `hyprlock.conf` (paths filled in);
+    Hyprland modules, `hypridle.conf`, the Ghostty theme, `starship.toml` and the cursor
+    theme (`~/.icons/MonoSlate`); writes `hyprland.lua` (a copy: Hyprland writes an
+    example there when it's missing) and `hyprlock.conf` (paths filled in);
+  - adds `theme = mono-slate-oled` to Ghostty's config (1.0.1): `config.ghostty`, else
+    `config`, else a new `config`; comments out the colour, opacity and other `theme`
+    keys in both, after a backup; uninstall puts both back exactly;
   - moves what was there to `~/.local/state/mono-slate-oled/backups/<time>/files/` and
     records every move and placed file in that backup's `manifest`; a rerun leaves what's
     already in place alone;
@@ -191,4 +202,6 @@ first run on the laptop with `tools/probe.sh`:
 - VA-API encoders for recording;
 - logind brightness;
 - hypridle's timeline, DPMS through `hyprctl dispatch`, and suspend on battery;
-- live thumbnails, and the overview above fullscreen apps and the bar.
+- live thumbnails, and the overview above fullscreen apps and the bar;
+- the `"fit"` scale on the real panel (its millimetre size from EDID), Ghostty's blur,
+  and the cursor theme in GTK, Qt and XWayland apps.

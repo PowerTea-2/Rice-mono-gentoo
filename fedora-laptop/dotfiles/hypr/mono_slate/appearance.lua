@@ -1,11 +1,16 @@
 -- MONO SLATE OLED
--- Look: true black, opaque, no blur or shadows.
+-- Look: true black, opaque windows, no shadows.
 --
 -- OLED pixels that show black are off, so black costs no power and doesn't
--- wear the panel. Blur and shadows cost GPU time and show nothing over
--- black, so they're off. Windows are opaque; inactive ones are dimmed a
--- little instead of made translucent (the desktop's 0.82 opacity), which
--- keeps the same focus cue and lights fewer pixels.
+-- wear the panel. Shadows cost GPU time and show nothing over black, so
+-- they're off. Windows are opaque; inactive ones are dimmed a little instead
+-- of made translucent (the desktop's 0.82 opacity), which keeps the same
+-- focus cue and lights fewer pixels.
+--
+-- Blur is on, with the desktop's settings, for windows that ask to be
+-- see-through, such as Ghostty's background (its mono-slate-oled theme).
+-- Hyprland skips it for opaque windows, so they cost nothing extra. The
+-- shell's own surfaces have no blur rule.
 --
 -- Borders: a dim graphite gradient. A bright line that sits in one place for
 -- hours (a tiled split) is what burns in, so the brightest stop is a mid
@@ -66,7 +71,14 @@ hl.config({
         },
 
         blur = {
-            enabled = false,
+            enabled = true,
+            size = 8,
+            passes = 3,
+            ignore_opacity = true,
+            new_optimizations = true,
+            xray = false,
+            brightness = 0.90,
+            contrast = 0.90,
         },
     },
 

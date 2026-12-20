@@ -61,11 +61,14 @@ def mods_of(text):
 
 
 def sample_monitors(external):
+    # A 14-inch 16:10 2.8K panel (physical size in mm, as the EDID reports it).
     panel = {"name": "eDP-1", "description": "Built-in OLED panel", "width": 2880, "height": 1800, "scale": 1.75,
+             "physical_width": 302, "physical_height": 189,
              "enabled": True, "focused": True, "x": 0, "y": 0, "refresh_rate": 120.0}
     out = [panel]
     if external:
         out.append({"name": "HDMI-A-1", "description": "External screen", "width": 1920, "height": 1080, "scale": 1.0,
+                    "physical_width": 531, "physical_height": 299,
                     "enabled": True, "focused": False, "x": 1646, "y": 0, "refresh_rate": 60.0})
     return out
 
@@ -77,6 +80,7 @@ class HyprLua:
         self.errors, self.log = [], []
         self.binds, self.gestures, self.handlers, self.timers = [], [], {}, []
         self.curves, self.monitor_rules, self.submap = {"default"}, {}, ""
+        self.values = {}   # config option → the value last set
         self.monitors = sample_monitors(external)
         self.windows = []
         self.keysyms = keysym_names()
@@ -216,6 +220,7 @@ class HyprLua:
                 full = f"{prefix}.{k}" if prefix else k
                 if full in keys:
                     self.check_value(full, keys[full]["type"], v, keys[full])
+                    self.values[full] = self.py(v)
                 elif self.ltype(v) == "table":
                     walk(full, v)
                 else:

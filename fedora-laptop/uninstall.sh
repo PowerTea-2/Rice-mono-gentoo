@@ -29,10 +29,26 @@ if [[ -z "$manifest" ]]; then
 fi
 say "Undoing $(dirname -- "$manifest")"
 
-content() {  # kind source (as install.sh writes it)
+# As install.sh writes them (keep the two in step).
+GHOSTTY_KEYS='background|foreground|cursor-color|cursor-text|selection-background|selection-foreground|palette|background-opacity|background-blur|theme'
+GHOSTTY_THEME='theme = mono-slate-oled'
+
+ghostty_conf() {  # your config (- for none), and "theme" if it gets the theme line
+    if [[ "$1" != - ]]; then
+        sed -E "/^[[:space:]]*$GHOSTTY_THEME[[:space:]]*\$/!s/^([[:space:]]*($GHOSTTY_KEYS)[[:space:]]*=)/# (mono-slate-oled) \1/" -- "$1"
+    fi
+    if [[ "${2:-}" == theme ]] && ! { [[ "$1" != - ]] && grep -qxE "[[:space:]]*$GHOSTTY_THEME[[:space:]]*" -- "$1"; }; then
+        [[ "$1" != - && -s "$1" ]] && printf '\n'
+        printf '%s\n' "# MONO SLATE OLED: colours, see-through background, font and padding" "$GHOSTTY_THEME"
+    fi
+}
+
+content() {  # kind source
     case "$1" in
         copy) cat -- "$2" ;;
         render) sed -e "s|@HOME@|$HOME|g" -e "s|@REPO@|$LAPTOP|g" -- "$2" ;;
+        ghostty) ghostty_conf "$2" ;;
+        ghostty-theme) ghostty_conf "$2" theme ;;
     esac
 }
 
@@ -50,7 +66,7 @@ for line in "${lines[@]}"; do
             say "  keep     $dst (no longer the link install.sh made)"
         fi
     elif [[ -f "$dst" && ! -L "$dst" ]]; then
-        if [[ -e "$src" ]] && cmp -s -- "$dst" <(content "$kind" "$src"); then
+        if [[ -e "$src" || "$src" == - ]] && cmp -s -- "$dst" <(content "$kind" "$src"); then
             say "  remove   $dst"
             ((CHECK)) || rm -- "$dst"
         else

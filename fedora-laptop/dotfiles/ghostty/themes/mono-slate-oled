@@ -1,4 +1,5 @@
 # MONO SLATE OLED — Ghostty theme (Fedora laptop)
+# A theme file can set any Ghostty option; your own config wins over it.
 # Colours are the shell's OLED tokens (quickshell/mono-slate/core/Theme.qml).
 # True black background for the OLED panel; text a touch under white; red is
 # the only saturated hue.
@@ -7,6 +8,24 @@
 
 background = #000000
 foreground = #e8e8e8
+
+# See-through like the desktop: the background lets the wallpaper and the
+# windows behind show, blurred by Hyprland; text stays solid.
+background-opacity = 0.9
+background-blur = true
+
+# The desktop's terminal: Space Mono (Noto Sans Mono until it's installed),
+# roomy padding, no title bar or scrollbar, a steady block cursor.
+font-family = Space Mono
+font-family = Noto Sans Mono
+font-size = 11
+window-padding-x = 16
+window-padding-y = 12
+window-theme = dark
+gtk-titlebar = false
+scrollbar = never
+cursor-style = block
+cursor-style-blink = false
 
 cursor-color = #d71921
 cursor-text = #ffffff

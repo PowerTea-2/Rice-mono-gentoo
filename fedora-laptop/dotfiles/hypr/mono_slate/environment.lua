@@ -20,10 +20,13 @@ hl.env("QT_QUICK_CONTROLS_STYLE", "Fusion")
 -- power, sharp text at fractional scale).
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 
--- Cursor: the desktop's DMZ-White when installed, else Adwaita.
+-- Cursor: MONO SLATE's (install.sh links ../dotfiles/icons/MonoSlate to
+-- ~/.icons), else DMZ-White, else Adwaita. Hyprland draws it for apps that
+-- name a cursor shape and hands it to GTK (gsettings) and XWayland apps.
+-- Hyprcursor is off so a hyprcursor theme elsewhere can't take over.
 local cursor = "Adwaita"
-for _, theme in ipairs({ "DMZ-White", "dmz-aa" }) do
-    for _, dir in ipairs({ home .. "/.local/share/icons/", home .. "/.icons/", "/usr/share/icons/" }) do
+for _, theme in ipairs({ "MonoSlate", "DMZ-White", "dmz-aa" }) do
+    for _, dir in ipairs({ home .. "/.icons/", home .. "/.local/share/icons/", "/usr/share/icons/" }) do
         if cursor == "Adwaita" and exists(dir .. theme .. "/cursors/left_ptr") then
             cursor = theme
         end
@@ -35,5 +38,8 @@ hl.env("XCURSOR_SIZE", "24")
 hl.config({
     misc = {
         allow_session_lock_restore = true,
+    },
+    cursor = {
+        enable_hyprcursor = false,
     },
 })

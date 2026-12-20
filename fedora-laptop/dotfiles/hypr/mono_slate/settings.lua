@@ -11,13 +11,16 @@ local S = {
     terminal = "ghostty",
 
     -- Built-in panel. Connector names come from `hyprctl monitors all`.
-    -- "auto" scale picks one from the panel's pixel density; set a number
-    -- ("1.5", "1.75", "2") to override.
+    -- scale: "fit" works one out from the panel's pixel density, about
+    -- 160 pixels per inch after scaling (a 14-inch 2.8K panel: 1.5, as
+    -- wide as a 1080p screen); "auto" is Hyprland's own (1, 1.5 or 2:
+    -- 2 on that panel); or a number ("1.25", "1.5", "2"), larger for
+    -- bigger text.
     panel = {
         output   = "eDP-1",
         mode     = "preferred",
         position = "auto",
-        scale    = "auto",
+        scale    = "fit",
     },
 
     -- Name of the lid switch as libinput reports it (`hyprctl devices`).
