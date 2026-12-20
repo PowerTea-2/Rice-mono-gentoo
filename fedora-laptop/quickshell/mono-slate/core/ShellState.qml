@@ -17,7 +17,7 @@ Singleton {
     readonly property bool islandMode: Config.bar.style !== "classic"
 
     // Name of the open overlay ("" when none): "launcher", "dashboard",
-    // "notifications", "session", "settings".
+    // "notifications", "session", "settings", "overview".
     property string overlay: ""
 
     // Island mode: the screen the open overlay lives on, picked when it

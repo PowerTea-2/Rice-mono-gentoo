@@ -51,11 +51,13 @@ Window {
             win.gesture("dashboard", "commit", 0.6);
             expect(ShellState.overlay === "dashboard", "down again keeps it open");
 
-            // ── Four fingers up: closes the open panel ─────────────────────
+            // ── Four fingers up: closes the open panel, else the overview ──
             win.gesture("overview", "commit", 0.5);
             expect(ShellState.overlay === "", "up closes the dashboard: " + ShellState.overlay);
             win.gesture("overview", "commit", 0.5);
-            expect(ShellState.overlay === "", "up with nothing open opens no panel");
+            expect(ShellState.overlay === "overview", "up with nothing open opens the overview: " + ShellState.overlay);
+            win.gesture("overview", "commit", 0.5);
+            expect(ShellState.overlay === "", "up again closes it");
             ShellState.overlay = "settings";
             win.gesture("overview", "commit", 0.5);
             expect(ShellState.overlay === "", "up closes settings too");
@@ -74,7 +76,7 @@ Window {
             expect(ShellState.overlay === "dashboard", "down from the launcher: " + ShellState.overlay);
             ShellState.closeOverlay();
 
-            // Down closes the overview (phase 4's Mission Control).
+            // Down closes the overview (Mission Control).
             ShellState.overlay = "overview";
             win.gesture("dashboard", "commit", 0.5);
             expect(ShellState.overlay === "", "down closes the overview");

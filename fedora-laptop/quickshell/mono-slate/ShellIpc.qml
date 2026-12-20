@@ -7,6 +7,7 @@ import qs.services
 // External control surface for Hyprland binds and scripts:
 //   qs -c mono-slate ipc call shell    reload | caffeine | diagnostics
 //   qs -c mono-slate ipc call launcher toggle | open | close
+//   qs -c mono-slate ipc call overview toggle | open | close
 //   qs -c mono-slate ipc show          list everything
 Scope {
     IpcHandler {
@@ -49,6 +50,15 @@ Scope {
     }
 
     IpcHandler {
+        target: "overview"
+
+        // Mission Control (Super+O; four fingers up).
+        function toggle(): void { ShellState.toggleOverlay("overview"); }
+        function open(): void { ShellState.overlay = "overview"; }
+        function close(): void { if (ShellState.overlay === "overview") ShellState.closeOverlay(); }
+    }
+
+    IpcHandler {
         target: "session"
 
         function toggle(): void { ShellState.toggleOverlay("session"); }
@@ -60,8 +70,9 @@ Scope {
         target: "settings"
 
         function toggle(): void { ShellState.toggleOverlay("settings"); }
-        // category: appearance | typography | animation | bar | launcher |
-        //           dashboard | notifications | osd | telemetry | about
+        // category: appearance | oled | typography | animation | bar |
+        //           launcher | dashboard | overview | notifications | osd |
+        //           desktop | media | weather | telemetry | about
         function show(category: string): void {
             ShellState.settingsCategory = category;
             ShellState.overlay = "settings";

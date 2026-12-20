@@ -24,6 +24,8 @@ hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(qs .. "dashboard toggle"))
 hl.bind(mainMod .. " + I",     hl.dsp.exec_cmd(qs .. "settings toggle"))
 hl.bind(mainMod .. " + B",     hl.dsp.exec_cmd(qs .. "launcher wallpapers"))
 hl.bind(mainMod .. " + G",     hl.dsp.exec_cmd(qs .. "gamemode toggle"))
+-- Laptop addition: the overview (four fingers up), from the keyboard
+hl.bind(mainMod .. " + O",     hl.dsp.exec_cmd(qs .. "overview toggle"))
 
 -- Window management
 hl.bind(mainMod .. " + R", hl.dsp.window.close())

@@ -24,6 +24,7 @@ Rectangle {
         { id: "bar", label: "Bar" },
         { id: "launcher", label: "Launcher" },
         { id: "dashboard", label: "Dashboard" },
+        { id: "overview", label: "Overview" },
         { id: "notifications", label: "Notifications" },
         { id: "osd", label: "OSD & Display" },
         { id: "desktop", label: "Desktop clock" },
@@ -457,6 +458,25 @@ Rectangle {
                     text: Config.calendar.path
                     placeholder: "~/.local/share/calendars"
                     onCommitted: t => { if (t.trim()) { Config.calendar.path = t.trim(); Events.lastRead = 0; Events.refresh(); } }
+                }
+            }
+
+            // ── Overview ───────────────────────────────────────────────────
+            Page {
+                name: "overview"
+                title: "Overview"
+
+                SettingRow {
+                    kind: "switch"; label: "Live thumbnails"
+                    description: "Windows keep updating while the overview is open. Off: one still frame each, which uses less power."
+                    checked: Config.overview.live
+                    onToggled: Config.overview.live = !Config.overview.live
+                }
+                SettingRow {
+                    kind: "switch"; label: "Workspace strip"
+                    description: "Workspaces along the top: click one to switch to it, drop a window on one to move it there."
+                    checked: Config.overview.workspaces
+                    onToggled: Config.overview.workspaces = !Config.overview.workspaces
                 }
             }
 

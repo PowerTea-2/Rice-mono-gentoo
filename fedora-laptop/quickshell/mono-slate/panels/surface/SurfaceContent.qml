@@ -24,10 +24,10 @@ Item {
     property bool fullscreen: false
 
     // A panel (launcher, dashboard, session, notification center) is open
-    // on this screen.
+    // on this screen. Settings and the overview have windows of their own.
     readonly property bool hostsOverlay: {
         const o = ShellState.overlay;
-        return o !== "" && o !== "settings"
+        return o !== "" && o !== "settings" && o !== "overview"
             && (ShellState.overlayScreen === "" || ShellState.overlayScreen === screenName);
     }
     // While a panel is open the whole surface takes input: a click outside

@@ -1,3 +1,5 @@
 module Quickshell.Hyprland
 singleton Hyprland Hyprland.qml
 HyprlandMonitor 1.0 HyprlandMonitor.qml
+HyprlandWorkspace 1.0 HyprlandWorkspace.qml
+HyprlandToplevel 1.0 HyprlandToplevel.qml

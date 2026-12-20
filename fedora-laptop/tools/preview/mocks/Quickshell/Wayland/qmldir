@@ -1,2 +1,3 @@
 module Quickshell.Wayland
 IdleMonitor 1.0 IdleMonitor.qml
+ScreencopyView 1.0 ScreencopyView.qml

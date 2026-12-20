@@ -38,8 +38,9 @@ run() {  # name file [QUERY] [GRAB_MS]
 
 if command -v node >/dev/null; then
     TZ=Europe/Zagreb node calendar-test.js || fail=1
+    node overview-test.js || fail=1
 else
-    echo "skip    calendar tests (node not installed)"
+    echo "skip    calendar and overview layout tests (node not installed)"
 fi
 
 # Laptop scripts against stubbed sysfs, systemd-inhibit, capture tools and qs.
@@ -75,6 +76,8 @@ run island-logic island_check.qml '' 5000
 run burnin-logic burnin_check.qml '' 1200
 run laptop-logic laptop_check.qml '' 2600
 run gesture-logic gesture_check.qml '' 1200
+run overview-logic overview_check.qml '' 3800
+for s in open mid drag empty classic; do run "overview-$s" overview.qml "${s/open/}" 1500; done
 for s in rest activity osd caps track peek popups center dashboard launcher session fullscreen \
          brightness kbd battery-plug battery-low battery-critical profile; do
     run "island-$s" surface.qml "$s"
@@ -82,7 +85,7 @@ done
 run mascot mascot.qml
 run session session.qml
 run session-armed session.qml armed
-for c in appearance oled typography animation bar launcher dashboard notifications osd desktop media weather telemetry about; do run "settings-$c" settings.qml "$c"; done
+for c in appearance oled typography animation bar launcher dashboard overview notifications osd desktop media weather telemetry about; do run "settings-$c" settings.qml "$c"; done
 for s in overview audio network media power display system; do run "dashboard-$s" dashboard.qml "$s"; done
 
 echo "screenshots: $OUT"

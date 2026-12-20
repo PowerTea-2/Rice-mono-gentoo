@@ -29,6 +29,7 @@ Singleton {
     property alias telemetry: adapter.telemetry
     property alias launcher: adapter.launcher
     property alias dashboard: adapter.dashboard
+    property alias overview: adapter.overview
     property alias calendar: adapter.calendar
     property alias gameMode: adapter.gameMode
     property alias wallpaper: adapter.wallpaper
@@ -160,6 +161,15 @@ Singleton {
             property JsonObject dashboard: JsonObject {
                 property int width: 460
                 property int weekStart: 1          // 0 Sunday, 1 Monday
+            }
+
+            property JsonObject overview: JsonObject {
+                // Thumbnails show the windows as they change (screen capture
+                // while the overview is open). Off: one still frame each.
+                property bool live: true
+                // Workspaces along the top: click one to switch, drop a
+                // window on one to move it there.
+                property bool workspaces: true
             }
 
             property JsonObject recording: JsonObject {

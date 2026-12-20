@@ -66,16 +66,17 @@ loaded last.
   disable while typing, three-finger drag.
 - **gestures** (four fingers, so three-finger drag keeps working):
   - left/right: switch workspace (follows the fingers);
-  - up: closes the open panel; with none open, the overview (phase 4);
-  - down: dashboard, following the fingers; closes the overview;
-  - pinch: launcher, following the fingers; pinch again closes it;
+  - up: closes the open panel; with none open, the overview, which follows the
+    fingers (phase 4);
+  - down: closes the overview (following the fingers), else opens the dashboard;
+  - pinch: opens the launcher; pinch again closes it;
   - spread: maximize or restore the window;
   - Super + left/right: take the window to the next or previous workspace;
   - Super + down: close the window.
 - **keys**: the desktop's binds and the polish module's, unchanged. Added for the
   laptop: brightness and keyboard light keys (also on the lock screen), the Pause
-  media key, and Super + P / Super + Shift + P for screenshots on keyboards
-  without Print.
+  media key, Super + P / Super + Shift + P for screenshots on keyboards without
+  Print, and Super + O for the overview (phase 4).
 - **lid**: closing it with an external screen connected turns the panel off; opening
   turns it back on. With no external screen, closing locks (logind suspends).
 - **power key**: opens the session menu instead of switching off at once (a logind
@@ -110,13 +111,34 @@ Checks:
 - `tools/test-capture.sh` and `tools/test-wrappers.sh` run the scripts against stubs.
 
 ### 4. Overview
-macOS Mission Control for Hyprland, in the shell's surface:
-- windows of the current workspace fly from their real positions into a grid, following
-  the fingers;
-- live thumbnails (`ScreencopyView`, hyprland-toplevel-export);
-- a workspace strip at the top;
-- click a window to focus it; drag a window onto a workspace to move it; close button
-  on hover; click a workspace to switch; Esc or a click on empty space closes.
+macOS Mission Control for Hyprland (`panels/overview`), a window of its own on the
+overlay layer, so it covers fullscreen apps:
+- four fingers up from the desktop opens it and it follows the fingers: every window
+  of the workspace on screen moves from where it is into a grid; let go past the
+  threshold and it finishes, short of it and it goes back. Four fingers down closes
+  it the same way. Super + O toggles it (`qs ipc call overview toggle`).
+- grid (`layout.js`): one scale for every window, so sizes stay comparable; rows follow
+  where the windows are; as large as fits, never above 85 %.
+- thumbnails: live pictures of the windows (`ScreencopyView` on hyprland-toplevel-export),
+  only while it's showing; Settings → Overview can switch them to one still frame each.
+- a workspace strip along the top: this monitor's workspaces in miniature (window
+  outlines), a red dot on the one shown, and a "new" tile (the first empty workspace).
+- pointer: click a window to focus it; middle click or the × that hover shows closes
+  it; drag a window onto a workspace to move it there (it shrinks to the tile while
+  over one); click a workspace to switch to it (the one on screen closes the overview);
+  a click on the background closes.
+- keys: arrows or Tab move the selection, Enter focuses, Delete closes the window,
+  1-9 and 0 switch workspace, Esc closes.
+- true black behind it: an OLED panel switches those pixels off.
+- dispatches go through `services/WindowControl.qml`: `hl.dsp` calls with the Lua
+  config, the classic dispatchers otherwise; windows by address only, workspaces by
+  number or `emptym`.
+
+Checks: `tools/preview/overview-test.js` (the grid, under node), `overview_check.qml`
+(following the fingers and settling, which windows show and where, keys, clicks and
+drops as dispatches in both config styles, refreshes after window events),
+`overview.qml` (open, mid-swipe, dragging, empty, no strip), `test-hypr.py` (Super + O
+and every `qs ipc call` a bind makes exists in `ShellIpc.qml`).
 
 ### 5. Fedora integration and docs
 - `install.sh` and `uninstall.sh`:
@@ -145,4 +167,4 @@ first run on the laptop with `tools/probe.sh`:
 - the lid switch name and the power key lock;
 - VA-API encoders for recording;
 - logind brightness;
-- live thumbnails.
+- live thumbnails, and the overview above fullscreen apps and the bar.

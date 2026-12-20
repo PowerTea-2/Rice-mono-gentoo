@@ -15,6 +15,7 @@ import qs.panels.launcher
 import qs.panels.dashboard
 import qs.panels.notifications
 import qs.panels.osd
+import qs.panels.overview
 import qs.panels.session
 import qs.panels.settings
 import qs.panels.desktop
@@ -58,6 +59,9 @@ ShellRoot {
     }
 
     SettingsWindow {}
+
+    // Mission Control (both layouts): four fingers up, Super+O.
+    Overview {}
 
     ShellIpc {}
 

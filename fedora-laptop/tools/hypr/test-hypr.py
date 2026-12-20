@@ -170,6 +170,11 @@ h.log.clear()
 h.press("SUPER + SHIFT + Q")
 check([e for e in h.log if e[0] == "dispatch" and e[1] == "workspace.toggle_special"], "pressing again toggles it")
 
+# ── Overview from the keyboard ──────────────────────────────────────────────
+h.log.clear()
+h.press("SUPER + O")
+check("qs -c mono-slate ipc call overview toggle" in execs(h), "Super + O toggles the overview")
+
 # ── Helpers the binds run exist in bin/ ─────────────────────────────────────
 h.log.clear()
 for b in h.binds:
@@ -178,6 +183,17 @@ h.fire("hyprland.start")
 helpers = set()
 for c in execs(h):
     helpers |= set(re.findall(r"\.local/bin/([\w-]+)", c))
+
+# Every `qs … ipc call <target> <function>` a bind runs exists in ShellIpc.qml.
+ipc_src = (LAPTOP / "quickshell" / "mono-slate" / "ShellIpc.qml").read_text()
+handlers = {}
+for block in re.split(r"\bIpcHandler\s*\{", ipc_src)[1:]:
+    target = re.search(r'target:\s*"([\w-]+)"', block)
+    if target:
+        handlers[target.group(1)] = set(re.findall(r"function\s+(\w+)\s*\(", block))
+calls = {m for c in execs(h) for m in re.findall(r"ipc call (\w+) (\w+)", c)}
+unknown = sorted(f"{t} {f}" for t, f in calls if f not in handlers.get(t, ()))
+check(calls and not unknown, f"every shell IPC call a bind makes exists ({len(calls)} used)" + (f", unknown: {unknown}" if unknown else ""))
 missing = sorted(n for n in helpers if not (LAPTOP / "bin" / n).exists())
 check(helpers and not missing, f"every ~/.local/bin helper is in bin/ ({len(helpers)} used)" + (f", missing: {missing}" if missing else ""))
 check(not h.errors, "every bind runs without errors" + ("" if not h.errors else ": " + "; ".join(h.errors)))

@@ -11,9 +11,9 @@ import qs.core
 // phase: begin, progress (value 0-1), commit or cancel.
 //
 //   overview    four fingers up: closes the open panel; with none open,
-//               the overview (phase 4)
-//   dashboard   four fingers down: closes the overview, else opens the
-//               dashboard
+//               the overview (panels/overview), which follows the fingers
+//   dashboard   four fingers down: closes the overview (following the
+//               fingers), else opens the dashboard
 //   launcher    four fingers pinch: opens the launcher, or closes it
 Singleton {
     id: root
@@ -51,6 +51,7 @@ Singleton {
         switch (name) {
         case "overview":
             if (ShellState.overlay !== "") ShellState.closeOverlay();
+            else ShellState.overlay = "overview";
             return;
         case "dashboard":
             if (ShellState.overlay === "overview") ShellState.closeOverlay();
