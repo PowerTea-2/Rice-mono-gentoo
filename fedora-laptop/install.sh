@@ -61,7 +61,7 @@ content() {  # kind source
 }
 
 # ── Packages ─────────────────────────────────────────────────────────────
-# package|command or file it provides ("-": rpm only)|need|what for
+# package|command or file it provides, or font:<family> ("-": rpm only)|need|what for
 PACKAGES=(
     "hyprland|Hyprland|required|the compositor (0.57 or newer: Lua config)"
     "hyprlock|hyprlock|required|lock screen"
@@ -73,8 +73,8 @@ PACKAGES=(
     "slurp|slurp|required|choosing a screenshot region"
     "playerctl|playerctl|required|media keys"
     "libnotify|notify-send|required|notifications from the scripts"
-    "google-noto-sans-fonts|-|required|interface font"
-    "google-noto-sans-mono-fonts|-|required|monospace font"
+    "google-noto-sans-fonts|font:Noto Sans|required|interface font"
+    "google-noto-sans-mono-fonts|font:Noto Sans Mono|required|monospace font"
     "ghostty|ghostty|recommended|terminal (COPR scottames/ghostty; another one: terminal in user_settings.lua)"
     "hyprpolkitagent|/usr/libexec/hyprpolkitagent|recommended|password prompts"
     "wf-recorder|wf-recorder|recommended|screen recording"
@@ -86,10 +86,17 @@ PACKAGES=(
     "brightnessctl|brightnessctl|optional|backlight fallback (logind comes first)"
 )
 
+# Installed font families, one per line (fc-list joins a font's names with commas).
+families="$(fc-list : family 2>/dev/null || true)"
+families="${families//,/$'\n'}"
+
 have_pkg() {  # package check
     if command -v rpm >/dev/null 2>&1 && rpm -q --quiet -- "$1" 2>/dev/null; then return 0; fi
     case "$2" in
         -) return 1 ;;
+        # Any package with the family will do (Fedora ships variable fonts,
+        # google-noto-sans-vf-fonts, under other names).
+        font:*) grep -qixF -- "${2#font:}" <<<"$families" ;;
         /*) [[ -e "$2" ]] ;;
         *) command -v -- "$2" >/dev/null 2>&1 ;;
     esac
@@ -114,7 +121,6 @@ if command -v Hyprland >/dev/null 2>&1; then
     fi
 fi
 
-families="$(fc-list : family 2>/dev/null || true)"
 fonts_missing=()
 for font in "Doto" "Symbols Nerd Font Mono"; do
     grep -qiF -- "$font" <<<"$families" || fonts_missing+=("$font")

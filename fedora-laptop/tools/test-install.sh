@@ -24,9 +24,11 @@ cat >"$T/stub/rpm" <<'STUB'
 [[ "$1 $2" == "-q --quiet" ]] || exit 2
 [[ " ${RPM_HAVE:-} " == *" ${4:-$3} "* ]]
 STUB
+# fc-list: one line per font in $FONTS, fonts separated by |.
 cat >"$T/stub/fc-list" <<'STUB'
 #!/usr/bin/env bash
-printf '%s\n' ${FONTS:-}
+IFS='|' read -ra fonts <<<"${FONTS:-}"
+printf '%s\n' "${fonts[@]}"
 STUB
 cat >"$T/stub/Hyprland" <<'STUB'
 #!/usr/bin/env bash
@@ -66,8 +68,17 @@ check "Hyprland older than 0.57" "yes" "$(yes_no 'grep -q "old      Hyprland 0.5
 check "check only" "yes" "$(yes_no 'grep -qx "(check only, nothing changed)" <<<"$out"')"
 
 all="hyprland hyprlock hypridle quickshell wl-clipboard cliphist grim slurp playerctl libnotify google-noto-sans-fonts google-noto-sans-mono-fonts ghostty hyprpolkitagent wf-recorder swappy hyprsunset pavucontrol cava starship brightnessctl"
-out="$(RPM_HAVE="$all" FONTS="Doto Symbols_Nerd_Font_Mono" ./install.sh --check 2>&1)"
-check "everything installed: no dnf lines" "0" "$(grep -c 'sudo dnf' <<<"$out")"
+out="$(RPM_HAVE="$all" FONTS="Doto|Symbols Nerd Font Mono" ./install.sh --check 2>&1)"
+check "everything installed: no dnf lines" "0" "$(grep -c 'sudo dnf\|(icons)\|(clock font)' <<<"$out")"
+# Fedora's variable Noto fonts: other package names, same families.
+out="$(RPM_HAVE="${all/ google-noto-sans-fonts google-noto-sans-mono-fonts/}" \
+    FONTS="Noto Sans,Noto Sans Light|Noto Sans Mono|Doto|Symbols Nerd Font Mono" ./install.sh --check 2>&1)"
+check "Noto families from other packages count" "ok       google-noto-sans-fonts|ok       google-noto-sans-mono-fonts|0" \
+    "$(grep -oE 'ok       google-noto-sans(-mono)?-fonts' <<<"$out" | paste -sd'|')|$(grep -c 'sudo dnf' <<<"$out")"
+out="$(RPM_HAVE="${all/ google-noto-sans-fonts google-noto-sans-mono-fonts/}" \
+    FONTS="Noto Sans Display|Noto Sans Mono Bold" ./install.sh --check 2>&1)"
+check "a family that only starts the same doesn't count" \
+    "  sudo dnf install google-noto-sans-fonts google-noto-sans-mono-fonts" "$(grep '^  sudo dnf install' <<<"$out")"
 out="$(RPM_HAVE="${all/ ghostty/}" FONTS="Doto Symbols" ./install.sh --check 2>&1)"
 check "only ghostty missing: its COPR, a recommended line" \
     "  sudo dnf copr enable scottames/ghostty|  sudo dnf install ghostty   # recommended" \
