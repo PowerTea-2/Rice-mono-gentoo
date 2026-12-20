@@ -5,7 +5,7 @@ touchpad. A separate copy of the desktop's Hyprland setup (forked from MONO SLAT
 changes here don't reach the Gentoo desktop files outside this directory, or the other way
 round. [PLAN.md](PLAN.md) has the decisions and what each phase built.
 
-**Version 1.0.3** ([changelog](CHANGELOG.md)).
+**Version 1.0.4** ([changelog](CHANGELOG.md)).
 
 - **OLED**: true black everywhere (unlit pixels cost nothing and can't age), opaque shell
   surfaces, no shadows. The terminal is see-through with blur, as on the desktop. The bar stays,

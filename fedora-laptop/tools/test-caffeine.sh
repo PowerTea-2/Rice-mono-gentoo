@@ -2,6 +2,8 @@
 # Tests bin/mono-slate-caffeine with systemd-inhibit replaced by a stub that
 # records its options and runs the command it is given.
 set -uo pipefail
+# The scripts keep this PATH (stubs first) instead of putting /usr/bin first.
+export MONO_SLATE_KEEP_PATH=1
 cd "$(dirname "$0")/.." || exit 1
 BIN="$PWD/bin/mono-slate-caffeine"
 T="$(mktemp -d)"

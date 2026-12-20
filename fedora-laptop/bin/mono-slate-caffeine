@@ -9,6 +9,9 @@
 # JSON as the desktop's Waybar caffeine script ({"class": "awake" | "sleepy"}),
 # so the shell's Caffeine service reads either.
 set -euo pipefail
+# Fedora's own tools first: a sed, grep, find or sleep earlier on PATH (sbase,
+# busybox, ...) can lack the options used here. Tests set MONO_SLATE_KEEP_PATH.
+[[ -n "${MONO_SLATE_KEEP_PATH:-}" ]] || PATH="/usr/bin:/bin:$PATH"
 
 # Short waits without sleep(1): some sleeps take whole seconds only.
 nap() { [[ -n "${NAP_FD:-}" ]] || exec {NAP_FD}<> <(:); read -rt "$1" -u "$NAP_FD" || true; }

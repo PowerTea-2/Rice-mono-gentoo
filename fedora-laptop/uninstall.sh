@@ -10,6 +10,9 @@
 # Run it again to undo the install before that. Settings
 # (~/.config/mono-slate/settings.json, ~/.config/hypr/user*.lua) stay.
 set -Eeuo pipefail
+# Fedora's own tools first: a sed, grep, find or sleep earlier on PATH (sbase,
+# busybox, ...) can lack the options used here. Tests set MONO_SLATE_KEEP_PATH.
+[[ -n "${MONO_SLATE_KEEP_PATH:-}" ]] || PATH="/usr/bin:/bin:$PATH"
 
 LAPTOP="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/mono-slate-oled"

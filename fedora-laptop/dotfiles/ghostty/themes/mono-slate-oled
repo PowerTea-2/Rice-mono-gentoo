@@ -15,7 +15,7 @@ background-opacity = 0.9
 background-blur = true
 
 # The desktop's terminal: Space Mono (Noto Sans Mono until it's installed),
-# roomy padding, no title bar or scrollbar, a steady block cursor.
+# roomy padding, no title bar, a steady block cursor.
 font-family = Space Mono
 font-family = Noto Sans Mono
 font-size = 11
@@ -23,7 +23,6 @@ window-padding-x = 16
 window-padding-y = 12
 window-theme = dark
 gtk-titlebar = false
-scrollbar = never
 cursor-style = block
 cursor-style-blink = false
 

@@ -6,6 +6,8 @@
 # only see processes started from the stub directory, so whatever is installed
 # or running on this machine can't change the result.
 set -uo pipefail
+# The scripts keep this PATH (stubs first) instead of putting /usr/bin first.
+export MONO_SLATE_KEEP_PATH=1
 cd "$(dirname "$0")/.." || exit 1
 BIN="$PWD/bin"
 T="$(mktemp -d)"
@@ -339,5 +341,13 @@ has "use-notifications: says so" "MONO SLATE now handles notifications." "$(log)
 "$SH" stop >/dev/null
 "$SH" bogus >/dev/null
 check "unknown command: usage, exit 2" "2" "$?"
+
+echo "system tools first"
+# A sed earlier on PATH (sbase, say) isn't used: the scripts put /usr/bin first.
+mkdir -p "$T/early"
+printf '#!%s\necho early-sed\n' "$BASH_BIN" >"$T/early/sed"; chmod +x "$T/early/sed"
+out="$(env -u MONO_SLATE_KEEP_PATH PATH="$T/early:$PATH" "$BIN/mono-slate-media" bogus 2>&1)"
+check "the system's sed, not the one first on PATH" "no|yes" \
+    "$(grep -q early-sed <<<"$out" && echo yes || echo no)|$(grep -q "volume-up" <<<"$out" && echo yes || echo no)"
 
 exit $fail

@@ -8,6 +8,9 @@
 # it's installed; otherwise the power key does what logind would have done
 # (switch off), and Super + M only says why nothing opened.
 set -u
+# Fedora's own tools first: a sed, grep, find or sleep earlier on PATH (sbase,
+# busybox, ...) can lack the options used here. Tests set MONO_SLATE_KEEP_PATH.
+[[ -n "${MONO_SLATE_KEEP_PATH:-}" ]] || PATH="/usr/bin:/bin:$PATH"
 
 if command -v qs >/dev/null 2>&1 &&
    timeout 2 qs -c mono-slate ipc call session toggle >/dev/null 2>&1; then

@@ -3,6 +3,15 @@
 MONO SLATE OLED, the Fedora laptop edition. Versions here are its own; it forked from
 MONO SLATE 1.3.1 (the desktop's [CHANGELOG](../CHANGELOG.md) covers everything up to there).
 
+## 1.0.4 (2026-12-20)
+
+**Fixed**
+- Ghostty versions before `scrollbar` existed reported "scrollbar: unknown field" for the
+  theme; the line is gone.
+- The scripts (`mono-slate-*`, `install.sh`, `uninstall.sh`, `tools/probe.sh`) put `/usr/bin`
+  ahead of your PATH, so a sed, grep, find or sleep from sbase or busybox earlier on it isn't
+  used. The shell started by `mono-slate-shell` inherits that order, so its own commands do too.
+
 ## 1.0.3 (2026-12-20)
 
 **Fixed**

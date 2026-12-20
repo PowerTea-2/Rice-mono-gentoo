@@ -6,6 +6,9 @@
 # Reads procfs/sysfs directly; the unread count comes from the shell (skipped
 # if it isn't running or doesn't answer within a second).
 set -u
+# Fedora's own tools first: a sed, grep, find or sleep earlier on PATH (sbase,
+# busybox, ...) can lack the options used here. Tests set MONO_SLATE_KEEP_PATH.
+[[ -n "${MONO_SLATE_KEEP_PATH:-}" ]] || PATH="/usr/bin:/bin:$PATH"
 
 # `mono-slate-lockinfo nowplaying`: title · artist of whichever player is
 # actually playing (checks every MPRIS player, e.g. browsers too), else nothing.

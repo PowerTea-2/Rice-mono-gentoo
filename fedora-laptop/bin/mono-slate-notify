@@ -8,6 +8,9 @@
 # The shell owns notifications on the laptop. SwayNC is used only when it's
 # installed and running (notifications handed back to it).
 set -u
+# Fedora's own tools first: a sed, grep, find or sleep earlier on PATH (sbase,
+# busybox, ...) can lack the options used here. Tests set MONO_SLATE_KEEP_PATH.
+[[ -n "${MONO_SLATE_KEEP_PATH:-}" ]] || PATH="/usr/bin:/bin:$PATH"
 
 case "${1:-toggle}" in
     toggle) fn=toggle;     swaync=(-t) ;;

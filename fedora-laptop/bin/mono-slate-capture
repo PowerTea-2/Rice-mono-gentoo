@@ -9,6 +9,9 @@
 # to the clipboard. Needs grim, slurp and wl-clipboard; `edit` needs satty or
 # swappy. Same behaviour as the desktop's capture-region/full/edit scripts.
 set -Eeuo pipefail
+# Fedora's own tools first: a sed, grep, find or sleep earlier on PATH (sbase,
+# busybox, ...) can lack the options used here. Tests set MONO_SLATE_KEEP_PATH.
+[[ -n "${MONO_SLATE_KEEP_PATH:-}" ]] || PATH="/usr/bin:/bin:$PATH"
 
 OUT="${MONO_SLATE_SCREENSHOTS:-$HOME/Pictures/Screenshots}"
 mkdir -p "$OUT"

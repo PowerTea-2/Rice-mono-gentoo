@@ -2,6 +2,8 @@
 # Tests bin/mono-slate-brightness against a fake sysfs tree, with busctl,
 # brightnessctl and qs replaced by stubs that log their calls.
 set -uo pipefail
+# The scripts keep this PATH (stubs first) instead of putting /usr/bin first.
+export MONO_SLATE_KEEP_PATH=1
 cd "$(dirname "$0")/.." || exit 1
 BIN="$PWD/bin/mono-slate-brightness"
 T="$(mktemp -d)"

@@ -4,6 +4,8 @@
 # notify-send. PATH holds only the stubs and a few core tools, so whatever is
 # installed on this machine can't change the result.
 set -uo pipefail
+# The scripts keep this PATH (stubs first) instead of putting /usr/bin first.
+export MONO_SLATE_KEEP_PATH=1
 cd "$(dirname "$0")/.." || exit 1
 CAPTURE="$PWD/bin/mono-slate-capture"
 RECORD="$PWD/bin/mono-slate-record"

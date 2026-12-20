@@ -9,6 +9,9 @@
 # on the config (Lua or classic), and hyprlang would read the shell's $ as
 # its own variables.
 set -uo pipefail
+# Fedora's own tools first: a sed, grep, find or sleep earlier on PATH (sbase,
+# busybox, ...) can lack the options used here. Tests set MONO_SLATE_KEEP_PATH.
+[[ -n "${MONO_SLATE_KEEP_PATH:-}" ]] || PATH="/usr/bin:/bin:$PATH"
 
 die() { echo "mono-slate-idle: $*" >&2; exit 1; }
 

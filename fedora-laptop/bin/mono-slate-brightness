@@ -15,6 +15,9 @@
 # raw = max * level^2, the shell's default curve (MONO_SLATE_BRIGHTNESS_EXPONENT
 # overrides it here).
 set -euo pipefail
+# Fedora's own tools first: a sed, grep, find or sleep earlier on PATH (sbase,
+# busybox, ...) can lack the options used here. Tests set MONO_SLATE_KEEP_PATH.
+[[ -n "${MONO_SLATE_KEEP_PATH:-}" ]] || PATH="/usr/bin:/bin:$PATH"
 
 EXP="${MONO_SLATE_BRIGHTNESS_EXPONENT:-2}"
 STEP=5

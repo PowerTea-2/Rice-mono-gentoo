@@ -7,6 +7,9 @@
 #
 # Ends with the ~/.config/hypr/user_settings.lua values it suggests.
 set -uo pipefail
+# Fedora's own tools first: a sed, grep, find or sleep earlier on PATH (sbase,
+# busybox, ...) can lack the options used here. Tests set MONO_SLATE_KEEP_PATH.
+[[ -n "${MONO_SLATE_KEEP_PATH:-}" ]] || PATH="/usr/bin:/bin:$PATH"
 LAPTOP="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 SYS="${MONO_SLATE_SYS:-/sys}"
 DEVICES="${MONO_SLATE_INPUT_DEVICES:-/proc/bus/input/devices}"

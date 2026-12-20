@@ -4,6 +4,8 @@
 # placed with backups and a manifest, a second run changing nothing, and
 # the undo putting everything back while keeping your own changes.
 set -uo pipefail
+# The scripts keep this PATH (stubs first) instead of putting /usr/bin first.
+export MONO_SLATE_KEEP_PATH=1
 cd "$(dirname "$0")/.." || exit 1
 LAPTOP="$PWD"
 T="$(mktemp -d)"
