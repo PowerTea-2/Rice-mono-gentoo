@@ -4,7 +4,8 @@ import qs.core
 import qs.services
 import qs.panels.launcher
 
-// Preview: launcher in wallpaper mode over a folder of generated images.
+// Preview: launcher in wallpaper mode: black, a folder of generated images
+// (yours) and the MONO SLATE ones from dotfiles/wallpapers.
 Window {
     width: 1000
     height: 620
@@ -13,9 +14,11 @@ Window {
 
     Component.onCompleted: {
         const dir = Qt.resolvedUrl("fakewalls").toString().replace("file://", "");
+        const ours = Qt.resolvedUrl("../../dotfiles/wallpapers").toString().replace("file://", "");
         const names = ["ember", "fog-grid", "graphite-dunes", "ink", "night-slate", "paper-white", "red-signal"];
-        Wallpapers.current = dir + "/graphite-dunes.png";
-        Wallpapers.entries = names.map(n => ({ kind: "wallpaper", path: dir + "/" + n + ".png", name: n, detail: "PNG" }));
+        Config.wallpaper.path = ours + "/dot-ring.png";
+        Wallpapers.entries = Wallpapers.parse(names.map(n => dir + "/" + n + ".png").join("\n") + "\n--\n"
+            + ["dot-grid", "dot-horizon", "dot-ring", "dot-wave"].map(n => ours + "/" + n + ".png").join("\n") + "\n");
         ShellState.launcherMode = "wallpapers";
         content.reset();
     }

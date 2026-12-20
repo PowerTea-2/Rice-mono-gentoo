@@ -52,6 +52,12 @@ ShellRoot {
         }
     }
 
+    // The wallpaper (Super + B picks it; black until then).
+    Variants {
+        model: Quickshell.screens
+        delegate: Wallpaper {}
+    }
+
     // Optional wallpaper clock (off by default).
     Variants {
         model: Quickshell.screens

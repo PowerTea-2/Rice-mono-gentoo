@@ -5,7 +5,7 @@ touchpad. A separate copy of the desktop's Hyprland setup (forked from MONO SLAT
 changes here don't reach the Gentoo desktop files outside this directory, or the other way
 round. [PLAN.md](PLAN.md) has the decisions and what each phase built.
 
-**Version 1.0.1** ([changelog](CHANGELOG.md)).
+**Version 1.0.2** ([changelog](CHANGELOG.md)).
 
 - **OLED**: true black everywhere (unlit pixels cost nothing and can't age), opaque shell
   surfaces, no shadows. The terminal is see-through with blur, as on the desktop. The bar stays,
@@ -72,6 +72,20 @@ the login screen.
 - **Cursor**: the `MonoSlate` theme, shared with the desktop (`../dotfiles/icons/MonoSlate`,
   linked to `~/.icons/MonoSlate`). Applies at the next login, or now with
   `hyprctl setcursor MonoSlate 24`.
+
+## Wallpaper
+
+The shell draws the wallpaper itself; nothing else to install. It starts true black (the
+panel's pixels stay off). **Super + B** (or Settings → Desktop → Choose) opens the picker:
+
+- **Black**, first;
+- your pictures, from `~/Pictures/Wallpapers` (another folder: Settings → Desktop → Your
+  wallpaper folder);
+- four MONO SLATE ones made for OLED (`dotfiles/wallpapers`): dots on true black, one red mark.
+
+Enter or a click sets it (the picker stays open to try others; Esc closes); it fades in and is
+kept across logins. Settings → Desktop → Dim darkens it. A picture that can't be read leaves
+the one shown. Rebuild the bundled ones with `tools/wallpapers/gen-wallpapers.py`.
 
 ## Touchpad
 

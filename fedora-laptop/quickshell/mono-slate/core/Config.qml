@@ -179,8 +179,12 @@ Singleton {
             }
 
             property JsonObject wallpaper: JsonObject {
-                // Empty: use waypaper's folder.
+                // The picture the shell draws behind everything; empty: black.
+                property string path: ""
+                // Your pictures for the picker; empty: ~/Pictures/Wallpapers.
                 property string folder: ""
+                // Darkens the picture (0 to 0.8): less light from the panel.
+                property real dim: 0
             }
 
             property JsonObject gameMode: JsonObject {

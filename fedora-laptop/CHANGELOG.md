@@ -3,6 +3,31 @@
 MONO SLATE OLED, the Fedora laptop edition. Versions here are its own; it forked from
 MONO SLATE 1.3.1 (the desktop's [CHANGELOG](../CHANGELOG.md) covers everything up to there).
 
+## 1.0.2 (2026-12-20)
+
+**Fixed**
+- `install.sh` stopped halfway on a sed that reads a `--` after the script as a file name
+  ("fopen --"): Ghostty's config was already moved to the backup, and nothing written in its
+  place but a partial copy. Options now come before the file names, and every written file is
+  made before anything is moved, so a failure leaves that file as it was.
+- Wallpapers: the picker needed waypaper or awww, which Fedora doesn't package, so choosing one
+  did nothing.
+
+**New: wallpaper drawn by the shell**
+- One background layer per screen (`mono-slate-wallpaper`); unmapped while black. A new picture
+  is decoded at the screen's size off the UI thread and fades in over the old one.
+- The picker (Super + B) lists Black, your pictures (`~/Pictures/Wallpapers`, or Settings →
+  Desktop → Your wallpaper folder) and four bundled OLED wallpapers. The choice is saved in
+  settings (`wallpaper.path`).
+- Settings → Desktop (was Desktop clock): the wallpaper, your folder, a dim (up to 0.8).
+- Autostart no longer runs `waypaper --restore`.
+
+**Tooling**
+- The install test runs sed and grep in strict POSIX mode and checks a failing write.
+- Wallpaper check: the picker's rows, choosing, the cross-fade, a missing file, black, the dim.
+  Preview checks can name the warnings they cause on purpose.
+- `tools/wallpapers/gen-wallpapers.py --check` compares the bundled pictures pixel by pixel.
+
 ## 1.0.1 (2026-12-20)
 
 After the first run on the laptop.

@@ -38,7 +38,10 @@ other.
   - The bar's hairline is dimmer than on the desktop.
 - Hyprland: black background, no logo or splash, the cursor hides after a few
   idle seconds, no blur, no shadows.
-- Lock screen, Ghostty and the wallpaper default to true black.
+- Lock screen, Ghostty and the wallpaper default to true black. The shell draws the
+  wallpaper (1.0.2): a background layer per screen, unmapped while black, pictures
+  cross-faded; the picker lists black, your folder and four bundled OLED wallpapers
+  (`dotfiles/wallpapers`, from `tools/wallpapers/gen-wallpapers.py`).
 
 ### 2. Laptop services
 - **Battery** (Quickshell UPower): bar chip with percentage and charging state. The
@@ -87,7 +90,7 @@ loaded last.
   `handle-power-key` lock held for as long as Hyprland runs); on the lock screen it
   suspends. Without the shell it switches off, as before.
 - **autostart**: the shell (falls back to Waybar or SwayNC only when installed),
-  hypridle, cliphist, the polkit agent, the wallpaper.
+  hypridle, cliphist, the polkit agent (the shell draws the wallpaper).
 - **look**: the desktop polish module folded in (spring motion, sliding workspaces, the
   shell's curves) with OLED settings: black background, opaque windows (inactive ones
   dimmed instead of translucent), no shadows, a dimmer graphite border that
@@ -204,4 +207,5 @@ first run on the laptop with `tools/probe.sh`:
 - hypridle's timeline, DPMS through `hyprctl dispatch`, and suspend on battery;
 - live thumbnails, and the overview above fullscreen apps and the bar;
 - the `"fit"` scale on the real panel (its millimetre size from EDID), Ghostty's blur,
-  and the cursor theme in GTK, Qt and XWayland apps.
+  and the cursor theme in GTK, Qt and XWayland apps;
+- the wallpaper layer under Hyprland (background layer, fractional scale, the fade).

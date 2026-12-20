@@ -24,7 +24,5 @@ hl.on("hyprland.start", function()
         .. 'for a in /usr/libexec/hyprpolkitagent /usr/libexec/polkit-gnome-authentication-agent-1; do '
         .. '[ -x "$a" ] && exec "$a"; done')
 
-    -- Wallpaper: true black (the background color) unless you picked one in
-    -- the launcher's wallpaper mode (Super + B), which uses waypaper.
-    hl.exec_cmd("command -v waypaper >/dev/null && exec waypaper --restore")
+    -- Wallpaper: the shell draws it (Super + B picks one); black until then.
 end)

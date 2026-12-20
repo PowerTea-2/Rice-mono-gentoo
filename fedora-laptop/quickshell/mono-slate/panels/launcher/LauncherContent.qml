@@ -291,7 +291,8 @@ Rectangle {
                 width: parent.width - Theme.space.s * 2
                 height: Math.round(width * 9 / 16)
                 radius: Theme.radiusSmall
-                color: Theme.color.elevated
+                // The "Black" row (no picture) shows as what it is.
+                color: wp.modelData.path === "" ? "#000000" : Theme.color.elevated
                 border.width: wp.selected ? 2 : Theme.hairline
                 border.color: wp.selected ? Theme.color.text : Theme.color.border
                 clip: true
@@ -299,7 +300,7 @@ Rectangle {
                 Image {
                     anchors.fill: parent
                     anchors.margins: wp.selected ? 2 : Theme.hairline
-                    source: "file://" + wp.modelData.path
+                    source: wp.modelData.path === "" ? "" : "file://" + wp.modelData.path
                     // Decoded at thumbnail size, off the UI thread, and kept
                     // in Qt's image cache between openings.
                     sourceSize: Qt.size(320, 180)
@@ -338,7 +339,7 @@ Rectangle {
         Txt {
             anchors.centerIn: parent
             visible: grid.count === 0 && !Wallpapers.loading
-            text: "NO IMAGES IN " + Wallpapers.folder.replace(Wallpapers.home, "~").toUpperCase()
+            text: "NO WALLPAPER MATCHES"
             color: Theme.color.textMuted
             font.pixelSize: Theme.size.small
             font.letterSpacing: 1.5
@@ -389,9 +390,11 @@ Rectangle {
         Txt {
             anchors { right: parent.right; rightMargin: Theme.space.xl; verticalCenter: parent.verticalCenter }
             readonly property var current: root.results[root.view.currentIndex] ?? null
-            visible: root.wallMode ? false : root.clipMode ? list.count > 0
-                   : current !== null && current.kind === "app" && current.entry.runInTerminal
-            text: root.clipMode ? "\u21E7DEL  DELETE" : "IN TERMINAL"
+            visible: root.wallMode || (root.clipMode ? list.count > 0
+                   : current !== null && current.kind === "app" && current.entry.runInTerminal)
+            // Where your own pictures go (case kept: it's a path).
+            text: root.wallMode ? "ADD YOURS TO " + Wallpapers.folder.replace(Wallpapers.home, "~")
+                : root.clipMode ? "\u21E7DEL  DELETE" : "IN TERMINAL"
             color: Theme.color.textMuted
             font.pixelSize: Theme.size.tiny
             font.letterSpacing: 1.2

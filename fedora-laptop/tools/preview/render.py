@@ -85,10 +85,17 @@ def main():
     obj = engine.rootObjects()[0]
     win = shiboken6.wrapInstance(shiboken6.getCppPointer(obj)[0], QQuickWindow)
 
+    # A check can name warnings it causes on purpose (expectedWarnings:
+    # substrings); every other warning fails the run.
+    expected = obj.property("expectedWarnings") or []
+    if hasattr(expected, "toVariant"):
+        expected = expected.toVariant()
+
     def shoot():
         img = win.grabWindow()
         img.setDevicePixelRatio(1)
         img.save(out)
+        errors[:] = [e for e in errors if not any(x in e for x in expected)]
         for e in errors:
             print("QML:", e, file=sys.stderr)
         app.exit(2 if errors else 0)

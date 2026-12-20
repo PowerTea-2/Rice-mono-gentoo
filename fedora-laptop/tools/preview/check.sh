@@ -53,6 +53,8 @@ fi
 ../test-install.sh || fail=1
 # The cursor theme is shared with the desktop (dotfiles/icons/MonoSlate).
 python3 ../../../tools/cursors/test-cursors.py || fail=1
+# The bundled wallpapers are what gen-wallpapers.py draws.
+python3 ../wallpapers/gen-wallpapers.py --check || fail=1
 
 # Hyprland config against the rules extracted from Hyprland's source, then
 # its gestures, lid, keys and autostart exercised.
@@ -70,6 +72,7 @@ run launcher-search launcher.qml te
 run launcher-calc launcher.qml '2^10*3'
 run launcher-clipboard clipboard.qml
 run launcher-wallpapers wallpapers.qml
+run wallpaper-logic wallpaper_check.qml '' 6000
 run launcher-actions launcher.qml game
 run launcher-web launcher.qml 'gentoo wiki'
 run launcher-logic launcher_check.qml

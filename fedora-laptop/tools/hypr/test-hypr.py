@@ -183,6 +183,8 @@ for what in ("mono-slate-shell autostart", "systemd-inhibit --what=handle-power-
              "wl-paste --type text --watch cliphist store", "wl-paste --type image --watch cliphist store",
              "hyprpolkitagent"):
     check(any(what in c for c in started), f"autostart: {what}")
+check(not any("waypaper" in c or "awww" in c or "swww" in c for c in started),
+      "autostart: no wallpaper program (the shell draws it)")
 inhibit = next(c for c in started if "systemd-inhibit" in c)
 check('tail --pid="$PPID"' in inhibit and "--mode=block" in inhibit, "power key lock lasts as long as Hyprland")
 

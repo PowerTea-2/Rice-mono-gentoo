@@ -27,7 +27,7 @@ Rectangle {
         { id: "overview", label: "Overview" },
         { id: "notifications", label: "Notifications" },
         { id: "osd", label: "OSD & Display" },
-        { id: "desktop", label: "Desktop clock" },
+        { id: "desktop", label: "Desktop" },
         { id: "media", label: "Media" },
         { id: "weather", label: "Weather" },
         { id: "telemetry", label: "Telemetry" },
@@ -582,12 +582,46 @@ Rectangle {
                              checked: Config.gameMode.silenceNotifications; onToggled: Config.gameMode.silenceNotifications = !checked }
             }
 
-            // ── Desktop clock ──────────────────────────────────────────────
+            // ── Desktop: wallpaper and clock ───────────────────────────────
             Page {
                 name: "desktop"
-                title: "Desktop clock"
+                title: "Desktop"
 
-                SettingRow { kind: "switch"; label: "Show on the wallpaper"; description: "Large Doto clock and date below all windows. Clicks pass through."
+                SettingRow {
+                    kind: "custom"
+                    label: "Wallpaper"
+                    description: Config.wallpaper.path === "" ? "Black: the panel's pixels stay off."
+                               : Config.wallpaper.path.replace(Wallpapers.home, "~")
+                    Row {
+                        spacing: Theme.space.m
+                        Chip {
+                            implicitHeight: 28
+                            onClicked: { root.closeRequested(); ShellState.openLauncher("wallpapers"); }
+                            Txt { text: "CHOOSE  ·  SUPER + B"; font.pixelSize: Theme.size.tiny; font.letterSpacing: 1.2 }
+                        }
+                        Chip {
+                            implicitHeight: 28
+                            visible: Config.wallpaper.path !== ""
+                            onClicked: Config.wallpaper.path = ""
+                            Txt { text: "BLACK"; font.pixelSize: Theme.size.tiny; font.letterSpacing: 1.2 }
+                        }
+                    }
+                }
+                SettingRow {
+                    kind: "text"; label: "Your wallpaper folder"
+                    description: "Pictures in it show in the picker, beside true black and the MONO SLATE ones."
+                    text: Config.wallpaper.folder
+                    placeholder: "~/Pictures/Wallpapers"
+                    onCommitted: t => Config.wallpaper.folder = t.trim()
+                }
+                SettingRow {
+                    kind: "range"; label: "Dim the wallpaper"
+                    description: "Darker is less light from the panel and less wear."
+                    value: Config.wallpaper.dim; from: 0; to: 0.8; step: 0.05; decimals: 2
+                    onChanged: v => Config.wallpaper.dim = v
+                }
+
+                SettingRow { kind: "switch"; label: "Clock on the wallpaper"; description: "Large Doto clock and date below all windows. Clicks pass through."
                              checked: Config.desktopClock.enabled; onToggled: Config.desktopClock.enabled = !checked }
                 SettingRow {
                     kind: "choice"; label: "Position"

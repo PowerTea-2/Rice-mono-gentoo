@@ -77,7 +77,7 @@ Singleton {
         { id: "nightlight", name: "Night light",         keys: "night light warm hyprsunset",     glyph: Icons.nightLight },
         { id: "gamemode",   name: "Game mode",           keys: "game mode gaming performance",    glyph: Icons.gamepad },
         { id: "dnd",        name: "Do not disturb",      keys: "dnd do not disturb quiet",        glyph: Icons.bellOff },
-        { id: "wallpaper",  name: "Wallpaper",           keys: "wallpaper background awww",       glyph: Icons.wallpaper },
+        { id: "wallpaper",  name: "Wallpaper",           keys: "wallpaper background picture",    glyph: Icons.wallpaper },
         { id: "clipboard",  name: "Clipboard history",   keys: "clipboard cliphist paste copy",   glyph: Icons.clipboard },
         { id: "dashboard",  name: "Dashboard",           keys: "dashboard overview system stats", glyph: Icons.dashboard },
         { id: "settings",   name: "Shell settings",      keys: "settings preferences mono slate", glyph: Icons.settings },
