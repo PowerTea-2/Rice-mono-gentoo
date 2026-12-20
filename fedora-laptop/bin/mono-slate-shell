@@ -23,6 +23,9 @@
 # Only touches processes owned by the current user. Never modifies config.
 set -Eeuo pipefail
 
+# Short waits without sleep(1): some sleeps take whole seconds only.
+nap() { [[ -n "${NAP_FD:-}" ]] || exec {NAP_FD}<> <(:); read -rt "$1" -u "$NAP_FD" || true; }
+
 CONFIG="mono-slate"
 
 # Known-harmless Qt warnings, hidden so real problems stand out:
@@ -57,7 +60,7 @@ legacy_desktop() {
         pgrep -u "$(id -u)" -x swaync >/dev/null 2>&1 || setsid -f swaync >>"$STATE/swaync.log" 2>&1 </dev/null
         started+=(SwayNC)
     fi
-    sleep 1
+    nap 1
     local what="No fallback bar is installed."
     [[ ${#started[@]} -eq 0 ]] || what="Started ${started[*]} instead."
     notify-send --app-name="MONO SLATE" -u critical "MONO SLATE didn't start" \
@@ -82,7 +85,7 @@ start() {
     qs -c "$CONFIG" -n -d --log-rules "$LOG_RULES" >>"$STATE/quickshell.log" 2>&1
     for _ in {1..50}; do
         running && { echo "started"; return 0; }
-        sleep 0.1
+        nap 0.1
     done
     die "shell did not start; see: qs log -c $CONFIG"
 }
@@ -99,7 +102,7 @@ stop() {
     timeout 3 qs kill -c "$CONFIG" >/dev/null 2>&1 || true
     for _ in {1..30}; do
         running || { echo "stopped"; return 0; }
-        sleep 0.1
+        nap 0.1
     done
     # Still there: the instance is hung. Force it, only our own pids.
     for pid in $p; do
@@ -107,7 +110,7 @@ stop() {
     done
     for _ in {1..20}; do
         running || { echo "stopped (forced: instance was unresponsive)"; return 0; }
-        sleep 0.1
+        nap 0.1
     done
     die "shell did not exit"
 }
@@ -158,11 +161,11 @@ case "${1:-status}" in
         ipc notifications server true
         if swaync_running; then
             pkill -u "$(id -u)" -x swaync || true
-            for _ in {1..30}; do swaync_running || break; sleep 0.1; done
+            for _ in {1..30}; do swaync_running || break; nap 0.1; done
             echo "swaync stopped"
         fi
         ipc notifications refresh
-        sleep 0.5
+        nap 0.5
         notify-send --app-name="MONO SLATE" "Notifications" "MONO SLATE now handles notifications." || true
         echo "notifications: shell" ;;
     use-swaync)

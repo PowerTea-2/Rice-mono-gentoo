@@ -52,28 +52,32 @@ Singleton {
     }
 
     // The lister's output: your pictures, a line "--", then the bundled ones.
+    // Each group sorted by name, ignoring case.
     function parse(text: string): var {
-        const rows = [black];
-        let mine = true;
+        const groups = [[], []];
+        let g = 0;
         for (const p of text.split("\n")) {
-            if (p === "--") { mine = false; continue; }
+            if (p === "--") { g = 1; continue; }
             if (p.length === 0) continue;
             const file = p.slice(p.lastIndexOf("/") + 1);
             const dot = file.lastIndexOf(".");
-            rows.push({ kind: "wallpaper", path: p, name: dot > 0 ? file.slice(0, dot) : file,
-                        detail: mine ? (dot > 0 ? file.slice(dot + 1) : "").toUpperCase() : "MONO SLATE" });
+            groups[g].push({ kind: "wallpaper", path: p, name: dot > 0 ? file.slice(0, dot) : file,
+                             detail: g === 0 ? (dot > 0 ? file.slice(dot + 1) : "").toUpperCase() : "MONO SLATE" });
         }
-        return rows;
+        const byName = (a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+        return [black].concat(groups[0].sort(byName), groups[1].sort(byName));
     }
 
     Process {
         id: lister
-        // Images directly in each folder (links followed), sorted by name,
-        // with the folder's real path so the same picture keeps one name.
+        // Pictures directly in each folder (links followed), in name order,
+        // under the folder's real path so the same picture keeps one name.
+        // Shell only: no find or sort, whose options differ between systems.
         command: ["sh", "-c",
             'list() { d=$(cd -P "$1" 2>/dev/null && pwd -P) || return 0; '
-            + 'find -L "$d" -maxdepth 1 -type f \\( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" '
-            + '-o -iname "*.webp" -o -iname "*.gif" -o -iname "*.bmp" \\) 2>/dev/null | sort -f; }; '
+            + 'for f in "$d"/*; do [ -f "$f" ] || continue; case "$f" in '
+            + '*.[pP][nN][gG]|*.[jJ][pP][gG]|*.[jJ][pP][eE][gG]|*.[wW][eE][bB][pP]|*.[gG][iI][fF]|*.[bB][mM][pP]) '
+            + 'printf "%s\\n" "$f" ;; esac; done; }; '
             + 'list "$1"; echo --; list "$2"', "_", root.folder, root.bundled]
         stdout: StdioCollector {
             onStreamFinished: root.entries = root.parse(text)

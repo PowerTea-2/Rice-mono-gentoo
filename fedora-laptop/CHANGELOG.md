@@ -3,6 +3,19 @@
 MONO SLATE OLED, the Fedora laptop edition. Versions here are its own; it forked from
 MONO SLATE 1.3.1 (the desktop's [CHANGELOG](../CHANGELOG.md) covers everything up to there).
 
+## 1.0.3 (2026-12-20)
+
+**Fixed**
+- `mono-slate-shell restart` stopped the shell and then failed ("sleep: strtonum 0.1:
+  invalid") on a `sleep` that takes whole seconds only, leaving no shell. The scripts' short
+  waits use bash's own timed read now; Caffeine's lock holder no longer needs
+  `sleep infinity`.
+- The wallpaper list used `find -maxdepth -iname` and `sort -f`, which not every find and sort
+  have; it's plain shell now, sorted in the shell.
+
+**Tooling**
+- The script tests run with a `sleep` that refuses fractions and `infinity`.
+
 ## 1.0.2 (2026-12-20)
 
 **Fixed**

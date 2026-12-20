@@ -5,31 +5,39 @@
 #   mono-slate-caffeine toggle | on | off | status
 #
 # Holds a systemd-inhibit lock on idle and sleep (hypridle honours it) from
-# a background `sleep`; its PID file is the state. `status` prints the same
+# a background bash that waits forever; its PID file is the state. `status` prints the same
 # JSON as the desktop's Waybar caffeine script ({"class": "awake" | "sleepy"}),
 # so the shell's Caffeine service reads either.
 set -euo pipefail
 
+# Short waits without sleep(1): some sleeps take whole seconds only.
+nap() { [[ -n "${NAP_FD:-}" ]] || exec {NAP_FD}<> <(:); read -rt "$1" -u "$NAP_FD" || true; }
+
 PIDFILE="${XDG_RUNTIME_DIR:-/tmp}/mono-slate-caffeine.pid"
 
-# Running = the PID file names a live `sleep` (not a reused PID).
+# Running = the PID file names the live holder (by its name, so not a
+# reused PID).
+HOLDER=mono-slate-caffeine-hold
 running() {
-    local pid
+    local pid args=()
     [[ -r "$PIDFILE" ]] || return 1
     pid="$(cat "$PIDFILE")"
     [[ "$pid" =~ ^[0-9]+$ ]] || return 1
-    [[ "$(cat "/proc/$pid/comm" 2>/dev/null)" == sleep ]]
+    mapfile -d '' args 2>/dev/null </proc/"$pid"/cmdline || return 1
+    [[ " ${args[*]} " == *" $HOLDER "* ]]
 }
 
 on() {
     running && return 0
-    # The sleep writes its own PID: stopping it ends systemd-inhibit and the lock.
+    # The waiting bash writes its own PID: stopping it ends systemd-inhibit and
+    # the lock. It reads a pipe nothing writes to (no `sleep infinity`, which
+    # not every sleep takes).
     setsid systemd-inhibit --what=idle:sleep --who="MONO SLATE" --why="Caffeine" --mode=block \
-        bash -c 'echo $$ >"$1"; exec sleep infinity' _ "$PIDFILE" >/dev/null 2>&1 &
+        bash -c 'echo $$ >"$1"; exec {f}<> <(:); read -r -u "$f"' "$HOLDER" "$PIDFILE" >/dev/null 2>&1 &
     # logind grants the lock first, then the command starts: allow it 2 s.
     for _ in $(seq 40); do
         running && return 0
-        sleep 0.05
+        nap 0.05
     done
     echo "mono-slate-caffeine: the inhibitor didn't start" >&2
     return 1

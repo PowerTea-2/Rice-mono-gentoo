@@ -15,6 +15,9 @@
 # Same flow as the desktop's recording-toggle: graceful stop, PID checks.
 set -Eeuo pipefail
 
+# Short waits without sleep(1): some sleeps take whole seconds only.
+nap() { [[ -n "${NAP_FD:-}" ]] || exec {NAP_FD}<> <(:); read -rt "$1" -u "$NAP_FD" || true; }
+
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/mono-slate"
 PIDFILE="$STATE/wf-recorder.pid"
 LOG="$STATE/wf-recorder.log"
@@ -55,7 +58,7 @@ if [[ -f "$PIDFILE" ]]; then
         kill -INT "$PID"
         for _ in $(seq 300); do
             recorder_alive "$PID" || break
-            sleep 0.1
+            nap 0.1
         done
         if recorder_alive "$PID"; then
             notify "Recording is still finishing" "The recorder hasn't exited yet; try again in a moment."
@@ -131,7 +134,7 @@ for codec in "${CODECS[@]}"; do
     PID=$!
 
     # An encoder the driver or ffmpeg lacks fails within a second or so.
-    sleep 1.5
+    nap 1.5
     if recorder_alive "$PID"; then
         printf '%s\n%s\n' "$PID" "$FILE" >"$PIDFILE"
         notify "Recording started" "${OUTPUT:-Screen} · $codec · $(basename "$FILE")"

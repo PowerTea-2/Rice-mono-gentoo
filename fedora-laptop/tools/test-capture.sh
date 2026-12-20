@@ -26,6 +26,13 @@ for tool in bash env date mkdir rm cat python3 awk grep sed basename sleep seq p
     ln -s "$(type -P "$tool")" "$T/sys/$tool"
 done
 ln -s "$(type -a -P rm | tail -n 1)" "$T/sys2/rm"
+# sleep that takes whole seconds only, as some do: the scripts must not
+# need fractions or "infinity".
+REAL_SLEEP="$(type -P sleep)"; export REAL_SLEEP
+mkdir -p "$T/stub"
+printf '#!%s\n%s\n' "$(type -P bash)" 'case "$1" in '\'''\''|*[!0-9]*) echo "sleep: strtonum $1: invalid" >&2; exit 1 ;; esac
+exec "$REAL_SLEEP" "$1"' >"$T/stub/sleep"
+chmod +x "$T/stub/sleep"
 export PATH="$T/stub:$T/sys:$T/sys2"
 export HOME="$T/home" XDG_STATE_HOME="$T/state" XDG_CONFIG_HOME="$T/config" XDG_RUNTIME_DIR="$T"
 export STUBLOG="$T/log"

@@ -22,6 +22,13 @@ echo "${opts[*]}" >"$XDG_RUNTIME_DIR/inhibit-opts"
 "$@"
 STUB
 chmod +x "$T/stub/systemd-inhibit"
+# sleep that takes whole seconds only, as some do: the scripts must not
+# need fractions or "infinity".
+REAL_SLEEP="$(type -P sleep)"; export REAL_SLEEP
+mkdir -p "$T/stub"
+printf '#!%s\n%s\n' "$(type -P bash)" 'case "$1" in '\'''\''|*[!0-9]*) echo "sleep: strtonum $1: invalid" >&2; exit 1 ;; esac
+exec "$REAL_SLEEP" "$1"' >"$T/stub/sleep"
+chmod +x "$T/stub/sleep"
 export PATH="$T/stub:$PATH"
 
 echo "mono-slate-caffeine"
@@ -34,7 +41,7 @@ check "holder alive" "0" "$(kill -0 "$pid" 2>/dev/null; echo $?)"
 "$BIN" on
 check "on twice keeps one holder" "$pid" "$(cat "$T/mono-slate-caffeine.pid")"
 "$BIN" toggle
-sleep 0.1
+"$REAL_SLEEP" 0.1
 check "toggle off" "sleepy" "$("$BIN" status | python3 -c 'import json,sys; print(json.load(sys.stdin)["class"])')"
 check "holder gone" "1" "$(kill -0 "$pid" 2>/dev/null; echo $?)"
 check "pid file gone" "no" "$([[ -e "$T/mono-slate-caffeine.pid" ]] && echo yes || echo no)"

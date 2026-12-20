@@ -36,10 +36,10 @@ Window {
             Config.animation.enabled = true;
 
             // ── Rows ─────────────────────────────────────────────────────
-            const rows = Wallpapers.parse("/p/My Pic.JPG\n/p/sea.webp\n--\n/r/dot-grid.png\n");
+            const rows = Wallpapers.parse("/p/sea.webp\n/p/My Pic.JPG\n--\n/r/dot-grid.png\n");
             expect(rows.length === 4, "black, two of yours, one bundled: " + rows.length);
             expect(rows[0].path === "" && rows[0].name === "Black", "black first");
-            expect(rows[1].name === "My Pic" && rows[1].detail === "JPG" && rows[1].path === "/p/My Pic.JPG", "yours named by file");
+            expect(rows[1].name === "My Pic" && rows[1].detail === "JPG" && rows[1].path === "/p/My Pic.JPG", "yours named by file, in name order");
             expect(rows[3].name === "dot-grid" && rows[3].detail === "MONO SLATE", "bundled ones marked");
             expect(Wallpapers.parse("--\n").length === 1, "no pictures: black alone");
             Wallpapers.entries = rows;

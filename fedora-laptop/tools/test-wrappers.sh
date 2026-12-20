@@ -33,6 +33,13 @@ done
 ln -s "$(type -a -P rm | tail -n 1)" "$T/sys2/rm"
 export REAL_PGREP="$(type -P pgrep)"
 BASH_BIN="$(type -P bash)"
+# sleep that takes whole seconds only, as some do: the scripts must not
+# need fractions or "infinity".
+REAL_SLEEP="$(type -P sleep)"; export REAL_SLEEP
+mkdir -p "$T/stub"
+printf '#!%s\n%s\n' "$(type -P bash)" 'case "$1" in '\'''\''|*[!0-9]*) echo "sleep: strtonum $1: invalid" >&2; exit 1 ;; esac
+exec "$REAL_SLEEP" "$1"' >"$T/stub/sleep"
+chmod +x "$T/stub/sleep"
 export PATH="$T/stub:$T/sys:$T/sys2"
 export HOME="$T/home" XDG_STATE_HOME="$T/state" XDG_CONFIG_HOME="$T/config" XDG_RUNTIME_DIR="$T"
 export STUBLOG="$T/log" STUBDIR="$T/stub" QS_UP="$T/qs.pid"
@@ -76,7 +83,7 @@ EOF
 # Daemons: real processes, so pgrep and pkill find them.
 for n in waybar swaync qs-instance; do
     stub "$n" <<'EOF'
-while :; do sleep 0.1; done
+while :; do "$REAL_SLEEP" 0.1; done
 EOF
 done
 cp "$T/avail/qs-instance" "$STUBDIR/qs-instance"
