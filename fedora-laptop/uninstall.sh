@@ -35,9 +35,11 @@ GHOSTTY_THEME='theme = mono-slate-oled'
 
 ghostty_conf() {  # your config (- for none), and "theme" if it gets the theme line
     if [[ "$1" != - ]]; then
-        sed -E "/^[[:space:]]*$GHOSTTY_THEME[[:space:]]*\$/!s/^([[:space:]]*($GHOSTTY_KEYS)[[:space:]]*=)/# (mono-slate-oled) \1/" -- "$1"
+        # Options before the operands: some seds read a -- after the script
+        # as a file name.
+        sed -E -e "/^[[:space:]]*${GHOSTTY_THEME}[[:space:]]*\$/!s/^([[:space:]]*($GHOSTTY_KEYS)[[:space:]]*=)/# (mono-slate-oled) \1/" -- "$1" || return
     fi
-    if [[ "${2:-}" == theme ]] && ! { [[ "$1" != - ]] && grep -qxE "[[:space:]]*$GHOSTTY_THEME[[:space:]]*" -- "$1"; }; then
+    if [[ "${2:-}" == theme ]] && ! { [[ "$1" != - ]] && grep -qxE -e "[[:space:]]*${GHOSTTY_THEME}[[:space:]]*" -- "$1"; }; then
         [[ "$1" != - && -s "$1" ]] && printf '\n'
         printf '%s\n' "# MONO SLATE OLED: colours, see-through background, font and padding" "$GHOSTTY_THEME"
     fi

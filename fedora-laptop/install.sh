@@ -80,9 +80,11 @@ GHOSTTY_THEME='theme = mono-slate-oled'
 
 ghostty_conf() {  # your config (- for none), and "theme" if it gets the theme line
     if [[ "$1" != - ]]; then
-        sed -E "/^[[:space:]]*$GHOSTTY_THEME[[:space:]]*\$/!s/^([[:space:]]*($GHOSTTY_KEYS)[[:space:]]*=)/# (mono-slate-oled) \1/" -- "$1"
+        # Options before the operands: some seds read a -- after the script
+        # as a file name.
+        sed -E -e "/^[[:space:]]*${GHOSTTY_THEME}[[:space:]]*\$/!s/^([[:space:]]*($GHOSTTY_KEYS)[[:space:]]*=)/# (mono-slate-oled) \1/" -- "$1" || return
     fi
-    if [[ "${2:-}" == theme ]] && ! { [[ "$1" != - ]] && grep -qxE "[[:space:]]*$GHOSTTY_THEME[[:space:]]*" -- "$1"; }; then
+    if [[ "${2:-}" == theme ]] && ! { [[ "$1" != - ]] && grep -qxE -e "[[:space:]]*${GHOSTTY_THEME}[[:space:]]*" -- "$1"; }; then
         [[ "$1" != - && -s "$1" ]] && printf '\n'
         printf '%s\n' "# MONO SLATE OLED: colours, see-through background, font and padding" "$GHOSTTY_THEME"
     fi
@@ -207,6 +209,18 @@ for place in "${PLACES[@]}"; do
         continue
     fi
 
+    # A written file is made before anything is moved (a Ghostty edit from
+    # your file where it is), so if that fails, this one stays as it was.
+    if [[ "$kind" != link ]] && ((!CHECK)); then
+        mkdir -p -- "$(dirname -- "$dst")"
+        new="$dst.mono-slate-new.$$"
+        if ! content "$kind" "$src" >"$new"; then
+            rm -f -- "$new"
+            say "error: couldn't write $dst; it's unchanged. ./uninstall.sh undoes what this run placed."
+            exit 1
+        fi
+    fi
+
     if [[ -e "$dst" || -L "$dst" ]]; then
         rel="${dst#"$HOME"/}"
         say "  backup   $dst -> $BACKUP/files/$rel"
@@ -214,7 +228,7 @@ for place in "${PLACES[@]}"; do
             mkdir -p -- "$(dirname -- "$BACKUP/files/$rel")"
             mv -- "$dst" "$BACKUP/files/$rel"
             record "moved|$dst|$BACKUP/files/$rel"
-            # A Ghostty edit starts from your file, now in the backup.
+            # The undo compares a Ghostty edit against your file, now here.
             [[ "$kind" == ghostty* ]] && src="$BACKUP/files/$rel"
         fi
         moved=1
@@ -230,7 +244,7 @@ for place in "${PLACES[@]}"; do
     mkdir -p -- "$(dirname -- "$dst")"
     case "$kind" in
         link) ln -s -- "$src" "$dst" ;;
-        *) content "$kind" "$src" >"$dst" ;;
+        *) mv -- "$new" "$dst" ;;
     esac
     record "placed|$kind|$src|$dst"
 done

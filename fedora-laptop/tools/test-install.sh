@@ -37,8 +37,14 @@ STUB
 chmod +x "$T/stub/"*
 # Only the tools the scripts use: no qs, grim, … so rpm decides.
 mkdir -p "$T/sys"
-for t in bash sh env cat sed grep mkdir mv rm ln cmp readlink dirname date ls sort tail tac printf head cut wc paste; do
+for t in bash sh env cat mkdir mv rm ln cmp readlink dirname date ls sort tail tac printf head cut wc paste; do
     p="$(type -P "$t")" && ln -s "$p" "$T/sys/$t"
+done
+# sed and grep that stop reading options at the first operand, as POSIX
+# says and some seds do: `sed 'script' -- file` reads a file named --.
+# With FAIL_SED set, the Ghostty edit's sed fails (a write that goes wrong).
+for t in sed grep; do
+    p="$(type -P "$t")" && printf '#!/bin/sh\ncase "$*" in *mono-slate-oled*) [ -z "${FAIL_SED:-}" ] || exit 4 ;; esac\nPOSIXLY_CORRECT=1 exec %s "$@"\n' "$p" >"$T/sys/$t" && chmod +x "$T/sys/$t"
 done
 # rm through whatever guards rm on this machine, if anything does.
 [[ "$(type -P rm)" != "$(type -a -P rm | tail -n 1)" ]] && { mkdir -p "$T/sys2"; ln -s "$(type -a -P rm | tail -n 1)" "$T/sys2/rm"; }
@@ -154,6 +160,18 @@ out="$(HOME="$H2" ./install.sh 2>&1)"
 check "again: nothing to do" "0" "$(grep -cE '^  (backup|link|write) ' <<<"$out")"
 HOME="$H2" ./uninstall.sh >/dev/null 2>&1
 check "undo removes it" "no" "$(yes_no '[[ -e $H2/.config/ghostty/config ]]')"
+
+echo "install.sh, a write that fails"
+H3="$T/home3"; mkdir -p "$H3/.config/ghostty"
+printf 'background = #202020\nfont-size = 12\n' >"$H3/.config/ghostty/config"
+out="$(HOME="$H3" FAIL_SED=1 ./install.sh 2>&1)"; rc=$?
+check "stops with an error" "1|yes" "$rc|$(yes_no 'grep -q "^error: couldn.t write $H3/.config/ghostty/config; it.s unchanged" <<<"$out"')"
+check "the config untouched, nothing left beside it" "background = #202020|font-size = 12|config themes" \
+    "$(paste -sd'|' "$H3/.config/ghostty/config")|$(ls "$H3/.config/ghostty" | paste -sd' ')"
+check "not moved to the backup" "0" "$(cat "$H3"/.local/state/mono-slate-oled/backups/*/manifest | grep -c '^moved|.*ghostty/config|')"
+HOME="$H3" ./install.sh >/dev/null 2>&1
+check "the next run edits it" "# (mono-slate-oled) background = #202020|font-size = 12||# MONO SLATE OLED: colours, see-through background, font and padding|theme = mono-slate-oled" \
+    "$(paste -sd'|' "$H3/.config/ghostty/config")"
 
 echo "tools/probe.sh"
 # A sample laptop: panel on eDP-2, an ACPI lid with another name.
