@@ -170,6 +170,19 @@ h.log.clear()
 h.press("SUPER + SHIFT + Q")
 check([e for e in h.log if e[0] == "dispatch" and e[1] == "workspace.toggle_special"], "pressing again toggles it")
 
+# ── Your settings (~/.config/hypr/user_settings.lua) ────────────────────────
+u = V.HyprLua(CONFIG)
+u.lua.execute('package.loaded.user_settings = { terminal = "foot", panel = { scale = "1.5" }, lid = "LID0" }')
+u.load(CONFIG / "hyprland.lua")
+check(not u.errors, "loads with user_settings" + ("" if not u.errors else ": " + "; ".join(u.errors)))
+panel = [e[1] for e in u.log if e[0] == "monitor" and e[1].get("output") == "eDP-1"]
+check(panel and panel[0].get("scale") == "1.5" and panel[0].get("mode") == "preferred",
+      "user_settings changes one panel value, keeps the rest")
+u.log.clear()
+u.press("SUPER + Q")
+check("foot" in execs(u), "user_settings replaces a plain value (terminal)")
+check(any(b["keys"] == "switch:on:LID0" for b in u.binds), "user_settings renames the lid switch")
+
 # ── Overview from the keyboard ──────────────────────────────────────────────
 h.log.clear()
 h.press("SUPER + O")

@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# MONO SLATE (Fedora laptop) — idle steps for hypridle (dotfiles/hypr/hypridle.conf).
+#
+#   mono-slate-idle screen off | on   turn the screens off or on (DPMS)
+#   mono-slate-idle locked-off        screens off, only while hyprlock runs
+#   mono-slate-idle suspend           suspend, only on battery
+#
+# Commands here and not in hypridle.conf: Hyprland's dispatch syntax depends
+# on the config (Lua or classic), and hyprlang would read the shell's $ as
+# its own variables.
+set -uo pipefail
+
+die() { echo "mono-slate-idle: $*" >&2; exit 1; }
+
+# DPMS through whichever config Hyprland runs: with the Lua config,
+# `hyprctl dispatch` takes an hl.dsp call.
+screen() {
+    if hyprctl -j status 2>/dev/null | grep -q '"configProvider": *"lua"'; then
+        hyprctl dispatch "hl.dsp.dpms({ action = \"$1\" })" >/dev/null
+    else
+        hyprctl dispatch dpms "$1" >/dev/null
+    fi
+}
+
+# On battery: a system battery (not a mouse's or a phone's) discharging.
+# Charging, full or "not charging" all mean the charger is in.
+on_battery() {
+    local s
+    for s in "${MONO_SLATE_POWER_SUPPLY:-/sys/class/power_supply}"/*; do
+        [[ "$(cat "$s/type" 2>/dev/null)" == Battery ]] || continue
+        [[ "$(cat "$s/scope" 2>/dev/null)" == Device ]] && continue
+        [[ "$(cat "$s/status" 2>/dev/null)" == Discharging ]] && return 0
+    done
+    return 1
+}
+
+case "${1:-}" in
+    screen)
+        case "${2:-}" in
+            off | on) screen "$2" ;;
+            *) die "screen needs off or on" ;;
+        esac
+        ;;
+    locked-off)
+        pidof hyprlock >/dev/null && screen off
+        ;;
+    suspend)
+        if on_battery; then
+            systemctl suspend
+        else
+            echo "mono-slate-idle: on the charger, not suspending"
+        fi
+        ;;
+    *)
+        sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
+        exit 2
+        ;;
+esac
+exit 0

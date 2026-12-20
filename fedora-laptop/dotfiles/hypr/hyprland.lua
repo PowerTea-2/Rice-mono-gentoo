@@ -3,9 +3,10 @@
 -- Hyprland 0.57+ (Lua config). Entry point.
 --
 -- Modules: ~/.config/hypr/mono_slate/. Per-laptop values (panel, lid
--- switch, power key, gesture distances): mono_slate/settings.lua.
--- Your own additions go in ~/.config/hypr/user.lua, loaded last, so they
--- survive updates of these files.
+-- switch, power key, gesture distances): mono_slate/settings.lua, changed
+-- in ~/.config/hypr/user_settings.lua. Your own additions go in
+-- ~/.config/hypr/user.lua, loaded last. Both survive updates of these
+-- files.
 -- ============================================================
 
 require("mono_slate.environment")

@@ -141,30 +141,54 @@ drops as dispatches in both config styles, refreshes after window events),
 and every `qs ipc call` a bind makes exists in `ShellIpc.qml`).
 
 ### 5. Fedora integration and docs
-- `install.sh` and `uninstall.sh`:
-  - check packages with `rpm -q` and print the `dnf` lines (including the COPR) without
-    running them;
-  - link the shell and scripts;
-  - place the Hyprland, hypridle, hyprlock, Ghostty and Starship configs, backing up
-    what's there;
-  - `--check` and `--revert`.
-- hypridle:
-  - dim at 1 min;
-  - screen off at 2.5 min;
-  - lock at 5 min;
-  - suspend at 15 min, on battery only.
-- `tools/probe.sh`: a report of the laptop (Fedora release, kernel, GPU, panel,
-  backlight, touchpad, battery, packages) to paste back.
-- README, CHANGELOG.
+- `install.sh`:
+  - checks packages (`rpm -q`, else the command or file) and prints the `dnf` lines, the
+    COPRs (`errornointernet/quickshell`, `scottames/ghostty`) and the fonts to fetch; it
+    installs nothing; warns when Hyprland is older than 0.57;
+  - links the shell (`~/.config/quickshell/mono-slate`), the scripts (`~/.local/bin`), the
+    Hyprland modules, `hypridle.conf`, the Ghostty theme and `starship.toml`; writes
+    `hyprland.lua` (a copy: Hyprland writes an example there when it's missing) and
+    `hyprlock.conf` (paths filled in);
+  - moves what was there to `~/.local/state/mono-slate-oled/backups/<time>/files/` and
+    records every move and placed file in that backup's `manifest`; a rerun leaves what's
+    already in place alone;
+  - `--check` (what it would do), `--revert` (runs `uninstall.sh`).
+- `uninstall.sh` undoes the newest install: removes the links and written files it placed,
+  keeps the ones changed since, puts back what was moved, and marks the manifest done, so a
+  second run goes back one install further.
+- Your values outside the repo: `~/.config/hypr/user_settings.lua` (merged over
+  `settings.lua`, one level into `panel` and `gestures`) and `~/.config/hypr/user.lua`
+  (loaded last). A mistake in either shows as a config error and the rest still loads.
+- hypridle (`dotfiles/hypr/hypridle.conf`, `bin/mono-slate-idle`):
+  - 1 min: dim to 10 %, keyboard light off;
+  - 2.5 min: screens off;
+  - 5 min: lock;
+  - 15 min: suspend, on battery only (`mono-slate-idle suspend` reads the battery's status
+    in sysfs; on the charger it stays awake);
+  - 30 s after a manual lock: screens off (`mono-slate-idle locked-off`);
+  - before sleep it locks; after, screens on. DPMS through `hl.dsp.dpms` with the Lua
+    config, `dpms` otherwise. Only keys hypridle has had for a while (no `condition_cmd`).
+- `tools/probe.sh`: Fedora release, kernel, GPU, panel (connectors, modes, refresh, VRR),
+  lid switch, touchpad, backlight and logind brightness, battery, VA-API encoders and
+  packages, then the `user_settings.lua` it suggests. No host or user names, serial numbers
+  or addresses. Paste it back to tune the defaults.
+- README (install, touchpad, Mission Control, keys, power, checks), CHANGELOG (1.0.0).
+
+Checks: `tools/test-idle.sh` (each `mono-slate-idle` mode against stubbed `hyprctl`, `pidof`
+and sysfs batteries; `hypridle.conf` uses only known keys, the right timeouts and commands
+the helpers accept), `tools/test-install.sh` (in a throwaway home: `--check`, the `dnf`
+lines, install, rerun, uninstall and `--revert`, probe against a fake sysfs), and
+`test-hypr.py` (`user_settings.lua` overrides).
 
 ## Not verified here
 Nothing can run on the laptop from this repo's checks. The preview harness renders
 the shell against mocks, and the Lua validator stubs `hl`. Everything else needs a
 first run on the laptop with `tools/probe.sh`:
-- the Fedora package names;
+- the Fedora package names in `install.sh` (and that `rpm -q` finds them installed);
 - the backlight device;
 - touchpad gestures (how far the fingers travel: `settings.lua`);
 - the lid switch name and the power key lock;
 - VA-API encoders for recording;
 - logind brightness;
+- hypridle's timeline, DPMS through `hyprctl dispatch`, and suspend on battery;
 - live thumbnails, and the overview above fullscreen apps and the bar.

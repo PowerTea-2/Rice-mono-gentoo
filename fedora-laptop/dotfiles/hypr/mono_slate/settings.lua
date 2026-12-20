@@ -1,8 +1,12 @@
 -- MONO SLATE OLED
 -- Per-laptop settings, read by the other modules. `tools/probe.sh` prints
 -- the values your laptop reports (panel name, lid switch name).
+--
+-- Don't edit this file to change them (it's in the repo): put only the
+-- keys to change in ~/.config/hypr/user_settings.lua, e.g.
+--   return { panel = { scale = "1.5" }, gestures = { distance = 200 } }
 
-return {
+local S = {
     -- Apps
     terminal = "ghostty",
 
@@ -36,3 +40,17 @@ return {
         pinch    = 0.35,
     },
 }
+
+-- Your values over these, key by key (one level into panel and gestures).
+local ok, mine = pcall(require, "user_settings")
+if ok and type(mine) == "table" then
+    for k, v in pairs(mine) do
+        if type(v) == "table" and type(S[k]) == "table" then
+            for k2, v2 in pairs(v) do S[k][k2] = v2 end
+        else
+            S[k] = v
+        end
+    end
+end
+
+return S

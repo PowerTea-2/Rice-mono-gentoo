@@ -43,11 +43,14 @@ else
     echo "skip    calendar and overview layout tests (node not installed)"
 fi
 
-# Laptop scripts against stubbed sysfs, systemd-inhibit, capture tools and qs.
+# Laptop scripts against stubbed sysfs, systemd-inhibit, capture tools and qs;
+# hypridle.conf; the installer, undo and probe in a throwaway home.
 ../test-brightness.sh || fail=1
 ../test-caffeine.sh || fail=1
 ../test-capture.sh || fail=1
 ../test-wrappers.sh || fail=1
+../test-idle.sh || fail=1
+../test-install.sh || fail=1
 
 # Hyprland config against the rules extracted from Hyprland's source, then
 # its gestures, lid, keys and autostart exercised.
